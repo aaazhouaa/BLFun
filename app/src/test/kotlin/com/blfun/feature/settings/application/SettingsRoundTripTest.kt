@@ -48,7 +48,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("scrollTopSide", 1, 0, { it.scrollTopSide }, { s, v -> s.scrollTopSide = v }),
             SettingCase("scrollTopPages", allScrollTopPages, setOf("home"), { it.scrollTopPages }, { s, v -> s.scrollTopPages = v }),
             SettingCase("blurEnabled", false, true, { it.blurEnabled }, { s, v -> s.blurEnabled = v }),
-            SettingCase("vibrationEnabled", true, false, { it.vibrationEnabled }, { s, v -> s.vibrationEnabled = v }),
+            SettingCase("vibrationEnabled", false, true, { it.vibrationEnabled }, { s, v -> s.vibrationEnabled = v }),
             SettingCase("danmakuScale", 1f, 1.2f, { it.danmakuScale }, { s, v -> s.danmakuScale = v }),
             SettingCase("danmakuSpeed", 1f, 1.2f, { it.danmakuSpeed }, { s, v -> s.danmakuSpeed = v }),
             SettingCase("autoRotate", true, false, { it.autoRotate }, { s, v -> s.autoRotate = v }),
