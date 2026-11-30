@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aritxonly.bdfun.infra.bili"
+    namespace = "com.blfun.infra.bili"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

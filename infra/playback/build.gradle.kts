@@ -1,6 +1,6 @@
 plugins { alias(libs.plugins.androidLibrary) }
 android {
-    namespace = "com.aritxonly.bdfun.infra.playback"
+    namespace = "com.blfun.infra.playback"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

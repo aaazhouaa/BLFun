@@ -835,7 +835,7 @@ window.SETTINGS_CATALOG = [
           {
             "pref_name": "app_identity",
             "type": "app_identity",
-            "title": "bdFun",
+            "title": "BLFun",
             "storage": "none",
             "default": ""
           }

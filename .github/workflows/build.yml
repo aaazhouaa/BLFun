@@ -39,11 +39,11 @@ jobs:
       - name: 构建调试版并检查发布版编译
         run: bash ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
       - name: 准备调试版 APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/bdFun-debug-${GITHUB_SHA}.apk"
+        run: cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/BLFun-debug-${GITHUB_SHA}.apk"
       - name: 上传调试版 APK
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ runner.temp }}/bdFun-debug-${{ github.sha }}.apk
+          path: ${{ runner.temp }}/BLFun-debug-${{ github.sha }}.apk
           # 直接上传 APK 文件，不再额外打包为 ZIP。
           archive: false
           if-no-files-found: error

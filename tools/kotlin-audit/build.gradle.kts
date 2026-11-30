@@ -9,7 +9,7 @@ fun registerAudit(name: String, reportOnly: Boolean) = tasks.register<JavaExec>(
     group = "verification"
     dependsOn(tasks.test)
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass = "com.aritxonly.bdfun.tools.KotlinSizeAudit"
+    mainClass = "com.blfun.tools.KotlinSizeAudit"
     args(providers.gradleProperty("auditRoot").getOrElse(rootProject.projectDir.absolutePath),
         providers.gradleProperty("auditReport").getOrElse(
             rootProject.layout.buildDirectory.file("reports/kotlin-audit/report.json").get().asFile.absolutePath))

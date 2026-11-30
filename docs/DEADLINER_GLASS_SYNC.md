@@ -10,7 +10,7 @@ The app toolchain is aligned with that pinned Miuix source (AGP 9.5.1, Kotlin 2.
 
 The full optical stack, shader, sampling padding, edge helpers, surface/icon/button/FAB, shadow host, and progressive header are ported into TeakUI. Package names and theme/backdrop adapters use the existing Teak contracts. The preview-5.0 Miuix source pin remains unchanged: Miuix 0.9.4 coordinates are substituted with the pinned source snapshot `45645854cd46c32275c5666e3aafa9980d8f104e` when available (see the repository README).
 
-bdFun's existing `TeakMaterialTuning`, `TeakMaterialFineTuning`, `TeakModalMaterialTuning`, recipe coefficients and light/dark shadow radius/spread/alpha remain unchanged. The progressive host also uses bdFun's existing top-bar blur radius (16), tint alpha (0.66), gradient start (0.62), end (1) and curve (1.25). The existing base wash is retained, now inside materialAlpha so it disappears together with the glass. The new rim-width field uses Deadliner's 0.6 dp default. Official MIUIX glass is supplied by preview-5.0's existing dependency, with no duplicate package vendored; the optional official-material path defaults off to preserve bdFun's material settings. Non-shader and no-backdrop fallbacks remain available.
+BLFun's existing `TeakMaterialTuning`, `TeakMaterialFineTuning`, `TeakModalMaterialTuning`, recipe coefficients and light/dark shadow radius/spread/alpha remain unchanged. The progressive host also uses BLFun's existing top-bar blur radius (16), tint alpha (0.66), gradient start (0.62), end (1) and curve (1.25). The existing base wash is retained, now inside materialAlpha so it disappears together with the glass. The new rim-width field uses Deadliner's 0.6 dp default. Official MIUIX glass is supplied by preview-5.0's existing dependency, with no duplicate package vendored; the optional official-material path defaults off to preserve BLFun's material settings. Non-shader and no-backdrop fallbacks remain available.
 
 The new general button and FAB are reusable library components; existing app controls retain their callbacks. The app's navigation-specific badges and classic style remain in the existing tab component. No unrelated Deadliner business screens or assets are imported. Deadliner MIT license is retained under `TeakUI/third_party/deadliner`.
 
@@ -68,27 +68,27 @@ Run `:app:assembleDebug :app:testDebugUnitTest :TeakUI:testDebugUnitTest`. Host 
 对照本地 Deadliner 工作区（HEAD `3b561656e1ddca43220a39763f12aaa0c67fdaba`，含尚未提交的滚动收起实现）：
 
 - 两边展开高度均统一为 52dp，收起高度保持 40dp；Deadliner 不再按屏幕比例切换 54/52dp。
-- bdFun 胶囊上限由 380dp 改为 320dp，单项上限由 80dp 改为 72dp；水平内容边距由 7dp 改为 6dp。垂直边距和指示器横向溢出保持共同的 3dp，tab 图标保持 26dp。
+- BLFun 胶囊上限由 380dp 改为 320dp，单项上限由 80dp 改为 72dp；水平内容边距由 7dp 改为 6dp。垂直边距和指示器横向溢出保持共同的 3dp，tab 图标保持 26dp。
 - 独立搜索按钮随底栏缩高；图标普通形态 28dp、宽折叠 25dp，紧邻胶囊的间距分别 8/12dp，dock 水平内边距 8dp。宽屏左右分置的产品布局保留。
-- 宽折叠外层水平留白 12dp、底部基础留白 0dp，普通形态分别 16dp/4dp；统一避让系统导航栏，保留 bdFun 的额外抬高选项。
+- 宽折叠外层水平留白 12dp、底部基础留白 0dp，普通形态分别 16dp/4dp；统一避让系统导航栏，保留 BLFun 的额外抬高选项。
 - 宽折叠窗口（包含不足 600dp 的外屏）向下滚动累计 6dp 收起，反向累计 6dp 展开；仅统计实际消费的用户竖向滚动，不统计 fling、横向翻页或边界剩余位移。切 tab、切形态与打开搜索均重建方向状态。标签跟随收起隐藏，Tab 保留完整无障碍名称。
 - 几何默认值和标签测量从既有底栏文件拆出；滚动状态由主页面壳持有，未改玻璃材质、角标或业务动作。
 
-验证：bdFun debug 构建及 app JVM 测试通过（包含 2 个新增方向/阈值测试）。未做装机视觉验收。待手动核对：普通/宽折叠/600dp 两侧的窗口切换、慢拖与反向恢复、切 tab、搜索开关、导航栏与额外抬高、角标和后台唱片。不代表 issue #16 的图标、Dialog 等其他事项已完成。
+验证：BLFun debug 构建及 app JVM 测试通过（包含 2 个新增方向/阈值测试）。未做装机视觉验收。待手动核对：普通/宽折叠/600dp 两侧的窗口切换、慢拖与反向恢复、切 tab、搜索开关、导航栏与额外抬高、角标和后台唱片。不代表 issue #16 的图标、Dialog 等其他事项已完成。
 
 
 ### 2026-11-13 · 底部遮罩与收起范围补充（issue #16 部分）
 
 - 主页面竖屏悬浮 Tab 新增从透明到页面底色的底部渐进遮罩，随底栏的搜索/退场动画同步显隐，不绘入玻璃采样树，不拦截操作；经典贴边底栏与横屏不添加。
 - 楼中楼的 54dp 底部渐变改为与 `replyTarget != null` 的悬浮回复框共同显示，浏览回复时移除。
-- bdFun 滚动收起范围进一步限定为宽折叠竖屏（窗口高大于宽，且满足既有宽折叠比例策略）；横屏与普通窄竖屏固定展开至 52dp。这覆盖上节更宽的滚动适用范围。
+- BLFun 滚动收起范围进一步限定为宽折叠竖屏（窗口高大于宽，且满足既有宽折叠比例策略）；横屏与普通窄竖屏固定展开至 52dp。这覆盖上节更宽的滚动适用范围。
 - 手动视觉验收待完成：浅色/深色、回复框开关、竖横屏切换、搜索进退场、底栏抬高和系统导航栏。此项不代表 issue #16 已全量完成。
 
 验证：最新 `:app:assembleRelease :app:testDebugUnitTest` 通过，424 个 app JVM 测试全部通过，分层检查与 diff 空白检查通过。release APK 沿用本地 debug 签名回退；当前无连接模拟器，装机视觉验收仍待完成。
 
 ### 2026-11-14 · issue #16 单项宽度微调
 
-单个 Tab 最大宽度从 72dp 增至 88dp（+16dp），整体胶囊上限保持 320dp；唱片让位和搜索 dock 宽度沿用同一默认值计算。此项为 bdFun 的产品差异，不同步修改 Deadliner。
+单个 Tab 最大宽度从 72dp 增至 88dp（+16dp），整体胶囊上限保持 320dp；唱片让位和搜索 dock 宽度沿用同一默认值计算。此项为 BLFun 的产品差异，不同步修改 Deadliner。
 
 ### 2026-11-14 · issue #16 单项宽度回调
 

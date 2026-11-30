@@ -42,7 +42,7 @@
 - 嵌入宿主的 MessageScreen 不注册独立 BackHandler，由消息中心统一弹出导航栈；独立 Activity 入口保留原返回行为，隐藏首页不能处理子页的系统返回。
 - 聊天设置读取补齐固定上游的 build/mobi_app/csrf/csrf_token；gRPC Device 补齐同一上游的 brand/model。私信初次加载保留错误原因，设置标识失败阶段；gRPC 优先解析 Status/Any 错误详情并解码百分号编码，不将所有错误压成一个数字。
 - 1217 的实际服务端含义不能从数字推断。这些请求修正及错误解析有离线测试，真实登录账号是否恢复仍需实机确认。
-- 游客设备回归使用 `-Ppkg=com.aritxonly.bdfun.msgregression` 隔离构建；入口：`adb shell am instrument -w -e suite message-navigation com.aritxonly.bdfun.msgregression.test/com.aritxonly.bdfun.PrivateChatLaunchRegression`。系统返回、顶栏返回均通过，宿主保持打开；回复/@截图已检查指示器分别位于对应选项，保存在 `output/design/message-prototype/implemented-*-selected.png`。真实账号的1217是否恢复仍未验证。
+- 游客设备回归使用 `-Ppkg=com.blfun.msgregression` 隔离构建；入口：`adb shell am instrument -w -e suite message-navigation com.blfun.msgregression.test/com.blfun.PrivateChatLaunchRegression`。系统返回、顶栏返回均通过，宿主保持打开；回复/@截图已检查指示器分别位于对应选项，保存在 `output/design/message-prototype/implemented-*-selected.png`。真实账号的1217是否恢复仍未验证。
 
 ### 消息交互与聊天顶栏调整
 

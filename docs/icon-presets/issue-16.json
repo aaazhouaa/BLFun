@@ -4,7 +4,7 @@
   "baselineRevision": "3566d1c",
   "implementationRevision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
   "exportedAt": "2026-11-16T15:51:14.358Z",
-  "description": "bdFun issue 16 icon mapping preset",
+  "description": "BLFun issue 16 icon mapping preset",
   "mappings": [
     {
       "currentId": "current:BackChevron",
@@ -18,19 +18,19 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenChromeSections.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenChromeSections.kt",
           "line": 102,
           "snippet": "BackChevron()",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 37,
           "snippet": "fun BackChevron(tint: Color = Color.White) {",
           "kind": "定义"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenAudioMode.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenAudioMode.kt",
           "line": 246,
           "snippet": "BackChevron()",
           "kind": "引用"
@@ -58,13 +58,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenChromeSections.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenChromeSections.kt",
           "line": 174,
           "snippet": "MoreGlyph()",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 44,
           "snippet": "internal fun MoreGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -92,13 +92,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenPanelSurface.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenPanelSurface.kt",
           "line": 56,
           "snippet": "CloseGlyph()",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 55,
           "snippet": "internal fun CloseGlyph(tint: Color = Color.White.copy(alpha = 0.7f)) {",
           "kind": "定义"
@@ -126,43 +126,43 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenQualityPanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenQualityPanel.kt",
           "line": 84,
           "snippet": "if (active) CheckGlyph(accentColor)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenQualityPanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenQualityPanel.kt",
           "line": 120,
           "snippet": "if (active) CheckGlyph(accentColor)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenSpeedPanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenSpeedPanel.kt",
           "line": 60,
           "snippet": "if (active) CheckGlyph(accentColor)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 65,
           "snippet": "internal fun CheckGlyph(tint: Color = Color.White) {",
           "kind": "定义"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenSubtitlePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenSubtitlePanel.kt",
           "line": 55,
           "snippet": "if (info.selectedSubtitle == null) CheckGlyph(accentColor)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenSubtitlePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenSubtitlePanel.kt",
           "line": 93,
           "snippet": "if (active) CheckGlyph(accentColor)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenFavoritePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenFavoritePanel.kt",
           "line": 116,
           "snippet": "CheckGlyph()",
           "kind": "引用"
@@ -190,13 +190,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMoreControls.kt",
           "line": 70,
           "snippet": "ChevronRightGlyph()",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 82,
           "snippet": "internal fun ChevronRightGlyph(tint: Color = Color.White.copy(alpha = 0.4f)) {",
           "kind": "定义"
@@ -224,13 +224,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 95,
           "snippet": "internal fun HeadphoneGlyph(tint: Color = Color.White) {",
           "kind": "定义"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 50,
           "snippet": "QuickAction(\"听视频\", Modifier.weight(1f), { HeadphoneGlyph() }) {",
           "kind": "引用"
@@ -258,7 +258,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 124,
           "snippet": "internal fun ClockGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -286,13 +286,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 134,
           "snippet": "internal fun PipGlyph(tint: Color = Color.White) {",
           "kind": "定义"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 58,
           "snippet": "QuickAction(\"小窗播放\", Modifier.weight(1f), { PipGlyph() }) {",
           "kind": "引用"
@@ -320,13 +320,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 154,
           "snippet": "internal fun CastGlyph(tint: Color = Color.White) {",
           "kind": "定义"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 62,
           "snippet": "QuickAction(\"投屏\", Modifier.weight(1f), { CastGlyph() }) {",
           "kind": "引用"
@@ -354,13 +354,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenChromeSections.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenChromeSections.kt",
           "line": 192,
           "snippet": "ViewerGlyph()",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenStatus.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenStatus.kt",
           "line": 43,
           "snippet": "fun ViewerGlyph(tint: Color = Color.White.copy(alpha = 0.86f)) {",
           "kind": "定义"
@@ -392,7 +392,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/MessageListComponents.kt",
+            "path": "app/src/main/kotlin/com/blfun/ui/MessageListComponents.kt",
             "line": 71,
             "snippet": "AppGlyph(MiuixIcons.More, size = 18.dp, modifier = Modifier.clickable(onClick = onMore).padding(12.dp), tint = colors.onBackgroundVariant)",
             "kind": "引用",
@@ -400,7 +400,7 @@
             "localOnly": true
           },
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerTopBar.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerTopBar.kt",
             "line": 37,
             "snippet": "AppGlyph(MiuixIcons.More, size = 22.dp, tint = Color.White,",
             "kind": "引用",
@@ -417,7 +417,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/MessageListComponents.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/MessageListComponents.kt",
           "line": 71,
           "snippet": "AppGlyph(MiuixIcons.More, size = 18.dp, modifier = Modifier.clickable(onClick = onMore).padding(12.dp), tint = colors.onBackgroundVariant)",
           "kind": "引用",
@@ -425,7 +425,7 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerTopBar.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerTopBar.kt",
           "line": 37,
           "snippet": "AppGlyph(MiuixIcons.More, size = 22.dp, tint = Color.White,",
           "kind": "引用",
@@ -459,7 +459,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineActions.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineActions.kt",
             "line": 123,
             "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, colors.outline, size = 12.dp)",
             "kind": "引用",
@@ -467,7 +467,7 @@
             "localOnly": true
           },
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentPreviewOpenLink.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentPreviewOpenLink.kt",
             "line": 43,
             "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 11.dp, tint = colors.onBackgroundVariant)",
             "kind": "引用",
@@ -484,7 +484,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineActions.kt",
           "line": 123,
           "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, colors.outline, size = 12.dp)",
           "kind": "引用",
@@ -492,7 +492,7 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentPreviewOpenLink.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentPreviewOpenLink.kt",
           "line": 43,
           "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 11.dp, tint = colors.onBackgroundVariant)",
           "kind": "引用",
@@ -526,7 +526,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileDetails.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileDetails.kt",
             "line": 119,
             "snippet": "AppGlyph(MiuixIcons.Ok, size = 11.dp, tint = Color(0xFF3B82F6))",
             "kind": "引用",
@@ -542,7 +542,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileDetails.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileDetails.kt",
           "line": 119,
           "snippet": "AppGlyph(MiuixIcons.Ok, size = 11.dp, tint = Color(0xFF3B82F6))",
           "kind": "引用",
@@ -576,7 +576,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDanmakuComposer.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDanmakuComposer.kt",
             "line": 148,
             "snippet": "AppGlyph(LucideIcons.SendHorizontalFilled, size = 20.dp, tint = if (text.isBlank()) Color.Black.copy(alpha = 0.25f) else Color(0xFFFB7299))",
             "kind": "引用",
@@ -593,7 +593,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDanmakuComposer.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDanmakuComposer.kt",
           "line": 148,
           "snippet": "AppGlyph(LucideIcons.SendHorizontalFilled, size = 20.dp, tint = if (text.isBlank()) Color.Black.copy(alpha = 0.25f) else Color(0xFFFB7299))",
           "kind": "引用",
@@ -627,7 +627,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveRoomInput.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveRoomInput.kt",
             "line": 119,
             "snippet": "AppGlyph(LucideIcons.FaceGrinning, size = 18.dp, tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))",
             "kind": "引用",
@@ -635,7 +635,7 @@
             "localOnly": true
           },
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/player/danmaku/DanmakuInputEmojiButton.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/player/danmaku/DanmakuInputEmojiButton.kt",
             "line": 25,
             "snippet": "AppGlyph(LucideIcons.FaceGrinning, size = 19.dp, tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))",
             "kind": "引用",
@@ -643,7 +643,7 @@
             "localOnly": true
           },
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/chat/PrivateChatComposerRow.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/message/chat/PrivateChatComposerRow.kt",
             "line": 43,
             "snippet": "AppGlyph(LucideIcons.FaceGrinning, size = 19.dp, tint = MiuixTheme.colorScheme.onBackgroundVariant)",
             "kind": "引用",
@@ -651,7 +651,7 @@
             "localOnly": true
           },
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/composer/CommentComposerRow.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/comment/composer/CommentComposerRow.kt",
             "line": 29,
             "snippet": "AppGlyph(LucideIcons.FaceGrinning, size = 19.dp, tint = MiuixTheme.colorScheme.onBackgroundVariant)",
             "kind": "引用",
@@ -667,7 +667,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveRoomInput.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveRoomInput.kt",
           "line": 119,
           "snippet": "AppGlyph(LucideIcons.FaceGrinning, size = 18.dp, tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))",
           "kind": "引用",
@@ -675,7 +675,7 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/player/danmaku/DanmakuInputEmojiButton.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/player/danmaku/DanmakuInputEmojiButton.kt",
           "line": 25,
           "snippet": "AppGlyph(LucideIcons.FaceGrinning, size = 19.dp, tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))",
           "kind": "引用",
@@ -683,7 +683,7 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/chat/PrivateChatComposerRow.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/chat/PrivateChatComposerRow.kt",
           "line": 43,
           "snippet": "AppGlyph(LucideIcons.FaceGrinning, size = 19.dp, tint = MiuixTheme.colorScheme.onBackgroundVariant)",
           "kind": "引用",
@@ -691,7 +691,7 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/composer/CommentComposerRow.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/composer/CommentComposerRow.kt",
           "line": 29,
           "snippet": "AppGlyph(LucideIcons.FaceGrinning, size = 19.dp, tint = MiuixTheme.colorScheme.onBackgroundVariant)",
           "kind": "引用",
@@ -720,13 +720,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/search/SearchLandingComponents.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/search/SearchLandingComponents.kt",
           "line": 29,
           "snippet": "internal fun SearchSuggestGlyph() {",
           "kind": "定义"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/search/SearchLandingItems.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/search/SearchLandingItems.kt",
           "line": 47,
           "snippet": "SearchSuggestGlyph()",
           "kind": "引用"
@@ -753,13 +753,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/search/SearchResultsHeader.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/search/SearchResultsHeader.kt",
           "line": 63,
           "snippet": "FunnelGlyph()",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/search/SearchResultsHeader.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/search/SearchResultsHeader.kt",
           "line": 86,
           "snippet": "internal fun FunnelGlyph() {",
           "kind": "定义"
@@ -786,13 +786,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelReset.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelReset.kt",
           "line": 41,
           "snippet": "ResetGlyph()",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelReset.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelReset.kt",
           "line": 49,
           "snippet": "internal fun ResetGlyph() {",
           "kind": "定义"
@@ -819,13 +819,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileDetails.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileDetails.kt",
           "line": 159,
           "snippet": "ChargeGlyph(size = 14.dp)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceHeaderControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceHeaderControls.kt",
           "line": 48,
           "snippet": "internal fun ChargeGlyph(size: androidx.compose.ui.unit.Dp) {",
           "kind": "定义"
@@ -852,13 +852,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LivePlaybackSettings.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LivePlaybackSettings.kt",
           "line": 142,
           "snippet": "LiveCloseGlyph()",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LivePlaybackSettings.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LivePlaybackSettings.kt",
           "line": 198,
           "snippet": "internal fun LiveCloseGlyph(tint: Color = Color.White.copy(alpha = 0.7f)) {",
           "kind": "定义"
@@ -885,13 +885,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LivePlaybackSettings.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LivePlaybackSettings.kt",
           "line": 190,
           "snippet": "if (active) LiveCheckGlyph(BrandPink)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LivePlaybackSettings.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LivePlaybackSettings.kt",
           "line": 220,
           "snippet": "internal fun LiveCheckGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -918,7 +918,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/ScrollTop.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/ScrollTop.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -945,7 +945,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceSignToggle.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceSignToggle.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -972,7 +972,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/library/LibrarySearchHeader.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/library/LibrarySearchHeader.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -999,7 +999,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/library/LibrarySearchHeader.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/library/LibrarySearchHeader.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -1026,7 +1026,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/library/LibrarySearchHeader.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/library/LibrarySearchHeader.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -1053,7 +1053,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceWidgets.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceWidgets.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -1080,7 +1080,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/AllFeedAvatar.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/AllFeedAvatar.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -1107,7 +1107,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileAvatar.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileAvatar.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -1129,7 +1129,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveGestureTip.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveGestureTip.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -1156,7 +1156,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveGestureTip.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveGestureTip.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -1184,13 +1184,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/shell/MainDestinations.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/shell/MainDestinations.kt",
           "line": 22,
           "snippet": "Destination(\"dynamics\", \"动态\", MiuixIcons.Album),",
           "kind": "引用"
         },
         {
-          "path": "feature/home/src/main/kotlin/com/aritxonly/bdfun/feature/home/presentation/HomeVideoActionSheet.kt",
+          "path": "feature/home/src/main/kotlin/com/blfun/feature/home/presentation/HomeVideoActionSheet.kt",
           "line": 96,
           "snippet": "}, MiuixIcons.Album, show && !state.busy && displayed.category.isNotBlank()) {",
           "kind": "引用"
@@ -1212,13 +1212,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/CreditsScreen.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/CreditsScreen.kt",
           "line": 90,
           "snippet": "imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Basic.ArrowRight,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/pgc/BangumiRankPage.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/pgc/BangumiRankPage.kt",
           "line": 159,
           "snippet": "imageVector = MiuixIcons.Basic.ArrowRight,",
           "kind": "引用"
@@ -1244,31 +1244,31 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveRoomHeader.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveRoomHeader.kt",
           "line": 68,
           "snippet": "imageVector = MiuixIcons.ChevronBackward,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveChromeHeader.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveChromeHeader.kt",
           "line": 127,
           "snippet": "imageVector = MiuixIcons.ChevronBackward,",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/VideoCollapseOverlay.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/VideoCollapseOverlay.kt",
           "line": 95,
           "snippet": "imageVector = MiuixIcons.ChevronBackward,",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/PlayerGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/PlayerGlyphs.kt",
           "line": 49,
           "snippet": "androidx.compose.material3.Icon(MiuixIcons.ChevronBackward, contentDescription = \"返回\",",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenDrawing.kt",
           "line": 39,
           "snippet": "androidx.compose.material3.Icon(MiuixIcons.ChevronBackward, contentDescription = \"返回\",",
           "kind": "引用"
@@ -1305,43 +1305,43 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/feature/library/presentation/FavoriteFolderSheet.kt",
+          "path": "app/src/main/kotlin/com/blfun/feature/library/presentation/FavoriteFolderSheet.kt",
           "line": 72,
           "snippet": "IconButton(onClick = onDismiss, enabled = !busy) { Icon(MiuixIcons.Close, \"关闭\") }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsBrowserChrome.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsBrowserChrome.kt",
           "line": 61,
           "snippet": "Icon(MiuixIcons.Close, \"关闭搜索\", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/thread/CommentThreadFades.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/thread/CommentThreadFades.kt",
           "line": 77,
           "snippet": "imageVector = MiuixIcons.Close,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/shell/homebar/HomeTopBarRight.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/shell/homebar/HomeTopBarRight.kt",
           "line": 40,
           "snippet": "Icon(MiuixIcons.Close, contentDescription = \"清空搜索\", tint = BrandPink,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/photo/PhotoViewerOverlay.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/photo/PhotoViewerOverlay.kt",
           "line": 179,
           "snippet": "imageVector = MiuixIcons.Close,",
           "kind": "引用"
         },
         {
-          "path": "feature/home/src/main/kotlin/com/aritxonly/bdfun/feature/home/presentation/HomeVideoActionSheet.kt",
+          "path": "feature/home/src/main/kotlin/com/blfun/feature/home/presentation/HomeVideoActionSheet.kt",
           "line": 64,
           "snippet": "Icon(MiuixIcons.Close, \"关闭\")",
           "kind": "引用"
         },
         {
-          "path": "feature/home/src/main/kotlin/com/aritxonly/bdfun/feature/home/presentation/HomeVideoActionSheet.kt",
+          "path": "feature/home/src/main/kotlin/com/blfun/feature/home/presentation/HomeVideoActionSheet.kt",
           "line": 89,
           "snippet": "HomeSheetAction(\"不感兴趣：当前视频\", MiuixIcons.Close, show && !state.busy) {",
           "kind": "引用"
@@ -1369,7 +1369,7 @@
       ],
       "locations": [
         {
-          "path": "feature/home/src/main/kotlin/com/aritxonly/bdfun/feature/home/presentation/HomeVideoActionSheet.kt",
+          "path": "feature/home/src/main/kotlin/com/blfun/feature/home/presentation/HomeVideoActionSheet.kt",
           "line": 92,
           "snippet": "HomeSheetAction(\"不感兴趣：UP\", MiuixIcons.Contacts,",
           "kind": "引用"
@@ -1391,13 +1391,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakAvatar.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakAvatar.kt",
           "line": 55,
           "snippet": "imageVector = MiuixIcons.ContactsCircle,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/shell/MainDestinations.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/shell/MainDestinations.kt",
           "line": 23,
           "snippet": "Destination(\"mine\", \"我的\", MiuixIcons.ContactsCircle),",
           "kind": "引用"
@@ -1419,31 +1419,31 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageFeedSheet.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageFeedSheet.kt",
           "line": 53,
           "snippet": "ActionSheetRow(\"确认删除这条通知\", enabled, MiuixIcons.Delete) {",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageFeedSheet.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageFeedSheet.kt",
           "line": 61,
           "snippet": "ActionSheetRow(\"删除通知\", enabled, MiuixIcons.Delete) { menu.confirmDelete = true }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageSessionSheets.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageSessionSheets.kt",
           "line": 58,
           "snippet": "ActionSheetRow(\"确认清空\", !busy && !loading, MiuixIcons.Delete) { onClearList() }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageSessionSheets.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageSessionSheets.kt",
           "line": 66,
           "snippet": "ActionSheetRow(\"确认删除会话\", enabled, MiuixIcons.Delete) { onMutate(SessionAction.Delete) }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageSessionSheets.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageSessionSheets.kt",
           "line": 78,
           "snippet": "if (target.talkerId > 0) ActionSheetRow(\"删除会话\", enabled, MiuixIcons.Delete) { menu.confirmDelete = true }",
           "kind": "引用"
@@ -1467,13 +1467,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineActions.kt",
           "line": 47,
           "snippet": "androidx.compose.material3.Icon(MiuixIcons.Download, null, Modifier.size(26.dp), tint = MineBlue)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
           "line": 95,
           "snippet": "\"缓存\" -> androidx.compose.material3.Icon(MiuixIcons.Download, null, Modifier.size(24.dp), tint = tint)",
           "kind": "引用"
@@ -1495,13 +1495,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/feature/library/presentation/FavoriteFolderSheet.kt",
+          "path": "app/src/main/kotlin/com/blfun/feature/library/presentation/FavoriteFolderSheet.kt",
           "line": 119,
           "snippet": "Icon(MiuixIcons.Folder, null, Modifier.size(28.dp), tint = if (selected) colors.primary else colors.onSurfaceVariantSummary)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/feature/library/presentation/FavoriteFolderSheet.kt",
+          "path": "app/src/main/kotlin/com/blfun/feature/library/presentation/FavoriteFolderSheet.kt",
           "line": 136,
           "snippet": "Icon(MiuixIcons.Folder, null, Modifier.size(40.dp), tint = MiuixTheme.colorScheme.onSurfaceVariantSummary)",
           "kind": "引用"
@@ -1523,7 +1523,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/shell/MainDestinations.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/shell/MainDestinations.kt",
           "line": 21,
           "snippet": "Destination(\"home\", \"首页\", MiuixIcons.Home),",
           "kind": "引用"
@@ -1545,7 +1545,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/onboarding/NoticePage.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/onboarding/NoticePage.kt",
           "line": 69,
           "snippet": "imageVector = MiuixIcons.Info,",
           "kind": "引用"
@@ -1570,19 +1570,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageShortcutGroup.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageShortcutGroup.kt",
           "line": 42,
           "snippet": ") { androidx.compose.material3.Icon(MiuixIcons.Messages, null, Modifier.size(ShortcutGlyphSize), tint = MessageGreen) }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceHeaderControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceHeaderControls.kt",
           "line": 39,
           "snippet": "imageVector = MiuixIcons.Messages,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/shell/homebar/HomeTopBarRight.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/shell/homebar/HomeTopBarRight.kt",
           "line": 50,
           "snippet": "Icon(MiuixIcons.Messages, contentDescription = \"消息\", tint = BrandPink,",
           "kind": "引用"
@@ -1608,31 +1608,31 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageRowDetails.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageRowDetails.kt",
           "line": 90,
           "snippet": "imageVector = MiuixIcons.More,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/library/LibraryChrome.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/library/LibraryChrome.kt",
           "line": 114,
           "snippet": "imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.More,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveRoomHeader.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveRoomHeader.kt",
           "line": 103,
           "snippet": "imageVector = MiuixIcons.More,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceTopChrome.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceTopChrome.kt",
           "line": 63,
           "snippet": "Icon(MiuixIcons.More, contentDescription = \"更多\", tint = tint, modifier = Modifier.size(20.dp))",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowMore.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowMore.kt",
           "line": 30,
           "snippet": "imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.More,",
           "kind": "引用"
@@ -1654,7 +1654,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsCategoryIcon.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsCategoryIcon.kt",
           "line": 19,
           "snippet": "\"Background\" -> MiuixIcons.Normal.Background",
           "kind": "引用"
@@ -1676,7 +1676,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsCategoryIcon.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsCategoryIcon.kt",
           "line": 23,
           "snippet": "\"ContactsCircle\" -> MiuixIcons.Normal.ContactsCircle",
           "kind": "引用"
@@ -1703,7 +1703,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsCategoryIcon.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsCategoryIcon.kt",
           "line": 22,
           "snippet": "\"Home\" -> MiuixIcons.Normal.Home",
           "kind": "引用"
@@ -1725,7 +1725,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsCategoryIcon.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsCategoryIcon.kt",
           "line": 24,
           "snippet": "\"Info\" -> MiuixIcons.Normal.Info",
           "kind": "引用"
@@ -1747,7 +1747,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsCategoryIcon.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsCategoryIcon.kt",
           "line": 21,
           "snippet": "\"Messages\" -> MiuixIcons.Normal.Messages",
           "kind": "引用"
@@ -1769,7 +1769,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsCategoryIcon.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsCategoryIcon.kt",
           "line": 20,
           "snippet": "\"Play\" -> MiuixIcons.Normal.Play",
           "kind": "引用"
@@ -1791,7 +1791,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsCategoryIcon.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsCategoryIcon.kt",
           "line": 25,
           "snippet": "else -> MiuixIcons.Normal.Settings",
           "kind": "引用"
@@ -1813,7 +1813,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 42,
           "snippet": "imageVector = MiuixIcons.Playlist,",
           "kind": "引用"
@@ -1835,7 +1835,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageShortcutGroup.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageShortcutGroup.kt",
           "line": 52,
           "snippet": "androidx.compose.material3.Icon(MiuixIcons.Promotions, null, Modifier.size(ShortcutGlyphSize), tint = colors.primary)",
           "kind": "引用"
@@ -1857,7 +1857,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineActions.kt",
           "line": 50,
           "snippet": "androidx.compose.material3.Icon(MiuixIcons.Recent, null, Modifier.size(26.dp), tint = MineBlue)",
           "kind": "引用"
@@ -1880,13 +1880,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/relations/RelationScreen.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/relations/RelationScreen.kt",
           "line": 54,
           "snippet": "Icon(MiuixIcons.Refresh, contentDescription = \"刷新$title\", tint = MiuixTheme.colorScheme.onBackground,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveChromeControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveChromeControls.kt",
           "line": 79,
           "snippet": "imageVector = MiuixIcons.Refresh,",
           "kind": "引用"
@@ -1912,43 +1912,43 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/shell/MainWideNavigation.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/shell/MainWideNavigation.kt",
           "line": 50,
           "snippet": "Icon(top.yukonga.miuix.kmp.icon.MiuixIcons.Search,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/shell/MainBottomSearchButton.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/shell/MainBottomSearchButton.kt",
           "line": 19,
           "snippet": "Icon(MiuixIcons.Search, contentDescription = \"搜索\", tint = MaterialTheme.colorScheme.onSurface,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/library/LibraryChrome.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/library/LibraryChrome.kt",
           "line": 104,
           "snippet": "imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Search,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceTopChrome.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceTopChrome.kt",
           "line": 60,
           "snippet": "Icon(MiuixIcons.Search, contentDescription = \"搜索\", tint = tint, modifier = Modifier.size(20.dp))",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsBrowserChrome.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsBrowserChrome.kt",
           "line": 40,
           "snippet": "Icon(MiuixIcons.Search, \"搜索当前分类\", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/SettingsBrowserChrome.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/SettingsBrowserChrome.kt",
           "line": 54,
           "snippet": "Icon(MiuixIcons.Search, null, tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/shell/homebar/HomeSearchContents.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/shell/homebar/HomeSearchContents.kt",
           "line": 36,
           "snippet": "imageVector = MiuixIcons.Search,",
           "kind": "引用"
@@ -1974,25 +1974,25 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineActions.kt",
           "line": 56,
           "snippet": "androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(26.dp), tint = MineBlue)",
           "kind": "引用"
         },
         {
-          "path": "feature/home/src/main/kotlin/com/aritxonly/bdfun/feature/home/presentation/HomeVideoActionSheet.kt",
+          "path": "feature/home/src/main/kotlin/com/blfun/feature/home/presentation/HomeVideoActionSheet.kt",
           "line": 81,
           "snippet": "MiuixIcons.SearchDevice, show && !state.busy) { onAction(HomeVideoAction.WatchLater) }",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
           "line": 94,
           "snippet": "\"稍后再看\" -> androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(24.dp), tint = tint)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 54,
           "snippet": "QuickAction(\"稍后再看\", Modifier.weight(1f), { androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(24.dp), tint = Color.White) }) {",
           "kind": "引用"
@@ -2014,13 +2014,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineSettingsCard.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineSettingsCard.kt",
           "line": 24,
           "snippet": "Icon(MiuixIcons.Settings, contentDescription = null,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineTopAppBar.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineTopAppBar.kt",
           "line": 28,
           "snippet": "Icon(MiuixIcons.Settings, \"设置\", tint = MiuixTheme.colorScheme.onSurfaceContainer,",
           "kind": "引用"
@@ -2042,7 +2042,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedVideoMetrics.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedVideoMetrics.kt",
           "line": 71,
           "snippet": "imageVector = if (muted) MiuixIcons.VolumeOff else MiuixIcons.VolumeUp,",
           "kind": "引用"
@@ -2064,7 +2064,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedVideoMetrics.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedVideoMetrics.kt",
           "line": 71,
           "snippet": "imageVector = if (muted) MiuixIcons.VolumeOff else MiuixIcons.VolumeUp,",
           "kind": "引用"
@@ -2086,13 +2086,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 23,
           "snippet": "val Coin = R.drawable.act_coin",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/VideoMetadataAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/VideoMetadataAssembly.kt",
           "line": 19,
           "snippet": "VideoActionIcons(TeakIcon.Like, TeakIcon.Dislike, TeakIcon.Coin, TeakIcon.Star, TeakIcon.Share)",
           "kind": "引用"
@@ -2132,13 +2132,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 21,
           "snippet": "val Dislike = R.drawable.act_dislike",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/VideoMetadataAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/VideoMetadataAssembly.kt",
           "line": 19,
           "snippet": "VideoActionIcons(TeakIcon.Like, TeakIcon.Dislike, TeakIcon.Coin, TeakIcon.Star, TeakIcon.Share)",
           "kind": "引用"
@@ -2179,19 +2179,19 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 20,
           "snippet": "val Like = R.drawable.act_like",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/VideoMetadataAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/VideoMetadataAssembly.kt",
           "line": 19,
           "snippet": "VideoActionIcons(TeakIcon.Like, TeakIcon.Dislike, TeakIcon.Coin, TeakIcon.Star, TeakIcon.Share)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageShortcutGroup.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageShortcutGroup.kt",
           "line": 48,
           "snippet": ") { ResourceGlyph(res = TeakIcon.Like, tint = MessagePink, size = ShortcutGlyphSize) }",
           "kind": "引用"
@@ -2231,7 +2231,7 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 22,
           "snippet": "val LikeOutline = R.drawable.act_like_outline",
           "kind": "引用"
@@ -2272,25 +2272,25 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 25,
           "snippet": "val Share = R.drawable.act_share",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/VideoMetadataAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/VideoMetadataAssembly.kt",
           "line": 19,
           "snippet": "VideoActionIcons(TeakIcon.Like, TeakIcon.Dislike, TeakIcon.Coin, TeakIcon.Star, TeakIcon.Share)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedCardFooter.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedCardFooter.kt",
           "line": 44,
           "snippet": "res = TeakIcon.Share,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerActions.kt",
           "line": 21,
           "snippet": "ResourceGlyph(TeakIcon.Share, Color.White, size = 20.dp)",
           "kind": "引用"
@@ -2331,19 +2331,19 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 24,
           "snippet": "val Star = R.drawable.act_star",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/VideoMetadataAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/VideoMetadataAssembly.kt",
           "line": 19,
           "snippet": "VideoActionIcons(TeakIcon.Like, TeakIcon.Dislike, TeakIcon.Coin, TeakIcon.Star, TeakIcon.Share)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineActions.kt",
           "line": 53,
           "snippet": "ResourceGlyph(res = TeakIcon.Star, tint = MineBlue, size = 26.dp)",
           "kind": "引用"
@@ -2372,19 +2372,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowAuthor.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowAuthor.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineProfileCard.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineProfileCard.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileBadges.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileBadges.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -2408,19 +2408,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowAuthor.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowAuthor.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineProfileCard.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineProfileCard.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileBadges.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileBadges.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -2444,19 +2444,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowAuthor.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowAuthor.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineProfileCard.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineProfileCard.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileBadges.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileBadges.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -2480,19 +2480,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowAuthor.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowAuthor.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineProfileCard.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineProfileCard.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileBadges.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileBadges.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -2516,19 +2516,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowAuthor.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowAuthor.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineProfileCard.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineProfileCard.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileBadges.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileBadges.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -2552,19 +2552,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowAuthor.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowAuthor.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/mine/MineProfileCard.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/mine/MineProfileCard.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/space/SpaceProfileBadges.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/space/SpaceProfileBadges.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -2599,19 +2599,19 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 27,
           "snippet": "val CommentBubble = R.drawable.comment_bubble",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedCardFooter.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedCardFooter.kt",
           "line": 56,
           "snippet": "res = TeakIcon.CommentBubble,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerActions.kt",
           "line": 30,
           "snippet": "ResourceGlyph(TeakIcon.CommentBubble, Color.White, size = 20.dp)",
           "kind": "引用"
@@ -2651,13 +2651,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 30,
           "snippet": "val CommentDislike = R.drawable.comment_dislike",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowDislike.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowDislike.kt",
           "line": 30,
           "snippet": "if (disliked) TeakIcon.CommentDislikeFilled else TeakIcon.CommentDislike,",
           "kind": "引用"
@@ -2692,13 +2692,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 31,
           "snippet": "val CommentDislikeFilled = R.drawable.comment_dislike_filled",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowDislike.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowDislike.kt",
           "line": 30,
           "snippet": "if (disliked) TeakIcon.CommentDislikeFilled else TeakIcon.CommentDislike,",
           "kind": "引用"
@@ -2734,31 +2734,31 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 28,
           "snippet": "val CommentLike = R.drawable.comment_like",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedCardFooter.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedCardFooter.kt",
           "line": 68,
           "snippet": "res = if (liked) TeakIcon.CommentLikeFilled else TeakIcon.CommentLike,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerActions.kt",
           "line": 40,
           "snippet": "if (liked) TeakIcon.CommentLikeFilled else TeakIcon.CommentLike,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowLike.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowLike.kt",
           "line": 34,
           "snippet": "if (liked) TeakIcon.CommentLikeFilled else TeakIcon.CommentLike,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentPreviewLike.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentPreviewLike.kt",
           "line": 35,
           "snippet": "if (liked) TeakIcon.CommentLikeFilled else TeakIcon.CommentLike,",
           "kind": "引用"
@@ -2794,31 +2794,31 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 29,
           "snippet": "val CommentLikeFilled = R.drawable.comment_like_filled",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedCardFooter.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedCardFooter.kt",
           "line": 68,
           "snippet": "res = if (liked) TeakIcon.CommentLikeFilled else TeakIcon.CommentLike,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerActions.kt",
           "line": 40,
           "snippet": "if (liked) TeakIcon.CommentLikeFilled else TeakIcon.CommentLike,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentRowLike.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentRowLike.kt",
           "line": 34,
           "snippet": "if (liked) TeakIcon.CommentLikeFilled else TeakIcon.CommentLike,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/row/CommentPreviewLike.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/row/CommentPreviewLike.kt",
           "line": 35,
           "snippet": "if (liked) TeakIcon.CommentLikeFilled else TeakIcon.CommentLike,",
           "kind": "引用"
@@ -2840,7 +2840,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/IndexedSettingsActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/IndexedSettingsActions.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -2862,51 +2862,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/page/IndexedSettingsActions.kt",
-          "line": 1,
-          "snippet": "源文件级引用；需回到页面核对具体绘制位置",
-          "kind": "源文件"
-        }
-      ],
-      "mode": "keep",
-      "reviewed": false,
-      "note": "",
-      "replacement": null
-    },
-    {
-      "currentId": "current:donation_alipay",
-      "currentName": "donation_alipay",
-      "legacyName": null,
-      "implementation": null,
-      "semantic": "赞助收款二维码",
-      "scenes": [
-        "资源 / 公共组件"
-      ],
-      "locations": [
-        {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/DonationScreen.kt",
-          "line": 1,
-          "snippet": "源文件级引用；需回到页面核对具体绘制位置",
-          "kind": "源文件"
-        }
-      ],
-      "mode": "keep",
-      "reviewed": false,
-      "note": "",
-      "replacement": null
-    },
-    {
-      "currentId": "current:donation_qr",
-      "currentName": "donation_qr",
-      "legacyName": null,
-      "implementation": null,
-      "semantic": "赞助收款二维码",
-      "scenes": [
-        "资源 / 公共组件"
-      ],
-      "locations": [
-        {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/DonationScreen.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/page/IndexedSettingsActions.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -2941,13 +2897,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 47,
           "snippet": "val PlayerComment = R.drawable.fs_comment",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 18,
           "snippet": "TeakIcon.PlayerLike, TeakIcon.PlayerComment, TeakIcon.PlayerStar, TeakIcon.PlayerShare)",
           "kind": "引用"
@@ -2983,19 +2939,19 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 43,
           "snippet": "val PlayerDanmakuOff = R.drawable.fs_danmaku_off",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 17,
           "snippet": "TeakIcon.PlayerDanmakuOff, TeakIcon.PlayerDanmakuSettings,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveChromeControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveChromeControls.kt",
           "line": 96,
           "snippet": "res = if (danmakuEnabled) TeakIcon.PlayerDanmakuOn else TeakIcon.PlayerDanmakuOff,",
           "kind": "引用"
@@ -3031,19 +2987,19 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 42,
           "snippet": "val PlayerDanmakuOn = R.drawable.fs_danmaku_on",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 16,
           "snippet": "FullscreenIconAssets(TeakIcon.PlayerPlay, TeakIcon.PlayerNext, TeakIcon.PlayerDanmakuOn,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveChromeControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveChromeControls.kt",
           "line": 96,
           "snippet": "res = if (danmakuEnabled) TeakIcon.PlayerDanmakuOn else TeakIcon.PlayerDanmakuOff,",
           "kind": "引用"
@@ -3079,19 +3035,19 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 44,
           "snippet": "val PlayerDanmakuSettings = R.drawable.fs_danmaku_settings",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 17,
           "snippet": "TeakIcon.PlayerDanmakuOff, TeakIcon.PlayerDanmakuSettings,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveChromeControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveChromeControls.kt",
           "line": 114,
           "snippet": "LivePixelIcon(res = TeakIcon.PlayerDanmakuSettings, size = 23.dp)",
           "kind": "引用"
@@ -3126,13 +3082,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 46,
           "snippet": "val PlayerLike = R.drawable.fs_like",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 18,
           "snippet": "TeakIcon.PlayerLike, TeakIcon.PlayerComment, TeakIcon.PlayerStar, TeakIcon.PlayerShare)",
           "kind": "引用"
@@ -3167,13 +3123,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 45,
           "snippet": "val PlayerNext = R.drawable.fs_next",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 16,
           "snippet": "FullscreenIconAssets(TeakIcon.PlayerPlay, TeakIcon.PlayerNext, TeakIcon.PlayerDanmakuOn,",
           "kind": "引用"
@@ -3211,43 +3167,43 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 37,
           "snippet": "val Play = R.drawable.fs_play",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 41,
           "snippet": "val PlayerPlay = R.drawable.fs_play",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/InlinePlayerAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/InlinePlayerAssembly.kt",
           "line": 9,
           "snippet": "internal fun inlinePlayerAppearance() = InlinePlayerAppearance(TeakIcon.PlayerPlay, TeakIcon.Fullscreen, BrandPink)",
           "kind": "定义"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 16,
           "snippet": "FullscreenIconAssets(TeakIcon.PlayerPlay, TeakIcon.PlayerNext, TeakIcon.PlayerDanmakuOn,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/video/VideoScreenLayout.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/video/VideoScreenLayout.kt",
           "line": 23,
           "snippet": "togglePlayback = background::togglePlayPause, accentColor = BrandPink, playIcon = TeakIcon.PlayerPlay,",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveChromeControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveChromeControls.kt",
           "line": 65,
-          "snippet": "PlayGlyph(com.aritxonly.bdfun.ui.TeakIcon.PlayerPlay, size = if (landscape) 24.dp else 22.dp)",
+          "snippet": "PlayGlyph(com.blfun.ui.TeakIcon.PlayerPlay, size = if (landscape) 24.dp else 22.dp)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/VideoCollapseOverlay.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/VideoCollapseOverlay.kt",
           "line": 73,
           "snippet": "// 和播放器控件同一个播放图标（TeakIcon.PlayerPlay），无底色、纯白。",
           "kind": "引用"
@@ -3282,13 +3238,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 49,
           "snippet": "val PlayerShare = R.drawable.fs_share",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 18,
           "snippet": "TeakIcon.PlayerLike, TeakIcon.PlayerComment, TeakIcon.PlayerStar, TeakIcon.PlayerShare)",
           "kind": "引用"
@@ -3323,13 +3279,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 48,
           "snippet": "val PlayerStar = R.drawable.fs_star",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/FullscreenChromeAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/FullscreenChromeAssembly.kt",
           "line": 18,
           "snippet": "TeakIcon.PlayerLike, TeakIcon.PlayerComment, TeakIcon.PlayerStar, TeakIcon.PlayerShare)",
           "kind": "引用"
@@ -3352,19 +3308,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 36,
           "snippet": "val Fullscreen = R.drawable.ic_fullscreen",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/playback/InlinePlayerAssembly.kt",
+          "path": "app/src/main/kotlin/com/blfun/playback/InlinePlayerAssembly.kt",
           "line": 9,
           "snippet": "internal fun inlinePlayerAppearance() = InlinePlayerAppearance(TeakIcon.PlayerPlay, TeakIcon.Fullscreen, BrandPink)",
           "kind": "定义"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveChromeControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveChromeControls.kt",
           "line": 150,
           "snippet": "res = TeakIcon.Fullscreen,",
           "kind": "引用"
@@ -3390,7 +3346,7 @@
         },
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/composer/ComposerIconButton.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/comment/composer/ComposerIconButton.kt",
             "line": 50,
             "snippet": "AppGlyph(MiuixIcons.Image, color, size = 19.dp)",
             "kind": "引用",
@@ -3404,7 +3360,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/composer/ComposerIconButton.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/composer/ComposerIconButton.kt",
           "line": 50,
           "snippet": "AppGlyph(MiuixIcons.Image, color, size = 19.dp)",
           "kind": "引用",
@@ -3462,7 +3418,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/onboarding/BdFunMark.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/onboarding/BLFunMark.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3497,13 +3453,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 34,
           "snippet": "val MetricDanmaku = R.drawable.ic_metric_danmaku",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/video/card/MetricGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/video/card/MetricGlyph.kt",
           "line": 21,
           "snippet": "if (play) TeakIcon.MetricPlay else TeakIcon.MetricDanmaku,",
           "kind": "引用"
@@ -3543,13 +3499,13 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 33,
           "snippet": "val MetricPlay = R.drawable.ic_metric_play",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/video/card/MetricGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/video/card/MetricGlyph.kt",
           "line": 21,
           "snippet": "if (play) TeakIcon.MetricPlay else TeakIcon.MetricDanmaku,",
           "kind": "引用"
@@ -3571,7 +3527,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 38,
           "snippet": "val SeekThumb = R.drawable.ic_seek_thumb",
           "kind": "引用"
@@ -3593,13 +3549,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakIcons.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakIcons.kt",
           "line": 51,
           "snippet": "val Send = R.drawable.ic_send",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/comment/composer/ComposerIconButton.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/comment/composer/ComposerIconButton.kt",
           "line": 47,
           "snippet": "if (kind == ComposerIcon.Send) TeakIcon.Send else TeakIcon.Image,",
           "kind": "引用"
@@ -3626,7 +3582,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3648,7 +3604,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3670,7 +3626,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3692,7 +3648,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3714,7 +3670,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3736,7 +3692,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3758,7 +3714,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3780,7 +3736,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3802,7 +3758,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3824,7 +3780,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3846,7 +3802,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3868,7 +3824,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3890,7 +3846,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3912,7 +3868,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3934,7 +3890,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3956,7 +3912,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/TeakLoading.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/TeakLoading.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"
@@ -3980,13 +3936,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
           "line": 109,
           "snippet": "InlineBackGlyph()",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/PlayerGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/PlayerGlyphs.kt",
           "line": 48,
           "snippet": "internal fun InlineBackGlyph() {",
           "kind": "定义"
@@ -4015,13 +3971,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
           "line": 112,
           "snippet": "InlineHomeGlyph(tint = Color.White)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/PlayerGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/PlayerGlyphs.kt",
           "line": 55,
           "snippet": "internal fun InlineHomeGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4050,13 +4006,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
           "line": 125,
           "snippet": "InlineTopIcon(size = 34.dp, onClick = actions.onListen) { InlineHeadphoneGlyph() }",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/PlayerGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/PlayerGlyphs.kt",
           "line": 70,
           "snippet": "internal fun InlineHeadphoneGlyph() {",
           "kind": "定义"
@@ -4085,13 +4041,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
           "line": 126,
           "snippet": "InlineTopIcon(size = 34.dp, onClick = actions.onCast) { InlineCastGlyph() }",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/PlayerGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/PlayerGlyphs.kt",
           "line": 83,
           "snippet": "internal fun InlineCastGlyph() {",
           "kind": "定义"
@@ -4120,13 +4076,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
           "line": 128,
           "snippet": "InlineMoreGlyph(tint = Color.White)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/PlayerGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/PlayerGlyphs.kt",
           "line": 96,
           "snippet": "internal fun InlineMoreGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4155,7 +4111,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/PlayerGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/PlayerGlyphs.kt",
           "line": 109,
           "snippet": "internal fun DanmakuSettingsGlyph(tint: Color) {",
           "kind": "定义"
@@ -4184,7 +4140,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/PlayerGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/PlayerGlyphs.kt",
           "line": 134,
           "snippet": "internal fun BackgroundPlayGlyph(tint: Color) {",
           "kind": "定义"
@@ -4214,19 +4170,19 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
           "line": 96,
           "snippet": "glyph = { AutoPlayNextGlyph(colors.onBackground) },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 76,
           "snippet": "glyph = { AutoPlayNextGlyph() },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 24,
           "snippet": "fun AutoPlayNextGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4256,19 +4212,19 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
           "line": 154,
           "snippet": "LoopGlyph(colors.onBackground)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMoreControls.kt",
           "line": 83,
           "snippet": "Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) { LoopGlyph() }",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 46,
           "snippet": "fun LoopGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4298,19 +4254,19 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
           "line": 144,
           "snippet": "glyph = { MirrorGlyph(colors.onBackground) },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 89,
           "snippet": "glyph = { MirrorGlyph() },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 77,
           "snippet": "fun MirrorGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4340,19 +4296,19 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
           "line": 122,
           "snippet": "glyph = { BackgroundListenGlyph(colors.onBackground) },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 97,
           "snippet": "glyph = { BackgroundListenGlyph() },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 110,
           "snippet": "fun BackgroundListenGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4381,13 +4337,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 108,
           "snippet": "glyph = { ResizeGlyph() },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 141,
           "snippet": "internal fun ResizeGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4416,13 +4372,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenMorePanel.kt",
           "line": 119,
           "snippet": "glyph = { ColorAssistGlyph() },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 166,
           "snippet": "internal fun ColorAssistGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4452,13 +4408,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
           "line": 42,
           "snippet": "SpeedGlyph(colors.onBackground)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 177,
           "snippet": "fun SpeedGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4488,13 +4444,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
           "line": 103,
           "snippet": "glyph = { TimerGlyph(colors.onBackground) },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 201,
           "snippet": "fun TimerGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4524,13 +4480,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
           "line": 129,
           "snippet": "glyph = { SubtitleGlyph(colors.onBackground) },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 213,
           "snippet": "fun SubtitleGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4560,13 +4516,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreSheet.kt",
           "line": 135,
           "snippet": "glyph = { DanmakuSettingGlyph(colors.onBackground) },",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 230,
           "snippet": "fun DanmakuSettingGlyph(tint: Color = Color.White) {",
           "kind": "定义"
@@ -4596,13 +4552,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
           "line": 93,
           "snippet": "\"不感兴趣\" -> DislikeGlyph(tint)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 253,
           "snippet": "fun DislikeGlyph(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {",
           "kind": "定义"
@@ -4631,7 +4587,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 269,
           "snippet": "internal fun WatchLaterGlyph(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {",
           "kind": "定义"
@@ -4660,7 +4616,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 286,
           "snippet": "internal fun CacheGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {",
           "kind": "定义"
@@ -4690,13 +4646,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
           "line": 96,
           "snippet": "\"小窗播放\" -> PipGlyphSmall(tint)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 300,
           "snippet": "fun PipGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {",
           "kind": "定义"
@@ -4726,13 +4682,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
           "line": 97,
           "snippet": "else -> CastGlyphSmall(tint)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/PlayerSettingGlyphs.kt",
           "line": 321,
           "snippet": "fun CastGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {",
           "kind": "定义"
@@ -4760,13 +4716,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/player/PlayerFullscreenOverlays.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/player/PlayerFullscreenOverlays.kt",
           "line": 185,
           "snippet": "LockGlyph(locked = fsLocked)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/player/VideoPlayerStatusGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/player/VideoPlayerStatusGlyphs.kt",
           "line": 25,
           "snippet": "fun LockGlyph(locked: Boolean) {",
           "kind": "定义"
@@ -4794,13 +4750,13 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/player/PlayerFullscreenOverlays.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/player/PlayerFullscreenOverlays.kt",
           "line": 185,
           "snippet": "LockGlyph(locked = fsLocked)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/player/VideoPlayerStatusGlyphs.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/player/VideoPlayerStatusGlyphs.kt",
           "line": 25,
           "snippet": "fun LockGlyph(locked: Boolean) {",
           "kind": "定义"
@@ -4827,13 +4783,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/comment/CommentMenu.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/comment/CommentMenu.kt",
           "line": 134,
           "snippet": "CommentMenuRow(\"回复\", MenuGlyphKind.Reply, colors.onBackground) { menu.reply(target) }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/glyph/MenuGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/glyph/MenuGlyph.kt",
           "line": 28,
           "snippet": "MenuGlyphKind.Reply -> drawAppMenuReplyGlyph(tint, w, h, stroke)",
           "kind": "引用"
@@ -4860,37 +4816,37 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/comment/CommentMenu.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/comment/CommentMenu.kt",
           "line": 135,
           "snippet": "CommentMenuRow(\"复制\", MenuGlyphKind.Copy, colors.onBackground) { menu.copy(target, false) }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/comment/CommentMenu.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/comment/CommentMenu.kt",
           "line": 136,
           "snippet": "CommentMenuRow(\"自由复制\", MenuGlyphKind.Copy, colors.onBackground) { menu.freeCopy(target) }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/comment/CommentMenu.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/comment/CommentMenu.kt",
           "line": 139,
           "snippet": "CommentMenuRow(\"保存全部图片\", MenuGlyphKind.Copy, colors.onBackground) {",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/glyph/MenuGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/glyph/MenuGlyph.kt",
           "line": 29,
           "snippet": "MenuGlyphKind.Copy -> drawAppMenuCopyGlyph(tint, w, h, stroke)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/photo/PhotoViewerOverlay.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/photo/PhotoViewerOverlay.kt",
           "line": 129,
           "snippet": "CommentMenuRow(\"保存该图片\", MenuGlyphKind.Copy, colors.onBackground) {",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/photo/PhotoViewerOverlay.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/photo/PhotoViewerOverlay.kt",
           "line": 132,
           "snippet": "CommentMenuRow(\"保存全部图片\", MenuGlyphKind.Copy, colors.onBackground) {",
           "kind": "引用"
@@ -4917,19 +4873,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/comment/CommentMenu.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/comment/CommentMenu.kt",
           "line": 143,
           "snippet": "CommentMenuRow(\"举报\", MenuGlyphKind.Report, Color(0xFFE5484D)) { menu.report(target) }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/glyph/MenuGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/glyph/MenuGlyph.kt",
           "line": 30,
           "snippet": "MenuGlyphKind.Report -> drawAppMenuReportGlyph(tint, w, h, stroke)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/photo/PhotoViewerOverlay.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/photo/PhotoViewerOverlay.kt",
           "line": 135,
           "snippet": "CommentMenuRow(\"举报\", MenuGlyphKind.Report, PhotoDangerRed) {",
           "kind": "引用"
@@ -4956,13 +4912,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/comment/CommentMenu.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/comment/CommentMenu.kt",
           "line": 144,
           "snippet": "CommentMenuRow(\"加入黑名单\", MenuGlyphKind.Block, Color(0xFFE5484D)) { menu.block(target) }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/glyph/MenuGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/glyph/MenuGlyph.kt",
           "line": 31,
           "snippet": "MenuGlyphKind.Block -> drawAppMenuBlockGlyph(tint, w, h, stroke)",
           "kind": "引用"
@@ -4989,13 +4945,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/comment/CommentMenu.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/comment/CommentMenu.kt",
           "line": 146,
           "snippet": "CommentMenuRow(\"删除\", MenuGlyphKind.Delete, Color(0xFFE5484D), danger = true) { menu.delete(target) }",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/glyph/MenuGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/glyph/MenuGlyph.kt",
           "line": 32,
           "snippet": "MenuGlyphKind.Delete -> drawAppMenuDeleteGlyph(tint, w, h, stroke)",
           "kind": "引用"
@@ -5022,19 +4978,19 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/video/VideoDetailSheets.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/video/VideoDetailSheets.kt",
           "line": 19,
           "snippet": "SheetActionRow(\"投 1 枚硬币\", MenuGlyphKind.Coin, MiuixTheme.colorScheme.onBackground) {",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/ui/video/VideoDetailSheets.kt",
+          "path": "app/src/main/kotlin/com/blfun/ui/video/VideoDetailSheets.kt",
           "line": 22,
           "snippet": "SheetActionRow(\"投 2 枚硬币\", MenuGlyphKind.Coin, MiuixTheme.colorScheme.onBackground) {",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/glyph/MenuGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/glyph/MenuGlyph.kt",
           "line": 33,
           "snippet": "MenuGlyphKind.Coin -> drawAppMenuCoinGlyph(tint, w, h, stroke)",
           "kind": "引用"
@@ -5061,7 +5017,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/common/glyph/MenuGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/common/glyph/MenuGlyph.kt",
           "line": 34,
           "snippet": "MenuGlyphKind.Star -> drawAppMenuStarGlyph(tint, w, h, stroke)",
           "kind": "引用"
@@ -5088,13 +5044,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
           "line": 30,
           "snippet": "DmIconKind.Fixed -> drawDmFixed(tint)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
           "line": 60,
           "snippet": "DmChip(\"固定\", DmIconKind.Fixed, !settings.danmakuBlockFixed, tile) {",
           "kind": "引用"
@@ -5121,13 +5077,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
           "line": 31,
           "snippet": "DmIconKind.Scroll -> drawDmScroll(tint)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
           "line": 63,
           "snippet": "DmChip(\"滚动\", DmIconKind.Scroll, !settings.danmakuBlockScroll, tile) {",
           "kind": "引用"
@@ -5154,13 +5110,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
           "line": 32,
           "snippet": "DmIconKind.Color -> drawDmColor(tint)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
           "line": 66,
           "snippet": "DmChip(\"彩色\", DmIconKind.Color, !settings.danmakuBlockColor, tile) {",
           "kind": "引用"
@@ -5187,13 +5143,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
           "line": 33,
           "snippet": "DmIconKind.Advanced -> drawDmAdvanced(tint)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
           "line": 69,
           "snippet": "DmChip(\"高级\", DmIconKind.Advanced, !settings.danmakuBlockAdvanced, tile) {",
           "kind": "引用"
@@ -5220,13 +5176,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuGlyphs.kt",
           "line": 34,
           "snippet": "DmIconKind.Count -> drawDmCount(tint)",
           "kind": "引用"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelFilters.kt",
           "line": 72,
           "snippet": "DmChip(\"计数\", DmIconKind.Count, !settings.danmakuBlockCount, tile) {",
           "kind": "引用"
@@ -5253,13 +5209,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageGlyphs.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageGlyphs.kt",
           "line": 20,
           "snippet": "internal fun MarkReadGlyph() {",
           "kind": "定义"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageTopActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageTopActions.kt",
           "line": 15,
           "snippet": "modifier = Modifier.semantics { contentDescription = \"全部已读\" }) { MarkReadGlyph() }",
           "kind": "引用"
@@ -5286,13 +5242,13 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageGlyphs.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageGlyphs.kt",
           "line": 59,
           "snippet": "internal fun ThreeDotsGlyph() {",
           "kind": "定义"
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageTopActions.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageTopActions.kt",
           "line": 17,
           "snippet": "modifier = Modifier.semantics { contentDescription = \"更多消息操作\" }) { ThreeDotsGlyph() }",
           "kind": "引用"
@@ -5319,7 +5275,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedCommentGlyph.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedCommentGlyph.kt",
           "line": 16,
           "snippet": "internal fun CommentGlyph(tint: Color, size: Dp) {",
           "kind": "定义"
@@ -5350,31 +5306,31 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/live/LiveChromeControls.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/live/LiveChromeControls.kt",
           "line": 63,
           "snippet": "PauseGlyph()",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerAudioMode.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerAudioMode.kt",
           "line": 169,
           "snippet": "if (playing) PauseGlyph() else PlayGlyph(playIcon)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerChrome.kt",
           "line": 145,
           "snippet": "if (state.playing) PauseGlyph() else PlayGlyph(appearance.playIcon, size = 22.dp)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenAudioMode.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenAudioMode.kt",
           "line": 198,
           "snippet": "if (playback.playing) PauseGlyph(Color.Black) else PlayGlyph(playIcon, Color.Black, 26.dp)",
           "kind": "引用"
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/fullscreen/FullscreenBottomControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/fullscreen/FullscreenBottomControls.kt",
           "line": 44,
           "snippet": "PauseGlyph()",
           "kind": "引用"
@@ -5407,7 +5363,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/sent/SentRecordRow.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/sent/SentRecordRow.kt",
             "line": 79,
             "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 14.dp, tint = colors.outline)",
             "kind": "引用",
@@ -5415,7 +5371,7 @@
             "localOnly": true
           },
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/onboarding/NoticePage.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/onboarding/NoticePage.kt",
             "line": 130,
             "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 22.dp, tint = colors.onSurfaceVariantSummary)",
             "kind": "引用",
@@ -5423,7 +5379,7 @@
             "localOnly": true
           },
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelRows.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelRows.kt",
             "line": 126,
             "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 16.dp, tint = Color.White.copy(alpha = 0.4f))",
             "kind": "引用",
@@ -5431,7 +5387,7 @@
             "localOnly": true
           },
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
             "line": 207,
             "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 16.dp, tint = colors.onBackgroundVariant)",
             "kind": "引用",
@@ -5451,7 +5407,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/sent/SentRecordRow.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/sent/SentRecordRow.kt",
           "line": 79,
           "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 14.dp, tint = colors.outline)",
           "kind": "引用",
@@ -5459,7 +5415,7 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/onboarding/NoticePage.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/onboarding/NoticePage.kt",
           "line": 130,
           "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 22.dp, tint = colors.onSurfaceVariantSummary)",
           "kind": "引用",
@@ -5467,7 +5423,7 @@
           "localOnly": true
         },
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/settings/danmaku/DanmakuPanelRows.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/settings/danmaku/DanmakuPanelRows.kt",
           "line": 126,
           "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 16.dp, tint = Color.White.copy(alpha = 0.4f))",
           "kind": "引用",
@@ -5475,7 +5431,7 @@
           "localOnly": true
         },
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/inline/InlinePlayerMoreControls.kt",
           "line": 207,
           "snippet": "AppGlyph(MiuixIcons.Basic.ArrowRight, size = 16.dp, tint = colors.onBackgroundVariant)",
           "kind": "引用",
@@ -5509,7 +5465,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerAuthor.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerAuthor.kt",
             "line": 53,
             "snippet": "AppGlyph(MiuixIcons.Basic.ArrowUpDown, size = 24.dp, tint = Color.White.copy(alpha = 0.8f),",
             "kind": "引用",
@@ -5525,7 +5481,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerAuthor.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerAuthor.kt",
           "line": 53,
           "snippet": "AppGlyph(MiuixIcons.Basic.ArrowUpDown, size = 24.dp, tint = Color.White.copy(alpha = 0.8f),",
           "kind": "引用",
@@ -5559,7 +5515,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/video/card/GridCoverSelection.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/video/card/GridCoverSelection.kt",
             "line": 38,
             "snippet": "AppGlyph(MiuixIcons.Ok, size = 13.dp, tint = Color.White)",
             "kind": "引用",
@@ -5575,7 +5531,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/video/card/GridCoverSelection.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/video/card/GridCoverSelection.kt",
           "line": 38,
           "snippet": "AppGlyph(MiuixIcons.Ok, size = 13.dp, tint = Color.White)",
           "kind": "引用",
@@ -5609,7 +5565,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageSettingsContent.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageSettingsContent.kt",
             "line": 57,
             "snippet": "AppGlyph(MiuixIcons.Ok, colors.primary, size = 18.dp)",
             "kind": "引用",
@@ -5625,7 +5581,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/message/MessageSettingsContent.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/message/MessageSettingsContent.kt",
           "line": 57,
           "snippet": "AppGlyph(MiuixIcons.Ok, colors.primary, size = 18.dp)",
           "kind": "引用",
@@ -5659,7 +5615,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerTopBar.kt",
+            "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerTopBar.kt",
             "line": 30,
             "snippet": "AppGlyph(MiuixIcons.Close, size = 26.dp, tint = Color.White,",
             "kind": "引用",
@@ -5675,7 +5631,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/com/aritxonly/bdfun/presentation/feed/FeedViewerTopBar.kt",
+          "path": "app/src/main/kotlin/com/blfun/presentation/feed/FeedViewerTopBar.kt",
           "line": 30,
           "snippet": "AppGlyph(MiuixIcons.Close, size = 26.dp, tint = Color.White,",
           "kind": "引用",
@@ -5708,7 +5664,7 @@
         },
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
             "line": 40,
             "snippet": "AppGlyph(MiuixIcons.Playlist, colors.onBackground, size = 18.dp)",
             "kind": "引用",
@@ -5723,7 +5679,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 40,
           "snippet": "AppGlyph(MiuixIcons.Playlist, colors.onBackground, size = 18.dp)",
           "kind": "引用",
@@ -5755,7 +5711,7 @@
         },
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
             "line": 51,
             "snippet": "CollectionScrollButton(LucideIcons.ArrowUpToLine) { onScroll(0) }",
             "kind": "引用",
@@ -5770,7 +5726,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 51,
           "snippet": "CollectionScrollButton(LucideIcons.ArrowUpToLine) { onScroll(0) }",
           "kind": "引用",
@@ -5802,7 +5758,7 @@
         },
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
             "line": 53,
             "snippet": "CollectionScrollButton(LucideIcons.ArrowDownToLine) { onScroll(2) }",
             "kind": "引用",
@@ -5817,7 +5773,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 53,
           "snippet": "CollectionScrollButton(LucideIcons.ArrowDownToLine) { onScroll(2) }",
           "kind": "引用",
@@ -5849,7 +5805,7 @@
         },
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
             "line": 55,
             "snippet": "CollectionScrollButton(LucideIcons.LocateFixedFilled) { onScroll(1) }",
             "kind": "引用",
@@ -5864,7 +5820,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 55,
           "snippet": "CollectionScrollButton(LucideIcons.LocateFixedFilled) { onScroll(1) }",
           "kind": "引用",
@@ -5896,7 +5852,7 @@
         },
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoDescription.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoDescription.kt",
             "line": 89,
             "snippet": "com.aritxonly.teak.common.icons.LucideIcons.ChevronDown,",
             "kind": "引用",
@@ -5911,7 +5867,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoDescription.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoDescription.kt",
           "line": 89,
           "snippet": "com.aritxonly.teak.common.icons.LucideIcons.ChevronDown,",
           "kind": "引用",
@@ -5938,7 +5894,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoActionStats.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt",
             "line": 53,
             "snippet": "internal fun MiniStat(text: String, playIcon: Boolean) {",
             "kind": "定义 / 绘制",
@@ -5954,7 +5910,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoActionStats.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt",
           "line": 53,
           "snippet": "internal fun MiniStat(text: String, playIcon: Boolean) {",
           "kind": "定义 / 绘制",
@@ -5977,7 +5933,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoActionStats.kt",
+            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt",
             "line": 66,
             "snippet": "drawRoundRect(",
             "kind": "定义 / 绘制",
@@ -5993,7 +5949,7 @@
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/aritxonly/bdfun/feature/video/presentation/metadata/VideoActionStats.kt",
+          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt",
           "line": 66,
           "snippet": "drawRoundRect(",
           "kind": "定义 / 绘制",

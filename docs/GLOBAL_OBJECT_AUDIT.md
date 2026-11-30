@@ -2,7 +2,7 @@
 
 > 2026-11-13：按原口径从28个降为7个，数量目标<8已达到；全量作用域审计与最终验收仍独立执行。
 
-范围保持app的com/aritxonly/bdfun（含debug）与core/infra/feature生产Kotlin；包括无状态工具，不计companion、sealed data object、匿名表达式、TeakUI/内联供应商、测试和生成源码。没有移动代码到排除目录、改成companion或新建隐藏可变单例来降低数字。
+范围保持app的com/blfun（含debug）与core/infra/feature生产Kotlin；包括无状态工具，不计companion、sealed data object、匿名表达式、TeakUI/内联供应商、测试和生成源码。没有移动代码到排除目录、改成companion或新建隐藏可变单例来降低数字。
 
 | 保留对象 | 生命周期与理由 | 位置 |
 |---|---|---|

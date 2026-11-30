@@ -1,6 +1,6 @@
 # Hyper-PiliPlus 动态流对齐
 
-参考 [AritxOnly/Hyper-PiliPlus](https://github.com/AritxOnly/Hyper-PiliPlus/tree/0d08dd25bdeaa9a55e5a0e333154b681fd8048fe)，核对日期 2026-11-11。按其服务端接口契约和动态页行为实现 Compose 版本，保留 bdFun / Deadliner 的主题、玻璃材质、刷新和自适应外壳。
+参考 [AritxOnly/Hyper-PiliPlus](https://github.com/AritxOnly/Hyper-PiliPlus/tree/0d08dd25bdeaa9a55e5a0e333154b681fd8048fe)，核对日期 2026-11-11。按其服务端接口契约和动态页行为实现 Compose 版本，保留 BLFun / Deadliner 的主题、玻璃材质、刷新和自适应外壳。
 
 ## 数据与交互
 
@@ -8,7 +8,7 @@
 - `lib/common/constants.dart`：动态 feed 的 `features` 与参考版本一致。
 - `lib/pages/dynamics/controller.dart`、`lib/models/dynamics/up.dart`：首次加载/刷新请求 `/portal?up_list_more=1&web_location=333.1365`，UP 列表分页请求 `/uplist`，传 `offset/platform/web_location`。保留接口排序、更新标记和直播列表，不再从已加载动态中推断作者或按本地已读记录重排。
 - `lib/models/common/dynamic/dynamics_type.dart`：全部、投稿、番剧、专栏、UP。分类/UP 分别缓存列表和游标；选择头像进入对应 UP，再点当前头像刷新，刷新作用于当前分类/UP。“我”入口使用当前账号。
-- `lib/pages/dynamics/widgets/live_rcmd_panel.dart`、`lib/models/dynamics/result.dart`：渲染 `major.live_rcmd` 和 `subscription_new.live_rcmd` 的封面、标题、直播状态、分区与观看提示，保留服务端 `module_tag.text`。bdFun 尚无内置直播播放器，点击打开对应 B 站直播间链接。
+- `lib/pages/dynamics/widgets/live_rcmd_panel.dart`、`lib/models/dynamics/result.dart`：渲染 `major.live_rcmd` 和 `subscription_new.live_rcmd` 的封面、标题、直播状态、分区与观看提示，保留服务端 `module_tag.text`。BLFun 尚无内置直播播放器，点击打开对应 B 站直播间链接。
 - 不自行产生、替换或重排推荐内容；显示服务端在当前账号、分类和游标下返回的动态流。
 
 ## 状态与界面
@@ -37,7 +37,7 @@
 
 动态卡片省略号 / 长按的条目与首页视频卡片不同，但外壳、形变动画与危险色完全复用：`TeakMorphMenuHost` + 每卡一个 `TeakMorphMenuState`，长按走页面级点锚点（`TeakMorphPointAnchor`，不画图标副本），宿主挂在主壳玻璃采样树外的 `MainFeedChrome`。条目为：添加至稍后再看、复制、关闭自动播放、分享、取消关注（红）、举报（红）。「关闭自动播放」写既有 `settings.dynamicAutoPlay=false`；稍后再看、取消关注分别复用 `VideoActionsRepository.watchLater/follow`；复制优先正文、其次标题、最后网页链接；分享链接为 `https://t.bilibili.com/{id}`。
 
-举报接口没有照 bdFun 旧代码猜：端点与字段对齐 PiliPlus 固定参考实现 `lib/http/user.dart` 的 `UserHttp.dynamicReport`（`Api.dynamicReport = /x/dynamic/feed/dynamic_report/add`），form 提交 `accused_uid`、`dynamic_id`、`reason_type`、`reason_desc`，`csrf` 放查询串。理由编号取自 `ReportOptions.dynamicReport`，落在 `core:domain/DynamicReportReason`；其中「其他」(`reason_type=0`) 必须带文字说明，本轮不提供，避免提交服务端必拒的空说明。端口在 `FeedPageRepository.reportDynamic`，实现在 `infra:bili`，UI 侧先选理由再提交，成功/失败都走页面 toast。
+举报接口没有照 BLFun 旧代码猜：端点与字段对齐 PiliPlus 固定参考实现 `lib/http/user.dart` 的 `UserHttp.dynamicReport`（`Api.dynamicReport = /x/dynamic/feed/dynamic_report/add`），form 提交 `accused_uid`、`dynamic_id`、`reason_type`、`reason_desc`，`csrf` 放查询串。理由编号取自 `ReportOptions.dynamicReport`，落在 `core:domain/DynamicReportReason`；其中「其他」(`reason_type=0`) 必须带文字说明，本轮不提供，避免提交服务端必拒的空说明。端口在 `FeedPageRepository.reportDynamic`，实现在 `infra:bili`，UI 侧先选理由再提交，成功/失败都走页面 toast。
 
 举报需要登录账号，真实提交结果无法用游客/离线样本代替；PR 需附手动验证：登录 → 打开某条动态的省略号/长按 → 选理由提交 → 观察服务端返回与 toast。
 

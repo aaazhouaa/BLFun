@@ -23,7 +23,7 @@
 | SettingsActivity | 设置持久化及StateFlow属于application；页面临时弹窗/选择状态由本composition持有 |
 | MySentActivity | 每页面读取持久化发送记录，列表/选择为页面状态；存储使用applicationContext |
 | TermsActivity | 每页面入门流程控制器/临时状态；设置写入统一仓储 |
-| ChangelogActivity、HelpActivity、DonationActivity、CreditsActivity | 静态内容与页面chrome，复用application设置，不持有跨Activity页面状态 |
+| ChangelogActivity、HelpActivity、CreditsActivity | 静态内容与页面chrome，复用application设置，不持有跨Activity页面状态 |
 
 消息列表、消息详情、私信、关系控制器的工厂现捕获SessionIdentity并注入即时有效性检查；即使Compose尚未重组，旧账号请求也不能发布新结果、头像姓名补全、后续私信发送或成功提示。账号A→B→A由revision区分；同账号资料刷新不无故重建。已有关闭/取消测试保留，新增4项只验证这个通知时序缺口。
 

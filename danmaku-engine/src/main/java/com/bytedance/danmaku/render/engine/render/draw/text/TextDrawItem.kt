@@ -112,7 +112,7 @@ open class TextDrawItem: DrawItem<TextData>() {
 
     override fun onDraw(canvas: Canvas, config: DanmakuConfig) {
         if (data?.isSelf == true) {
-            // 自己发送的弹幕：粉色圆角底，和 bdFun 原来的自发送样式一致。
+            // 自己发送的弹幕：粉色圆角底，和 BLFun 原来的自发送样式一致。
             val padH = height * 0.28f
             val padV = height * 0.06f
             mSelfPaint.style = Paint.Style.FILL

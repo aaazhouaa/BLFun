@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-bdFun 包含或参考了以下第三方项目的代码、材质和参数。分发时请保留本文件，并遵守各项目许可证。
+BLFun 包含或参考了以下第三方项目的代码、材质和参数。分发时请保留本文件，并遵守各项目许可证。
 
 ## Hyper-PiliPlus
 
@@ -10,7 +10,7 @@ bdFun 包含或参考了以下第三方项目的代码、材质和参数。分�
 - 使用方式：**直接复用 / 移植**，不是仅参考。包括首页悬浮胶囊底栏、选中块指示器动画、玻璃材质与 recipe、玻璃返回键背景、视频页 Tab 配套、材质层级/折射/阴影等。
 - 文件级清单：`TeakUI/docs/PROVENANCE.md`
 
-注意：GPL-3.0 具有传染性。包含这些直接移植代码的 bdFun 如果对外分发，通常需要以 GPL-3.0 兼容方式提供完整对应源码，并保留许可证和版权声明。不能只写“感谢”而按闭源方式发布。
+注意：GPL-3.0 具有传染性。包含这些直接移植代码的 BLFun 如果对外分发，通常需要以 GPL-3.0 兼容方式提供完整对应源码，并保留许可证和版权声明。不能只写“感谢”而按闭源方式发布。
 
 ## HyperIsland
 
@@ -58,7 +58,7 @@ bdFun 包含或参考了以下第三方项目的代码、材质和参数。分�
 - 使用方式：**完整移植** `danmaku-engine` 模块（66 个源文件）到本地 `danmaku-engine/`，保留上游版权头和 `LICENSE` / `UPSTREAM.md`。
 - 本地仅做了两类小改动：`TextData` 增加 `isSelf` 字段、`TextDrawItem` 增加自发送弹幕的粉色圆角底；其余轨道、渲染、解析代码保持上游。
 - 分发时保留该模块的 `LICENSE` 与版权声明。
-- 应用层 BAS 场景绘制基于 BiliPai [`BasScenePainter`](https://github.com/jay3-yy/BiliPai/blob/7a8cebf95fad712e60184e855575161599d591db/app/src/main/java/com/android/purebilibili/feature/video/ui/overlay/BasScenePainter.kt)（GPL-3.0）。bdFun 在 2026-11-18 接入自己的播放窗口并增加文本布局限制，来源和修改在文件头标明。
+- 应用层 BAS 场景绘制基于 BiliPai [`BasScenePainter`](https://github.com/jay3-yy/BiliPai/blob/7a8cebf95fad712e60184e855575161599d591db/app/src/main/java/com/android/purebilibili/feature/video/ui/overlay/BasScenePainter.kt)（GPL-3.0）。BLFun 在 2026-11-18 接入自己的播放窗口并增加文本布局限制，来源和修改在文件头标明。
 
 ## 其他主要依赖
 
@@ -75,7 +75,7 @@ bdFun 包含或参考了以下第三方项目的代码、材质和参数。分�
 
 ## 当前仓库
 
-bdFun 根目录已包含 GPL-3.0 的 `LICENSE`。由于直接包含 GPL-3.0 的 Hyper-PiliPlus 代码，bdFun 按 GPL-3.0 分发；对外分发修改版时需要保留本文件、`TeakUI/docs/PROVENANCE.md`，并按 GPL-3.0 提供完整对应源码。具体法律问题请以各项目 LICENSE 原文为准。
+BLFun 根目录已包含 GPL-3.0 的 `LICENSE`。由于直接包含 GPL-3.0 的 Hyper-PiliPlus 代码，BLFun 按 GPL-3.0 分发；对外分发修改版时需要保留本文件、`TeakUI/docs/PROVENANCE.md`，并按 GPL-3.0 提供完整对应源码。具体法律问题请以各项目 LICENSE 原文为准。
 
 详细逐文件来源：`TeakUI/docs/PROVENANCE.md`
 
@@ -83,7 +83,7 @@ bdFun 根目录已包含 GPL-3.0 的 `LICENSE`。由于直接包含 GPL-3.0 的 
 
 - Deadliner: https://github.com/AritxOnly/Deadliner — MIT, Copyright (c) 2024 Aritx Zhou. License: `TeakUI/third_party/deadliner/LICENSE`.
 - MIUIX glass: supplied by preview-5.0's existing pinned Miuix dependency; no second copy of its package is vendored.
-- Scope, source hashes and explicit bdFun material overrides: `docs/DEADLINER_GLASS_SYNC.md`.
+- Scope, source hashes and explicit BLFun material overrides: `docs/DEADLINER_GLASS_SYNC.md`.
 
 ## Deadliner Dialog / Sheet migration (MODAL-01)
 

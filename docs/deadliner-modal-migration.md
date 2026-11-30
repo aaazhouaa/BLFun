@@ -8,7 +8,7 @@ material resolver, button roles, form roles, Scaffold, sheet sizing, overlay ada
 MIUIX-derived gesture/IME/predictive-back implementation and container expansion motion.
 The upstream Apache-2.0 notices in the sheet fork are retained. See `TeakUI/docs/CREDITS.md` and `THIRD_PARTY_NOTICES.md` for attribution; full MIT and Apache-2.0 licenses are retained under `TeakUI/third_party`.
 
-Integration adaptations: package names and existing Teak material/chrome locals; bdFun's existing
+Integration adaptations: package names and existing Teak material/chrome locals; BLFun's existing
 material tuning values are preserved. Two Deadliner-only top-bar observer/press-host locals have
 no Teak equivalent and their reset providers are omitted. Teak's three material progress/host
 locals are reset as in the source. Unused Deadliner resource imports are removed. A single

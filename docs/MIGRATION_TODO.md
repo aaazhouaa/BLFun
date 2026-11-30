@@ -340,7 +340,7 @@ P5-* 依赖 P4-05，且需要团队同意
 - **前置**：P2-07 · **验收**：评论列表、楼中楼、图片查看、回复条、菜单全部正常
 - **预估**：1.5 人天 · **风险**：中
 
-#### P3-06 · 拆 `App.kt` 的 `BdFunApp`（523 行）
+#### P3-06 · 拆 `App.kt` 的 `BLFunApp`（523 行）
 - **动作**：拆成 `MainScaffold` + `navigation/MainTabBar` + `navigation/ClassicTabBar` + 各 tab 的路由装配。
 - **前置**：P2-02 ~ P2-05 · **验收**：底栏切换、返回栈、去重点击回到顶部，全部不变
 - **预估**：1 人天 · **风险**：中
@@ -460,7 +460,7 @@ P5-* 依赖 P4-05，且需要团队同意
 
 ### MSG-02 · 聊天设置置顶读取 1217
 
-未解决问题统一跟踪于 [Issue #53](https://github.com/QxTeak/bdFun/issues/53)，不随 PR #51 合并关闭。
+未解决问题统一跟踪于 [Issue #53](https://github.com/aaazhouaa/BLFun/issues/53)，不随 PR #51 合并关闭。
 
 ## 首页推荐优化（新增业务，独立于迁移完成度）
 

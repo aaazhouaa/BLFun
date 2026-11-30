@@ -27,7 +27,7 @@ val sourceRevision: String = runCatching {
 /**
  * 允许命令行临时改包名，用来做实验（比如伪装成系统名单里的某个包）：
  *   gradlew :app:assembleDebug -Ppkg=com.miui.videoplayer
- * 不传就保持原来的 com.aritxonly.bdfun。
+ * 不传就保持原来的 com.blfun。
  */
 val pkgOverride: String? = (findProperty("pkg") as String?)?.takeIf { it.isNotBlank() }
 
@@ -50,7 +50,7 @@ val versionParts = if (releaseVersion.startsWith("preview-")) listOf(0, versionM
 val releaseCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
 
 android {
-    namespace = "com.aritxonly.bdfun"
+    namespace = "com.blfun"
     // Compose 1.13 / Miuix 0.9.5 的 AAR 要求至少编译到 API 37.1，主工程对齐上游的 37.2。
     compileSdk {
         version = release(37) {
@@ -60,10 +60,10 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = pkgOverride ?: "com.aritxonly.bdfun"
+        applicationId = pkgOverride ?: "com.blfun"
         // miuix-blur 鐨?RuntimeShader 璺緞鍩虹嚎
         minSdk = 33
-        testInstrumentationRunner = "com.aritxonly.bdfun.PrivateChatLaunchRegression"
+        testInstrumentationRunner = "com.blfun.PrivateChatLaunchRegression"
         targetSdk = 37
         versionCode = releaseCode
         versionName = releaseVersion

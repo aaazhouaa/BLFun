@@ -1,20 +1,20 @@
-# bdFun
+# BLFun
 
 <p align="center">
-  <img src="docs/icon.png" width="260" alt="bdFun">
+  <img src="docs/icon.png" width="260" alt="BLFun">
 </p>
 
 <p align="center">
-  <a href="https://github.com/QxTeak/bdFun/releases"><img src="https://img.shields.io/github/v/release/QxTeak/bdFun?include_prereleases&label=release&color=FF6699&style=flat-square" alt="release"></a>
-  <a href="https://github.com/QxTeak/bdFun/releases"><img src="https://img.shields.io/github/downloads/QxTeak/bdFun/total?label=downloads&color=4CAF50&style=flat-square" alt="downloads"></a>
-  <img src="https://img.shields.io/github/license/QxTeak/bdFun?label=license&color=FFA500&style=flat-square" alt="license">
+  <a href="https://github.com/aaazhouaa/BLFun/releases"><img src="https://img.shields.io/github/v/release/aaazhouaa/BLFun?include_prereleases&label=release&color=FF6699&style=flat-square" alt="release"></a>
+  <a href="https://github.com/aaazhouaa/BLFun/releases"><img src="https://img.shields.io/github/downloads/aaazhouaa/BLFun/total?label=downloads&color=4CAF50&style=flat-square" alt="downloads"></a>
+  <img src="https://img.shields.io/github/license/aaazhouaa/BLFun?label=license&color=FFA500&style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white&style=flat-square" alt="platform">
   <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white&style=flat-square" alt="kotlin">
   <img src="https://img.shields.io/badge/Compose-Jetpack-4285F4?logo=jetpackcompose&logoColor=white&style=flat-square" alt="compose">
   <img src="https://img.shields.io/badge/build-Gradle-02303A?logo=gradle&logoColor=white&style=flat-square" alt="build">
 </p>
 
-bdFun 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack Compose 编写，致力于轻快、流畅、简洁、美观的使用体验。
+BLFun 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack Compose 编写，致力于轻快、流畅、简洁、美观的使用体验。
 
 > 本项目为第三方非官方客户端，与哔哩哔哩（上海宽娱数码科技有限公司）及其关联方无任何隶属、授权或合作关系。项目仅用于学习、研究与技术交流，不提供、不包含、不传播任何破解内容、付费内容绕过机制或会员权益破解功能。
 
@@ -79,7 +79,7 @@ sdk.dir=/path/to/Android/Sdk
 ## 项目结构
 
 ```text
-app/              主应用（包名 com.aritxonly.bdfun）
+app/              主应用（包名 com.blfun）
 TeakUI/           Compose 页面效果组件库
 danmaku-engine/   基于 BiliPai / bytedance DanmakuRenderEngine 的弹幕渲染模块
 ```
@@ -92,7 +92,7 @@ TeakUI 是为方便开发而抽出的 Compose UI 组件库：把页面骨架、�
 
 ## 致谢
 
-bdFun 使用了 / 参考了以下项目，感谢作者和社区的工作：
+BLFun 使用了 / 参考了以下项目，感谢作者和社区的工作：
 
 - [Hyper-PiliPlus](https://github.com/AritxOnly/Hyper-PiliPlus)（[@AritxOnly](https://github.com/AritxOnly)，fork [@Mutx163](https://github.com/Mutx163)）：玻璃材质、折射、阴影、底栏弹簧、ProgressiveTopBar 等
 - [HyperIsland](https://github.com/1812z/HyperIsland)（[@1812z](https://github.com/1812z)）：渐进模糊参数观感参考，关于页背景移植
@@ -115,7 +115,7 @@ bdFun 使用了 / 参考了以下项目，感谢作者和社区的工作：
 
 本项目以 **GNU General Public License v3.0** 发布，完整文本见 [LICENSE](LICENSE)。
 
-Copyright (C) 2026 bdFun contributors
+Copyright (C) 2026 BLFun contributors
 
 你可以自由使用、修改、再分发，但需要：
 

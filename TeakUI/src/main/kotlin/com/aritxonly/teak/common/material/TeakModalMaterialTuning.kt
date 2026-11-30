@@ -23,7 +23,7 @@ data class TeakModalMaterialTuning(
 }
 
 
-/** 与 Deadliner 共用选择规则，保留 bdFun 自己的材质参数。 */
+/** 与 Deadliner 共用选择规则，保留 BLFun 自己的材质参数。 */
 fun TeakMaterialFineTuning.miuixModalMaterial(kind: TeakModalKind): TeakModalMaterialTuning {
     val tuning = normalized()
     return when (kind) {

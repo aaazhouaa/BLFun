@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 android {
-    namespace = "com.aritxonly.bdfun.feature.video"
+    namespace = "com.blfun.feature.video"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

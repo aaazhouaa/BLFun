@@ -35,7 +35,7 @@ visible_when可为debug、logged_in、布尔偏好键，或extension:<组件标�
 
 ## 关于页
 
-layout=about使用Deadliner实际关于页的身份区、三层浮动光晕与320dp滚动淡出，卡片只有背景从0.5到1变化，文字对比度不变。完整来源、适配差异及MIT许可见`SETTINGS_DEADLINER_PROVENANCE.md`。不用虚假的KMP标签，bdFun应用图标和开发者头像属于原产品身份素材。
+layout=about使用Deadliner实际关于页的身份区、三层浮动光晕与320dp滚动淡出，卡片只有背景从0.5到1变化，文字对比度不变。完整来源、适配差异及MIT许可见`SETTINGS_DEADLINER_PROVENANCE.md`。不用虚假的KMP标签，BLFun应用图标和开发者头像属于原产品身份素材。
 
 ## 验证与发布
 
@@ -45,7 +45,7 @@ layout=about使用Deadliner实际关于页的身份区、三层浮动光晕与32
 
 用户调整索引保留分类/分组/排序；删除补偿延迟、查看开始页、直播间预览。补回首页卡片样式与播放器末尾后台播放组，继续使用原存储键和dropdown；唱片灯及封面取色按控件选择显隐。visible_when支持&&和整数选项比较（key=value），由领域策略验证。
 
-SET-04验证：SettingsActivity显式adjustResize，避免系统自动pan与Compose imePadding叠加；输入法仅由底部Dock消费一次。新增同版本miuix-nav依赖以采用NavTransitions.MiuixDefault，避免另写一套动画；不引入序列化插件，保存恢复仍归SettingsBrowserStateHolder。内页复用帮助/更新日志/捐赠/引用原内容，外链和日志导出继续交给原宿主。
+SET-04验证：SettingsActivity显式adjustResize，避免系统自动pan与Compose imePadding叠加；输入法仅由底部Dock消费一次。新增同版本miuix-nav依赖以采用NavTransitions.MiuixDefault，避免另写一套动画；不引入序列化插件，保存恢复仍归SettingsBrowserStateHolder。内页复用帮助/更新日志/引用原内容，外链和日志导出继续交给原宿主。
 
 SET-05：新增settings-seperation.json（名称沿用需求中的seperation），格式为分组数组，每组id/title/entries，每个入口只保存route/icon/color。一级卡片按数组顺序呈现，卡片间留白，不复制二级设置或纳入root_footer。一级图标使用Miuix extended Normal图标和彩色圆角底板。宽屏chrome用显式CompositionLocal覆盖测量判断，popup仍按每栏真实窗口尺寸定位。
 

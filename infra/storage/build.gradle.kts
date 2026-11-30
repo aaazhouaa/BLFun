@@ -1,6 +1,6 @@
 plugins { alias(libs.plugins.androidLibrary) }
 android {
-    namespace = "com.aritxonly.bdfun.infra.storage"
+    namespace = "com.blfun.infra.storage"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

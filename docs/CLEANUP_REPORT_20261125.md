@@ -1,7 +1,7 @@
 # 全仓清理与性能修复报告（2026-11-25）
 
 > 分支：`perf/full-cleanup-20261125`，基线 `main`（`cb2f0e2`）。
-> 独立 worktree：`D:\work\bdFun-perf`，原工作区未改动。
+> 独立 worktree：`D:\work\BLFun-perf`，原工作区未改动。
 > 验证：`:app:assembleDebug`、`:app:assembleRelease`（R8）、`:app:testDebugUnitTest`、
 > `:core:common:test` 均通过。
 

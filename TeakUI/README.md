@@ -64,14 +64,14 @@ implementation(project(":TeakUI"))
 
 ## 新 App 怎么接
 
-TeakUI 不绑定 bdFun 的主题色，但要求宿主 App 提供：
+TeakUI 不绑定 BLFun 的主题色，但要求宿主 App 提供：
 
 1. `MiuixTheme` 的 `ThemeController` 或 color scheme；
 2. `MaterialTheme` 的颜色；
 3. `LocalTeakMaterialSpec`，决定玻璃是否开启、模糊/折射参数；
 4. 页面内容通过 `TeakPageScaffold` 建立 backdrop。
 
-bdFun 里的 `TeakActivityScaffold` 是“主题 + TeakPageScaffold”的适配层，属于 App 自己的主题代码，不在 TeakUI 里。新 App 可以照着写一个自己的 `ActivityScaffold`。
+BLFun 里的 `TeakActivityScaffold` 是“主题 + TeakPageScaffold”的适配层，属于 App 自己的主题代码，不在 TeakUI 里。新 App 可以照着写一个自己的 `ActivityScaffold`。
 
 推荐接入顺序：
 
