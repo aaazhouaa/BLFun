@@ -27,7 +27,6 @@ fun VideoPlayerLayout(
     val danmaku = media.danmaku
     val onToggleFullscreen = actions.navigation.onToggleFullscreen
     val playing by observed.playing
-    val ended by observed.ended
     val positionMs by observed.positionMs
     val durationMs by observed.durationMs
     val bufferedMs by observed.bufferedMs
@@ -57,12 +56,7 @@ fun VideoPlayerLayout(
         // 换 CDN 和清晰度仍由播放器保留上一帧。
 
         PlayerStatusOverlays(
-            ui, fullscreen, ended, durationMs, ports.picture.playIcon, ports.buffering,
-            onReplay = {
-                // 只 seek 回 0 并重新 play，不重建播放器/播放源，已缓冲区间继续可用。
-                playback.seekTo(0)
-                playback.play()
-            },
+            ui, fullscreen, durationMs, ports.picture.playIcon, ports.buffering,
         )
 
         BindPlayerOverlayBackHandling(ui, fullscreen)

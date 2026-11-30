@@ -4,6 +4,14 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-11-30 移除播放结束覆盖层
+
+- 播放结束不再显示任何覆盖层：整屏 `Color.Black.copy(alpha = 0.42f)` 压暗、「播放完成」胶囊、「重新播放」胶囊三处一起删除（`PlayerStatusOverlays.kt:48-100`）。遮罩单纯是为两个胶囊提供可读性，胶囊没了就没有保留理由。
+- 重播能力未受影响：结束后 `playWhenReady` 仍为 true，`Media3PlaybackController.play()` 自带 `playbackRestartPositionMs(ended)` 回 0 分支（`Media3PlaybackController.kt:335`），双击、播放键、后台/媒体键都走 `togglePlay → play()`。删的是显式入口，不是功能。
+- `PlayerStatusOverlays` 去掉 `ended` 与 `onReplay` 两个参数，调用方 `VideoPlayerLayout.kt:58` 同步删掉 `observed.ended` 订阅与 seek+play 回调（`ended` 在别处仍被续播策略与生命周期使用，未动）。
+- 验证：`:feature:video:compileDebugKotlin`、`:app:compileDebugKotlin` 通过。
+- 未做：没有装机回归；播完后末帧的画面观感（尤其半屏播放器）需实机确认。
+
 ## 2026-11-30 弹幕画面防挡、显示区域与自动连播默认值调整（仅新安装）
 
 - 新默认值（6 项）：`dm_block_fixed` false→true（`固定` chip 语义是反相的 `!danmakuBlockFixed`，因此界面上的「固定」默认变为**关闭**）、`dm_area` 1f→0.25f（「显示区域」25%）、`dm_dedupe` false→true（重复弹幕隐藏默认开）、`dm_subtitle_guard` false→true（底部字幕区域防挡默认开）、`dm_keyword_filter` false→true（弹幕观看屏蔽词默认开）、`auto_play_next` true→false（「更多」里的自动连播默认关）。
