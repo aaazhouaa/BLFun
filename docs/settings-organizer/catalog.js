@@ -318,7 +318,7 @@ window.SETTINGS_CATALOG = [
             "type": "dropdown",
             "title": "进度条常显",
             "subtitle": "播放器底部显示播放进度",
-            "default": 0,
+            "default": 3,
             "options": [
               {
                 "title": "关闭",

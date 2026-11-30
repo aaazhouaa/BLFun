@@ -151,6 +151,8 @@ class SettingsMigrationTest {
             assertFalse(state.autoPlayNext)
             // 弹幕计数（高赞弹幕条）默认关闭。
             assertFalse(state.hotDanmakuEnabled)
+            // 进度条常显默认「永久显示」。
+            assertEquals(3, state.progressBarMode)
             // 迁移不应把 blur / dynamic_auto_play / sponsor_skip_mode 写成旧默认值。
             assertFalse(prefs.contains("blur"))
             assertFalse(prefs.contains("dynamic_auto_play"))

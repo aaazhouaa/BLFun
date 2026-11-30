@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-01 「进度条常显」默认改为永久显示
+
+- `progress_bar_mode` 默认值 0（关闭）→ 3（永久显示），三处同步：`PlaybackSettingsStateHolder.kt:116` 的 `prefs.getInt("progress_bar_mode", 3)`、`app/src/main/assets/settings-index.json`、`docs/settings-organizer/catalog.js`。生效逻辑无需改动：`PlayerPictureOverlays.kt:36` 的 `progressBarMode == 3` 分支本来就无条件常显（半屏/全屏都显示，仅 `fsAudioOnly` 与控件可见时让位）。
+- 测试：`SettingsRoundTripTest` 的 `progressBarMode` 改为 `(3, 0, …)`（换 `changed` 为 0 才能满足「写入必须生效」断言）；`SettingsMigrationTest.freshInstallUsesNewDefaultsWithoutBeingOverwrittenByMigrations` 追加 `assertEquals(3, state.progressBarMode)`。
+- 只改默认值，不给老用户做迁移：已存过 `progress_bar_mode` 的用户保持原选择，`SettingsMigrations` 未新增写入。
+- 验证：`:app:testDebugUnitTest --tests "com.blfun.feature.settings.application.*"`（SettingsRoundTripTest 103 项、SettingsMigrationTest 8 项等全绿）与 `:infra:storage:test`（38 项）通过；`tools/test-settings-organizer.cjs` 两个用例 PASS。**未做装机回归**，需实机确认新装后播放器控件隐藏时底部 2dp 进度条常显。
+
 ## 2026-11-30 全屏快捷按钮独立开关 + 顶栏两行按列对齐 + 图标尺寸统一
 
 - **新设置项 `show_fullscreen_quick_actions`（「全屏显示快捷按钮」，默认开）**，紧跟「全屏显示互动按钮」排在设置索引同一分组。链路：`SettingsRepository.PlaybackSettings` → `PlaybackFullscreenSettings`（新文件，三个全屏显示开关都搬到这里）→ `PlaybackSettingsStateHolder` 委托 → `SettingsBindings` 投影 → `IndexedSettingBindings` 白名单 → `FullscreenAppearance.showQuickActions` → 顶栏。索引 `app/src/main/assets/settings-index.json`、`docs/settings-organizer/catalog.js` 与 `JsonSettingsIndexCodecTest` 的条目总数（82→83）同步更新。

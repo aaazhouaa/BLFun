@@ -111,7 +111,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("showFullscreenActions", true, false, { it.showFullscreenActions }, { s, v -> s.showFullscreenActions = v }),
             SettingCase("showFullscreenQuickActions", true, false, { it.showFullscreenQuickActions }, { s, v -> s.showFullscreenQuickActions = v }),
             SettingCase("showCommentCount", true, false, { it.showCommentCount }, { s, v -> s.showCommentCount = v }),
-            SettingCase("progressBarMode", 0, 1, { it.progressBarMode }, { s, v -> s.progressBarMode = v }),
+            SettingCase("progressBarMode", 3, 0, { it.progressBarMode }, { s, v -> s.progressBarMode = v }),
             SettingCase("sponsorSkipMode", 2, 0, { it.sponsorSkipMode }, { s, v -> s.sponsorSkipMode = v }),
             SettingCase("hotDanmakuEnabled", false, true, { it.hotDanmakuEnabled }, { s, v -> s.hotDanmakuEnabled = v }),
             SettingCase("videoInteraction", false, true, { it.videoInteraction }, { s, v -> s.videoInteraction = v }),

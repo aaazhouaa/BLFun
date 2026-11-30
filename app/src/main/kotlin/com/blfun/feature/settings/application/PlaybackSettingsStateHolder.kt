@@ -111,9 +111,9 @@ internal class PlaybackSettingsStateHolder(
 
     private val showCommentCountState =
         stateCell("showCommentCountState", prefs.getBoolean("show_comment_count", true))
-    /** 进度条常显模式：0=关闭，1=仅半屏，2=仅全屏，3=永久。 */
+    /** 进度条常显模式：0=关闭，1=仅半屏，2=仅全屏，3=永久；默认永久显示。 */
 
-    private val progressBarModeState = stateCell("progressBarModeState", prefs.getInt("progress_bar_mode", 0))
+    private val progressBarModeState = stateCell("progressBarModeState", prefs.getInt("progress_bar_mode", 3))
 
     /** 空降助手模式：0 关闭 / 1 提示 / 2 自动跳过；默认自动跳过。 */
 
