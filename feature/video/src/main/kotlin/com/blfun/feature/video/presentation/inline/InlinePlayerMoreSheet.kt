@@ -58,10 +58,6 @@ private fun HalfMoreQuickRow(onDismiss: () -> Unit, quick: HalfMoreQuickActions)
             .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
-        HalfQuickAction("不感兴趣", colors.onBackground) {
-            quick.onDislike()
-            onDismiss()
-        }
         HalfQuickAction("稍后再看", colors.onBackground) {
             quick.onWatchLater()
             onDismiss()

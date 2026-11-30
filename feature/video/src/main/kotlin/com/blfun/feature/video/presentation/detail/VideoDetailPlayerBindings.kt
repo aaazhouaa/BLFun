@@ -25,7 +25,6 @@ class VideoDetailPlayerActionBindings(
     ),
     interaction = VideoInteractionActions(
         onLikeClick = { actions.toggleLike() },
-        onDislikeClick = { actions.toggleDislike() },
         onCommentClick = {
             val d = detail
             if (d != null) {

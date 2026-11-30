@@ -94,7 +94,6 @@ internal fun HalfQuickAction(
             contentAlignment = Alignment.Center,
         ) {
             when (label) {
-                "不感兴趣" -> DislikeGlyph(tint)
                 "稍后再看" -> androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(24.dp), tint = tint)
                 "缓存" -> androidx.compose.material3.Icon(MiuixIcons.Download, null, Modifier.size(24.dp), tint = tint)
                 "小窗播放" -> PipGlyphSmall(tint)

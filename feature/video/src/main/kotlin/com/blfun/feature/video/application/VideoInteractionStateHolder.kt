@@ -97,7 +97,7 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
         { it.copy(disliked = !it.disliked, liked = if (!it.disliked) false else it.liked,
             likeCount = (it.likeCount - if (!it.disliked && it.liked) 1 else 0).coerceAtLeast(0)) },
         { repository.dislike(it.detail!!.aid, it.disliked) },
-        { if (it.disliked) "感谢反馈" else "已取消反馈" }, "操作失败",
+        { if (it.disliked) "已点踩" else "已取消点踩" }, "操作失败",
     )
 
     suspend fun toggleFollow(mid: Long): String? {

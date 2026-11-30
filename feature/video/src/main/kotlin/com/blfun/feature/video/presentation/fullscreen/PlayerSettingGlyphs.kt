@@ -69,11 +69,6 @@ fun CdnSettingGlyph(tint: Color = Color.White) {
 }
 
 @Composable
-fun DislikeGlyph(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {
-    AppGlyph(LucideIcons.FaceSlightlyFrowning, tint, size = sizeDp)
-}
-
-@Composable
 fun PipGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {
     AppGlyph(LucideIcons.PictureInPicture2, tint, size = sizeDp)
 }

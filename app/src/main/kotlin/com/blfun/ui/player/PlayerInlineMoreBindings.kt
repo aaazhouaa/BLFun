@@ -183,13 +183,8 @@ private fun inlineMoreQuickActions(    context: Context, hasCacheQuality: Boolea
     fsActions: FullscreenActions, ui: VideoPlayerUiStateHolder, onRequestCache: () -> Unit,
 ): HalfMoreQuickActions {
     var halfMoreOpen by ui.halfMoreOpen
-    val onDislikeClick = actions.interaction.onDislikeClick
     val onAddWatchLater = actions.interaction.onAddWatchLater
     return HalfMoreQuickActions(
-        onDislike = {
-            onDislikeClick()
-            context.showToast("已减少此类推荐")
-        },
         onWatchLater = {
             onAddWatchLater()
             halfMoreOpen = false

@@ -22,7 +22,7 @@ class VideoTransportActions(
     val onCacheAll: (Quality) -> Unit = {},
 )
 class VideoInteractionActions(
-    val onLikeClick: () -> Unit, val onDislikeClick: () -> Unit, val onCommentClick: () -> Unit,
+    val onLikeClick: () -> Unit, val onCommentClick: () -> Unit,
     val onShareClick: () -> Unit, val onOpenSpaceClick: () -> Unit,
     val onCommandFollow: () -> Unit = {}, val onCommandCoin: () -> Unit = {}, val onCommandFavorite: () -> Unit = {},
     val onToggleFolder: (Long) -> Unit, val onRequestFavorites: () -> Unit, val onAddWatchLater: () -> Unit,

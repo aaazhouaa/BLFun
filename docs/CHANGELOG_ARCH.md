@@ -4,6 +4,15 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-11-30 详情页移除更多面板的「不感兴趣」重复入口、点踩回执改文案
+
+- 详情页互动栏的「不喜欢」和半屏「更多」里的「不感兴趣」本来就是同一个动作：两者最终都是 `VideoDetailViewActions.toggleDislike()` → `VideoInteractionStateHolder.toggleDislike()` → `/x/web-interface/archive/like`（`like=3` 踩 / `4` 取消踩），共享同一份 `disliked` 状态。它**不是**推荐反馈（不走 `RecommendationActionsRepository.dislike`、没有 reason 和 `track_id`），首页/相关推荐那套「不感兴趣」是另一条链路。同一动作两个名字是这次误判的根源，因此把播放器面板里那个重复入口删掉，点踩只保留互动栏一处。
+- 删除清单：`InlinePlayerMoreSheet.kt` 去掉 `HalfQuickAction("不感兴趣")`（快捷行只剩 稍后再看/缓存/小窗播放/投屏，这四项都不是互动栏可直达的动作）；`InlineMoreContract.kt` 删 `HalfMoreQuickActions.onDislike`；`PlayerInlineMoreBindings.kt` 删 `onDislikeClick` 取值与回调；`VideoPlayerContract.kt` 删 `VideoInteractionActions.onDislikeClick` 及 `VideoDetailPlayerBindings.kt` 的赋值；`InlinePlayerMoreControls.kt` 删图标分支；`PlayerSettingGlyphs.kt` 删已 0 引用的 `DislikeGlyph`。**不要**把「不感兴趣」再加回播放器更多面板。
+- 顺带修掉的提示 bug：旧 `onDislike` 在 `toggleDislike()` 内部已 toast 回执之后，又无条件 `showToast("已减少此类推荐")`，失败/未登录/取消踩都会弹成功态文案。删除该入口后这段代码整体消失，无需再单独补判空或成功判断。
+- 点踩回执语义：`VideoInteractionStateHolder.kt` 的 `感谢反馈` / `已取消反馈` 改为 `已点踩` / `已取消点踩`。点踩不影响信息流推荐，原文案会让人以为提交了反馈；新增 `VideoInteractionStateHolderTest.dislikeTogglingReportsPunchNotFeedback` 锁住这两个文案，不要再改回「感谢反馈」类措辞。
+- 未做：`docs/icon-presets/issue-16.json` 里 `current:DislikeGlyph` 的记录及其指向的 `hybrid_face_slightly_frowning.xml` 保持原样（图标图册历史数据，删除需连带改 `lucide-selected.json` 与 `test_selected_resources_cover_preset_exactly`，属于独立任务）。
+- 验证：`:feature:video:testDebugUnitTest`、`:app:testDebugUnitTest`、`:app:assembleDebug`、`checkLayering` 全部 BUILD SUCCESSFUL（Kotlin PSI 1289 文件 / 16452 callables，0 violations）。**未做装机验收**，需人工确认：半屏「更多」面板只剩 4 个快捷项且各占位不错位、互动栏点踩与取消踩的 toast 文案、点踩后互动栏高亮与再点取消。
+
 ## 2026-11-30 弹幕「固定」默认开启（仅新安装）
 
 - `dm_block_fixed` 默认值 true→false（`固定` chip 语义是反相的 `!danmakuBlockFixed`，因此界面上的「固定」默认变为**开启**）。落点只有一处默认值定义：`DanmakuSettingsStateHolder.kt:51` 的 `prefs.getBoolean("dm_block_fixed", false)`；同处类文档注释改为「默认不屏蔽（即「固定」默认开启）」。

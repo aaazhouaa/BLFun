@@ -118,6 +118,15 @@ class VideoInteractionStateHolderTest {
         assertFalse(holder.state.value.busy)
     }
 
+    /** 点踩不是推荐反馈：回执只说踩/取消踩，不能再回「感谢反馈」让人误以为影响了推荐。 */
+    @Test fun dislikeTogglingReportsPunchNotFeedback() = runBlocking {
+        val holder = holder()
+        assertEquals("已点踩", holder.toggleDislike())
+        assertTrue(holder.state.value.disliked)
+        assertEquals("已取消点踩", holder.toggleDislike())
+        assertFalse(holder.state.value.disliked)
+    }
+
     @Test fun failedDislikeRestoresExistingLike() = runBlocking {
         val fake = Fake().apply { likeAction = { Outcome.Failure(AppError.Network("offline")) } }
         val holder = VideoInteractionStateHolder(fake).apply { bind(detail.copy(

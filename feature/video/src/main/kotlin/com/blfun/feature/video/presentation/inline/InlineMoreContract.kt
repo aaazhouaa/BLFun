@@ -11,7 +11,6 @@ data class HalfMoreState(
 )
 
 data class HalfMoreQuickActions(
-    val onDislike: () -> Unit,
     val onWatchLater: () -> Unit,
     val onPictureInPicture: () -> Unit,
     val onCast: () -> Unit,
