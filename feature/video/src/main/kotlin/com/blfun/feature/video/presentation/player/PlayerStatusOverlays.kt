@@ -78,6 +78,7 @@ private fun BoxScope.PlayerGestureTips(ui: VideoPlayerUiStateHolder, durationMs:
     val brightnessTip by ui.brightnessTip
     val volumeTip by ui.volumeTip
     val seekPreviewMs by ui.seekPreviewMs
+    val seekCancelArmed by ui.seekCancelArmed
     brightnessTip?.let { value ->
         GestureIconTip(
             brightness = true,
@@ -95,6 +96,7 @@ private fun BoxScope.PlayerGestureTips(ui: VideoPlayerUiStateHolder, durationMs:
     if (seekPreviewMs >= 0L) {
         GestureTip(
             label = "${formatPlayTime(seekPreviewMs)} / ${formatPlayTime(durationMs)}",
+            hint = if (seekCancelArmed) "松手取消" else null,
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(horizontal = 24.dp),

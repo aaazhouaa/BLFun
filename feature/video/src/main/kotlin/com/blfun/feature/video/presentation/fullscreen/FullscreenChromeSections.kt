@@ -321,6 +321,7 @@ internal fun BoxScope.FullscreenTimeline(
             onScrubEnd = scrub.onScrubEnd,
             onLookChanged = scrub.onScrubLook,
             onScrubPreview = scrub.onScrubPreview,
+            onScrubCancelChanged = scrub.onScrubCancel,
         )
     }
 

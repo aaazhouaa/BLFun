@@ -15,11 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.kyant.shapes.Capsule
 import androidx.compose.runtime.getValue
@@ -39,6 +43,7 @@ fun FullscreenSeekBar(
     onScrubEnd: () -> Unit = {},
     onLookChanged: (Float) -> Unit = {},
     onScrubPreview: (Long) -> Unit = {},
+    onScrubCancelChanged: (Boolean) -> Unit = {},
 ) {
 
     val ui = remember { FullscreenSeekBarUiStateHolder() }
@@ -51,10 +56,21 @@ fun FullscreenSeekBar(
         0f
     }
     val shown = if (dragRatio >= 0f) dragRatio else ratio
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    // 阈值由 dp 换算：50px 在 3x 屏上只有 16dp，一碰就会误判成取消。
+    val enterPx = with(density) { SEEK_CANCEL_ENTER_DP.dp.toPx() }
+    val exitPx = with(density) { (SEEK_CANCEL_ENTER_DP - SEEK_CANCEL_EXIT_HYSTERESIS_DP).dp.toPx() }
+    // 触感实例不进 pointerInput 的 key：万一它被重组替换，会让进行中的手势被重启。
+    val currentHaptics by rememberUpdatedState(haptics)
     BoxWithConstraints(
         modifier = modifier
             .height(24.dp)
-            .fullscreenSeekGestures(durationMs, ui, onInteract, onSeek, onScrubStart, onScrubEnd, onLookChanged, onScrubPreview),
+            .fullscreenSeekGestures(
+                durationMs, ui, onInteract, onSeek, onScrubStart, onScrubEnd,
+                onLookChanged, onScrubPreview, onScrubCancelChanged,
+                { currentHaptics }, enterPx, exitPx,
+            ),
         contentAlignment = Alignment.CenterStart,
     ) {
         FullscreenSeekTrack(maxWidth, shown, durationMs, bufferedMs, pressed || externalPressed, dragLook, externalLook)
@@ -66,11 +82,14 @@ private fun Modifier.fullscreenSeekGestures(
     onInteract: () -> Unit, onSeek: (Long) -> Unit,
     onScrubStart: () -> Unit, onScrubEnd: () -> Unit,
     onLookChanged: (Float) -> Unit, onScrubPreview: (Long) -> Unit,
+    onScrubCancelChanged: (Boolean) -> Unit,
+    haptics: () -> androidx.compose.ui.hapticfeedback.HapticFeedback,
+    enterPx: Float, exitPx: Float,
 ): Modifier {
     var pressed by ui.pressed
     var dragRatio by ui.dragRatio
     var dragLook by ui.dragLook
-    return pointerInput(durationMs) {
+    return pointerInput(durationMs, enterPx, exitPx) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             pressed = true
@@ -78,6 +97,7 @@ private fun Modifier.fullscreenSeekGestures(
             onScrubStart()
             onLookChanged(0f)
             var lastX = down.position.x
+            var cancelArmed = false
             onInteract()
             if (durationMs > 0) {
                 dragRatio = (down.position.x / size.width).coerceIn(0f, 1f)
@@ -98,19 +118,32 @@ private fun Modifier.fullscreenSeekGestures(
                     dragRatio = (change.position.x / size.width).coerceIn(0f, 1f)
                     onScrubPreview((dragRatio * durationMs).toLong())
                 }
+                // 上滑越过阈值即标记「松手取消」。只在状态翻转时震一下：
+                // 停在阈值线上会来回抖，每帧都震会变成震动风暴。
+                val upDy = down.position.y - change.position.y
+                val armed = seekCancelArmed(upDy, enterPx, exitPx, cancelArmed)
+                if (armed != cancelArmed) {
+                    cancelArmed = armed
+                    ui.cancelArmed.value = armed
+                    onScrubCancelChanged(armed)
+                    if (armed) haptics().performHapticFeedback(HapticFeedbackType.KeyboardTap)
+                }
                 change.consume()
             }
-            if (durationMs > 0 && dragRatio >= 0f) {
+            // 已经上滑取消：不 seek，进度条随着状态复位回到真实播放位置。
+            if (durationMs > 0 && dragRatio >= 0f && !cancelArmed) {
                 onSeek((dragRatio * durationMs).toLong())
             }
             dragRatio = -1f
             dragLook = 0f
             pressed = false
+            ui.cancelArmed.value = false
+            onScrubCancelChanged(false)
             onScrubEnd()
             onLookChanged(0f)
             onScrubPreview(-1L)
         }
-}
+    }
 }
 
 @Composable

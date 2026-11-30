@@ -106,6 +106,16 @@ internal fun PlayerInlineAudio(
                 hasPrevious = index > 0,
                 hasNext = index >= 0 && index < pages.lastIndex,
             ),
+            scrub = FullscreenScrubActions(
+                onScrubStart = { ui.fsScrubbing.value = true },
+                onScrubEnd = {
+                    ui.fsScrubbing.value = false
+                    ui.fsSeekLook.value = 0f
+                },
+                onScrubLook = { ui.fsSeekLook.value = it },
+                onScrubPreview = { ui.seekPreviewMs.value = it },
+                onScrubCancel = { ui.seekCancelArmed.value = it },
+            ),
         )
     }
 
@@ -146,6 +156,8 @@ private fun inlineChromeActions(
             fsSeekLook = 0f
         },
         onScrubLook = { fsSeekLook = it },
+        onScrubPreview = { ui.seekPreviewMs.value = it },
+        onScrubCancel = { ui.seekCancelArmed.value = it },
         onFullscreen = {
             touch()
             onToggleFullscreen()

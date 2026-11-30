@@ -2,6 +2,7 @@ package com.blfun.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -117,15 +118,20 @@ private fun LevelGlyph(brightness: Boolean, value: Float) {
 }
 
 @Composable
-internal fun GestureTip(label: String, modifier: Modifier = Modifier) {
+internal fun GestureTip(label: String, modifier: Modifier = Modifier, hint: String? = null) {
 
-    Box(
+    Column(
         modifier = modifier
             .clip(Capsule())
             .background(Color.Black.copy(alpha = 0.50f))
             .padding(horizontal = 12.dp, vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(text = label, color = Color.White, fontSize = 12.sp)
+        if (hint != null) {
+            Spacer(Modifier.height(2.dp))
+            Text(text = hint, color = Color.White.copy(alpha = 0.7f), fontSize = 10.5.sp)
+        }
     }
 }
 

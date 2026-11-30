@@ -51,6 +51,7 @@ internal fun FullscreenAudioMode(
     modifier: Modifier = Modifier,
     appearance: FullscreenAppearance,
     slots: FullscreenChromeSlots,
+    scrub: FullscreenScrubActions,
 ) {
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -58,7 +59,7 @@ internal fun FullscreenAudioMode(
             onBack, onPlayPause, onSeek, onPrevious, onNext, hasPrevious, hasNext,
         )
         FullscreenAudioBackground(info.cover, slots.cover)
-        FullscreenAudioBody(info, playback, actions, appearance, slots)
+        FullscreenAudioBody(info, playback, actions, appearance, slots, scrub)
         FullscreenAudioTopBar(info.title, onBack)
         FullscreenAudioStatus(appearance.showTime)
     }
@@ -98,7 +99,7 @@ private fun FullscreenAudioBackground(cover: String, image: @Composable (String,
 }
 
 @Composable
-private fun FullscreenAudioBody(info: FullscreenPlayerInfo, playback: FullscreenPlaybackState, actions: FullscreenAudioActions, appearance: FullscreenAppearance, slots: FullscreenChromeSlots) {
+private fun FullscreenAudioBody(info: FullscreenPlayerInfo, playback: FullscreenPlaybackState, actions: FullscreenAudioActions, appearance: FullscreenAppearance, slots: FullscreenChromeSlots, scrub: FullscreenScrubActions) {
     Row(
         modifier = Modifier
             .fillMaxSize()
@@ -115,7 +116,7 @@ private fun FullscreenAudioBody(info: FullscreenPlayerInfo, playback: Fullscreen
         Spacer(Modifier.width(70.dp))
         Column(modifier = Modifier.weight(1f)) {
             FullscreenAudioMetadata(info)
-            FullscreenAudioTimeline(playback, actions.onSeek)
+            FullscreenAudioTimeline(playback, actions.onSeek, scrub)
             FullscreenAudioTransport(playback, actions, appearance)
         }
     }
@@ -142,7 +143,7 @@ private fun FullscreenAudioMetadata(info: FullscreenPlayerInfo) {
 }
 
 @Composable
-private fun FullscreenAudioTimeline(playback: FullscreenPlaybackState, onSeek: (Long) -> Unit) {
+private fun FullscreenAudioTimeline(playback: FullscreenPlaybackState, onSeek: (Long) -> Unit, scrub: FullscreenScrubActions) {
     FullscreenSeekBar(
         positionMs = playback.positionMs,
         durationMs = playback.durationMs,
@@ -152,6 +153,11 @@ private fun FullscreenAudioTimeline(playback: FullscreenPlaybackState, onSeek: (
         modifier = Modifier.fillMaxWidth(),
         externalPressed = playback.scrubbing,
         externalLook = playback.seekLook,
+        onScrubStart = scrub.onScrubStart,
+        onScrubEnd = scrub.onScrubEnd,
+        onLookChanged = scrub.onScrubLook,
+        onScrubPreview = scrub.onScrubPreview,
+        onScrubCancelChanged = scrub.onScrubCancel,
     )
     Row(
         modifier = Modifier.fillMaxWidth(),

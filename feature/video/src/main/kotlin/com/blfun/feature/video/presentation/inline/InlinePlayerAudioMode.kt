@@ -56,6 +56,7 @@ fun HalfScreenAudioMode(
     onSeek: (Long) -> Unit,
     episodes: HalfAudioEpisodes,
     appearance: InlinePlayerAppearance, coverImage: @Composable (String, Modifier) -> Unit,
+    scrub: FullscreenScrubActions = FullscreenScrubActions({}, {}, {}, {}),
 ) {
 
     Box(
@@ -66,7 +67,7 @@ fun HalfScreenAudioMode(
         HalfAudioBackground(cover, coverImage)
         HalfAudioMetadata(title, author, cover, coverImage)
         HalfAudioExit(onExit)
-        HalfAudioControls(playing, positionMs, durationMs, onPlayPause, onSeek, episodes, appearance)
+        HalfAudioControls(playing, positionMs, durationMs, onPlayPause, onSeek, episodes, appearance, scrub)
     }
 }
 
@@ -167,6 +168,7 @@ private fun BoxScope.HalfAudioControls(
     onSeek: (Long) -> Unit,
     episodes: HalfAudioEpisodes,
     appearance: InlinePlayerAppearance,
+    scrub: FullscreenScrubActions,
 ) {
     Column(
         modifier = Modifier
@@ -182,6 +184,11 @@ private fun BoxScope.HalfAudioControls(
             onInteract = {},
             onSeek = onSeek,
             modifier = Modifier.fillMaxWidth(),
+            onScrubStart = scrub.onScrubStart,
+            onScrubEnd = scrub.onScrubEnd,
+            onLookChanged = scrub.onScrubLook,
+            onScrubPreview = scrub.onScrubPreview,
+            onScrubCancelChanged = scrub.onScrubCancel,
         )
         Spacer(Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

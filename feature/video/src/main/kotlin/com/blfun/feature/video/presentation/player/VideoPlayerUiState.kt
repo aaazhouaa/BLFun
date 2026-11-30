@@ -62,6 +62,8 @@ class VideoPlayerUiStateHolder(
     val brightnessTip = mutableStateOf<Float?>(null)
     val dragBase = mutableFloatStateOf(0.5f)
     val seekPreviewMs = mutableLongStateOf(-1L)
+    /** 进度条拖动已上滑越过取消阈值：居中时间浮层加一行「松手取消」。 */
+    val seekCancelArmed = mutableStateOf(false)
     val seekBaseMs = mutableLongStateOf(0L)
     val playerViewRef = mutableStateOf<VideoOutput?>(null)
     val mediaSession = mutableStateOf<ForegroundMediaSession?>(null)

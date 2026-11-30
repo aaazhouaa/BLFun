@@ -74,7 +74,12 @@ internal fun PlayerFullscreenOverlay(
                 fsSeekLook = 0f
             },
             onScrubLook = { fsSeekLook = it },
-            onScrubPreview = { fsBarPreviewMs = it },
+            onScrubPreview = {
+                fsBarPreviewMs = it
+                // 居中浮层复用左右滑动那一套，拖动进度条也能看到对应时间。
+                ui.seekPreviewMs.value = it
+            },
+            onScrubCancel = { ui.seekCancelArmed.value = it },
             ),
             appearance = chrome.appearance,
             slots = chrome.slots,

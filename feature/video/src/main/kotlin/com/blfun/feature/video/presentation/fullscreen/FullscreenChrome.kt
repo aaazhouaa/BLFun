@@ -63,7 +63,7 @@ fun FullscreenPlayerChrome(
             onNext = { pages.getOrNull(index + 1)?.let(actions.onPageSelected) },
             hasPrevious = index > 0,
             hasNext = index >= 0 && index < pages.lastIndex,
-            modifier = modifier, appearance = appearance, slots = slots)
+            modifier = modifier, appearance = appearance, slots = slots, scrub = scrub)
         return
     }
 
@@ -108,6 +108,8 @@ fun FullscreenPlayerChrome(
 class FullscreenScrubActions(
     val onScrubStart: () -> Unit, val onScrubEnd: () -> Unit,
     val onScrubLook: (Float) -> Unit, val onScrubPreview: (Long) -> Unit,
+    /** 进度条拖动上滑越过取消阈值；为 true 时松手不 seek。 */
+    val onScrubCancel: (Boolean) -> Unit = {},
 )
 
 private class FullscreenPanelPresentationStateHolder(initial: FullscreenPanel) {
