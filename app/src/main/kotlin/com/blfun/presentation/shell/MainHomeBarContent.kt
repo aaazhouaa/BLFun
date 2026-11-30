@@ -89,14 +89,16 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
         tabs = tabs,
         resultActions = resultActions,
         tabsCollapseProgress = tabsCollapseProgress,
-        singleRowSearchTabs = com.blfun.ui.officialHomeBarSingleRow(settings.interfaceStyle),
+        officialIcons = settings.interfaceStyle == 0,
         modifier = Modifier,
     )
 }
 
 /**
- * HyperOS 4：分段替换搜索框；哔哩哔哩（官方）与经典：搜索框保留，分段放在它下面一行。
- * 只做数据拼装，放在主函数外面，避免主函数体过长。
+ * 三种界面风格的顶栏分段：
+ * - 官方（0）：单行，频道平铺在搜索图标左侧，不再单独占一行；
+ * - 经典（1）：搜索框保留，分段跟在它下面一行；
+ * - HyperOS 4（2）：搜索在底栏，顶栏中间就是分段条。
  */
 private fun homeBarTabs(
     settings: SettingsBindings,
@@ -110,11 +112,10 @@ private fun homeBarTabs(
     TeakStyle.fromStoredValue(settings.interfaceStyle).layout.hasBottomSearch -> HomeTopBarTabs(
         options = channels.map { it.title }, selected = channelIndex, position = position, onSelect = onSelect,
     )
-    // 哔哩哔哩（官方）布局：顶部分段不再直接绑 pager 连续位置，
-    // 交给控件用和底栏同款的弹簧追选中项，切换时才有弹性。
+    // 哔哩哔哩（官方）布局：与搜索图标同处一行，所以不再走 belowSearch；
+    // 也不绑 pager 连续位置，交给控件用和底栏同款的弹簧追选中项，切换时才有弹性。
     settings.interfaceStyle == 0 -> HomeTopBarTabs(
-        options = channels.map { it.title }, selected = channelIndex,
-        belowSearch = true, onSelect = onSelect,
+        options = channels.map { it.title }, selected = channelIndex, onSelect = onSelect,
     )
     // 经典布局保持原来的连续位置跟随（下划线指示器）。
     settings.interfaceStyle == 1 -> HomeTopBarTabs(
