@@ -39,11 +39,14 @@ internal fun resolveCommentThreadPanelRect(
     val width = (paneWidthPx ?: containerWidthPx).coerceIn(1, containerWidthPx)
     // 分栏时面板贴右；整宽时从左边开始。
     val x = if (paneWidthPx == null) 0 else (containerWidthPx - width - safeRightPx).coerceAtLeast(0)
+    // 顶边截断后，高度必须按截断后的 y 算：否则底边会比容器底少最多 1px
+    // （16:9 播放器在 1080 宽设备上高 607.5px，2400 - 607 与 2400 - 607.5 差 1）。
+    val y = topPx.toInt()
     return CommentThreadPanelRect(
         x = x,
-        y = topPx.toInt(),
+        y = y,
         width = width,
-        height = (containerHeightPx - topPx).toInt().coerceAtLeast(1),
+        height = (containerHeightPx - y).coerceAtLeast(1),
     )
 }
 

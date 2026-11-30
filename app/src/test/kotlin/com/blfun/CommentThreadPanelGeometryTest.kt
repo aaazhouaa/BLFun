@@ -34,6 +34,15 @@ class CommentThreadPanelGeometryTest {
     }
 
     @Test
+    fun fractionalPlayerBottomStillReachesScreenBottom() {
+        // 16:9 在 1080 宽设备上播放器高 607.5px：顶边截断后底边不能丢那 0.5px。
+        listOf(607.5f, 607.1f, 123.9f).forEach { bottom ->
+            val r = rect(playerBottom = bottom)
+            assertEquals(2400, r.y + r.height)
+        }
+    }
+
+    @Test
     fun collapsedPlayerMovesPanelDown() {
         val expanded = rect(playerBottom = 607.5f)
         val collapsed = rect(playerBottom = 1600f)
