@@ -118,16 +118,18 @@ internal fun FullscreenHeader(
         FullscreenHeaderPortrait(info, actions, onPanelChanged, appearance, danmakuEnabled)
         return
     }
-    // 顶部操作行：返回 / 标题 /（互动与快捷两组图标）/ 更多
+    // 顶部操作行：返回 / 标题 /（互动与快捷两组图标）/ 更多。
+    // 左侧固定占首行高度（TopBarRowHeight），右侧两组都开时向左下方长第二行；
+    // 返回按钮与标题在“只开一组”和“两组都开”下位置完全一致。
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 36.dp, end = 24.dp, top = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(TopBarRowHeight)
                 .clip(CircleShape)
                 .clickable(interactionSource = null, indication = null) {
                     actions.onBack()
@@ -137,16 +139,22 @@ internal fun FullscreenHeader(
             BackChevron()
         }
         Spacer(Modifier.width(3.dp))
-        Text(
-            text = info.title,
-            color = Color.White,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        // 两组都开时这里会占两行，顶部不再写死高度，由内容撑开。
+        // 与首行同高，标题在其中垂直居中，与图标行对齐。
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(TopBarRowHeight),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                text = info.title,
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
     }
 

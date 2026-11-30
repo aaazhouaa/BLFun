@@ -9,8 +9,7 @@ class FullscreenHeaderActionLayoutTest {
     @Test fun bothSwitchesOnStacksQuickRowUnderInteractionRow() {
         val layout = resolveHeaderActionLayout(showActions = true, showQuickActions = true)
         assertTrue(layout.showInteractionRow)
-        assertTrue(layout.showQuickRow)
-        // 快捷项逐列落到互动项正下方，因此必须是第二行而不是同一行。
+        assertTrue(layout.quickRowIsSeparate)
         assertEquals(2, layout.rowCount)
     }
 

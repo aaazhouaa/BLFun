@@ -33,6 +33,12 @@ import com.aritxonly.teak.common.icons.LucideIcons
 /** 每个图标的触点盒：互动、快捷、「更多」统一 30dp，图标统一 22dp。 */
 private val SlotSize = TopBarSlotSize
 
+/**
+ * 顶栏首行的行高。图标槽位只有 30dp，这里给到 46dp 让首行与返回按钮、
+ * 标题在同一垂直中线上；第二行从这个高度之后开始，不会把左侧拉下去。
+ */
+internal val TopBarRowHeight = 46.dp
+
 /** 列间距：上下两行共用一份，快捷项才能与互动项逐列对齐。 */
 private val ActionGap = 16.dp
 
@@ -73,11 +79,15 @@ internal fun FullscreenHeaderActions(
         actions.onAudioOnlyChanged(true)
     }
     Column(horizontalAlignment = Alignment.Start) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // 首行固定行高，与返回按钮/标题同中线；只开一组时也走这一行。
+        Row(
+            modifier = Modifier.height(TopBarRowHeight),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (layout.showInteractionRow) {
                 likeAction(info, actions, appearance)
                 Spacer(Modifier.width(ActionGap))
-                commentAction(info, actions, appearance)
+                commentAction(actions, appearance)
                 Spacer(Modifier.width(ActionGap))
                 favoriteAction(info, actions, onPanelChanged, appearance)
                 Spacer(Modifier.width(ActionGap))
@@ -92,7 +102,10 @@ internal fun FullscreenHeaderActions(
         // 两组同时开启：快捷项逐列落到对应互动项正下方。
         if (layout.quickRowIsSeparate) {
             Spacer(Modifier.height(RowGap))
-            Row(verticalAlignment = Alignment.CenterVertically) { QuickActionsRow(actions, startAudioMode) }
+            Row(
+                modifier = Modifier.height(TopBarRowHeight),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { QuickActionsRow(actions, startAudioMode) }
         }
     }
 }
@@ -111,23 +124,17 @@ private fun QuickActionsRow(actions: FullscreenActions, startAudioMode: () -> Un
 
 @Composable
 private fun likeAction(info: FullscreenPlayerInfo, actions: FullscreenActions, appearance: FullscreenAppearance) {
-    BadgeStatAction(
-        accentColor = appearance.accentColor,
+    TopBarIconAction(
         icon = appearance.icons.like(info.liked),
-        count = info.likeCount,
         active = info.liked,
+        accentColor = appearance.accentColor,
         onClick = actions.onLike,
     )
 }
 
 @Composable
-private fun commentAction(info: FullscreenPlayerInfo, actions: FullscreenActions, appearance: FullscreenAppearance) {
-    BadgeStatAction(
-        accentColor = appearance.accentColor,
-        icon = appearance.icons.comment,
-        count = info.replyCount,
-        onClick = actions.onComment,
-    )
+private fun commentAction(actions: FullscreenActions, appearance: FullscreenAppearance) {
+    TopBarIconAction(icon = appearance.icons.comment, onClick = actions.onComment)
 }
 
 @Composable
@@ -135,11 +142,10 @@ private fun favoriteAction(
     info: FullscreenPlayerInfo, actions: FullscreenActions,
     onPanelChanged: (FullscreenPanel) -> Unit, appearance: FullscreenAppearance,
 ) {
-    BadgeStatAction(
-        accentColor = appearance.accentColor,
+    TopBarIconAction(
         icon = appearance.icons.favorite,
-        count = info.favoriteCount,
         active = info.favorited,
+        accentColor = appearance.accentColor,
         onClick = {
             onPanelChanged(FullscreenPanel.Favorite)
             actions.onRequestFavorites()
@@ -149,7 +155,7 @@ private fun favoriteAction(
 
 @Composable
 private fun shareAction(actions: FullscreenActions, appearance: FullscreenAppearance) {
-    IconOnlyAction(icon = appearance.icons.share, onClick = actions.onShare)
+    TopBarIconAction(icon = appearance.icons.share, onClick = actions.onShare)
 }
 
 /** 「更多」：图标、触点盒与其余项完全一致。 */

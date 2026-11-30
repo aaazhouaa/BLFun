@@ -4,11 +4,8 @@ import com.aritxonly.teak.common.player.PixelIcon
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,15 +19,14 @@ import androidx.compose.ui.unit.sp
 import com.kyant.shapes.Capsule
 
 @Composable
-internal fun BadgeStatAction(
+internal fun TopBarIconAction(
     icon: Int,
-    count: Long,
-    accentColor: Color,
-    active: Boolean = false,
     onClick: () -> Unit,
+    active: Boolean = false,
+    accentColor: Color = Color.White,
 ) {
 
-    // 触点盒 30dp、图标 22dp，与快捷项、「更多」完全一致；计数贴在右上角不撑大盒子。
+    // 触点盒 30dp、图标 22dp，与快捷项、「更多」完全一致。
     Box(
         modifier = Modifier
             .size(TopBarSlotSize)
@@ -40,38 +36,6 @@ internal fun BadgeStatAction(
         PixelIcon(
             res = icon,
             tint = if (active) accentColor else Color.White,
-            modifier = Modifier.size(TopBarIconSize),
-        )
-        if (count > 0L) {
-            Text(
-                text = compactCount(count),
-                color = if (active) accentColor else Color.White,
-                fontSize = 9.5.sp,
-                lineHeight = 10.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 6.dp, y = 1.dp),
-            )
-        }
-    }
-}
-
-@Composable
-internal fun IconOnlyAction(
-    icon: Int,
-    onClick: () -> Unit,
-) {
-
-    Box(
-        modifier = Modifier
-            .size(TopBarSlotSize)
-            .clickable(interactionSource = null, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        PixelIcon(
-            res = icon,
             modifier = Modifier.size(TopBarIconSize),
         )
     }
