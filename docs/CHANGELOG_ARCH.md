@@ -4,6 +4,15 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-11-30 「退出视频页后继续播放」默认关闭（仅新安装）
+
+- `show_disc_after_video` 默认值 true→false，三处同步：索引 `app/src/main/assets/settings-index.json`、`PlaybackSettingsStateHolder` 的 `prefs.getBoolean("show_disc_after_video", false)`、`docs/settings-organizer/catalog.js`；`SettingsRoundTripTest` 的默认值列跟着改为 `("showDiscAfterVideo", false, true, …)`。
+- 只改默认值，不给老用户做迁移：已存过 `show_disc_after_video`（或反相键 `stop_on_video_page_exit`）的用户保持原选择，不加一次性迁移。
+- 反相键 `stop_on_video_page_exit` 默认仍为 false，开关显示值 `showDiscAfterVideo && !stopOnVideoPageExit`（`IndexedSettingBindings.kt:44`）在新装时呈现为关闭，两个偏好语义不变。
+- 连带影响（既有显隐合同的自然结果，非本轮改动）：`exit_video_control`、`disc_breath_enabled`、`disc_breath_cover_color` 的 `visible_when` 都以 `show_disc_after_video` 为前置，新装用户默认看不到这三项。
+- 「离开 App 或锁屏后继续播放」`background_play` 仍默认 true；`docs/CHANGELOG_ARCH.md` 中「两项独立」的约束不受影响（退到桌面/锁屏继续播，只有真正关闭视频页才按本项处理）。
+- 验证：**本轮按用户要求未执行测试与构建**（`:app:testDebugUnitTest`、`:infra:storage:test`、`:app:assembleDebug` 均未跑）。改动仅涉及默认值字面量与一条测试期望值，属静态可确认范围；上述验证结论待补。
+
 ## 2026-11-30 默认设置项调整（仅新安装）
 
 - 新默认值：界面风格 `interface_style` 2→0（哔哩哔哩）、高级材质 `blur` true→false、抬高底栏 `bottom_bar_raise` false→true、空降助手 `sponsor_skip_mode` 1→2（自动跳过）、视频互动 `video_interaction` true→false、动态视频自动播放 `dynamic_auto_play` true→false。索引、各 `*SettingsStateHolder` 的 `prefs.getXxx(…, default)` 与 `docs/settings-organizer/catalog.js` 三处同步，`SettingsRoundTripTest` 的默认值列跟着改。

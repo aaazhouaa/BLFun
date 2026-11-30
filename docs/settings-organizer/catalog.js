@@ -510,7 +510,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "show_disc_after_video",
             "type": "switch",
             "title": "退出视频页后继续播放",
-            "default": true
+            "default": false
           },
           {
             "pref_name": "exit_video_control",

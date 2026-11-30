@@ -75,7 +75,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("danmakuKeywords", emptySet<String>(), setOf("过滤词"), { it.danmakuKeywords }, { s, v -> s.danmakuKeywords = v }),
             SettingCase("backgroundPlay", true, false, { it.backgroundPlay }, { s, v -> s.backgroundPlay = v }),
             SettingCase("stopOnVideoPageExit", false, true, { it.stopOnVideoPageExit }, { s, v -> s.stopOnVideoPageExit = v }),
-            SettingCase("showDiscAfterVideo", true, false, { it.showDiscAfterVideo }, { s, v -> s.showDiscAfterVideo = v }),
+            SettingCase("showDiscAfterVideo", false, true, { it.showDiscAfterVideo }, { s, v -> s.showDiscAfterVideo = v }),
             SettingCase("exitVideoControl", 1, 0, { it.exitVideoControl }, { s, v -> s.exitVideoControl = v }),
             SettingCase("discBreathEnabled", false, true, { it.discBreathEnabled }, { s, v -> s.discBreathEnabled = v }),
             SettingCase("discBreathCoverColor", false, true, { it.discBreathCoverColor }, { s, v -> s.discBreathCoverColor = v }),

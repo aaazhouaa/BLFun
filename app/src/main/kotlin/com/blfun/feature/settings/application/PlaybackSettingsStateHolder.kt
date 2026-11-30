@@ -47,7 +47,7 @@ internal class PlaybackSettingsStateHolder(
     private val backgroundPlayState = stateCell("backgroundPlayState", prefs.getBoolean("background_play", true))
 
     private val showDiscAfterVideoState =
-        stateCell("showDiscAfterVideoState", prefs.getBoolean("show_disc_after_video", true))
+        stateCell("showDiscAfterVideoState", prefs.getBoolean("show_disc_after_video", false))
     /** 退出视频后控件的形态：0 = 画中画，1 = 唱片。 */
 
     private val exitVideoControlState =
@@ -171,7 +171,7 @@ internal class PlaybackSettingsStateHolder(
             prefs.edit().putBoolean("stop_on_video_page_exit", value).apply()
         }
 
-    /** 退出视频后是否继续播放（显示唱片或进入画中画）。新停止选项开启时优先停止。 */
+    /** 退出视频后是否继续播放（显示唱片或进入画中画）。默认关闭；新停止选项开启时优先停止。 */
 
     override var showDiscAfterVideo: Boolean
         get() = showDiscAfterVideoState.value
