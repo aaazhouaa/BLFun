@@ -64,7 +64,7 @@ internal class DanmakuSettingsStateHolder(
         prefs.getStringSet("dm_keywords", emptySet()).orEmpty().toSet(),
     )
 
-    private val hotDanmakuState = stateCell("hotDanmakuState", prefs.getBoolean("hot_danmaku", true))
+    private val hotDanmakuState = stateCell("hotDanmakuState", prefs.getBoolean("hot_danmaku", false))
     private val videoInteractionState = stateCell(
         "videoInteractionState", prefs.getBoolean("video_interaction", false),
     )

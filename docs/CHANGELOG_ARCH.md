@@ -12,6 +12,15 @@
 - 验证：`:feature:video:compileDebugKotlin`、`:app:compileDebugKotlin` 通过。
 - 未做：没有装机回归；播完后末帧的画面观感（尤其半屏播放器）需实机确认。
 
+## 2026-11-30 「弹幕计数」默认关闭
+
+- `hot_danmaku` 默认值 true→false，三处同步：`DanmakuSettingsStateHolder.kt:65` 的 `prefs.getBoolean("hot_danmaku", false)`、`app/src/main/assets/settings-index.json`、`docs/settings-organizer/catalog.js`。
+- 只改默认值，不给老用户做迁移：已存过 `hot_danmaku` 的用户保持原选择。
+- 连带语义：`hotDanmakuReservationLeadMs` / `reservedTopPx` 的顶部让位逻辑仍在，只是默认不启用；用户重新打开后顶部弹幕让位行为与改动前一致。
+- 测试：`SettingsRoundTripTest` 的 `hotDanmakuEnabled` 默认值改为 `(false, true, …)`；`SettingsMigrationTest.freshInstallUsesNewDefaultsWithoutBeingOverwrittenByMigrations` 追加 `assertFalse(state.hotDanmakuEnabled)`。
+- 验证：`:infra:storage:test`、`:app:testDebugUnitTest --tests "com.blfun.feature.settings.application.*"` 与 `DanmakuPanelStateHolderTest` 全绿。
+- 未做：没有装机回归；用户手动开启「弹幕计数」后的实际观感需实机确认。
+
 ## 2026-11-30 弹幕画面防挡、显示区域与自动连播默认值调整（仅新安装）
 
 - 新默认值（6 项）：`dm_block_fixed` false→true（`固定` chip 语义是反相的 `!danmakuBlockFixed`，因此界面上的「固定」默认变为**关闭**）、`dm_area` 1f→0.25f（「显示区域」25%）、`dm_dedupe` false→true（重复弹幕隐藏默认开）、`dm_subtitle_guard` false→true（底部字幕区域防挡默认开）、`dm_keyword_filter` false→true（弹幕观看屏蔽词默认开）、`auto_play_next` true→false（「更多」里的自动连播默认关）。

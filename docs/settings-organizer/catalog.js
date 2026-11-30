@@ -656,7 +656,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "hot_danmaku",
             "type": "switch",
             "title": "弹幕计数",
-            "default": true
+            "default": false
           },
           {
             "pref_name": "dm_low_refresh",
