@@ -111,6 +111,26 @@ class SettingsMigrationTest {
             assertEquals(0, SettingsStateHolder.create(fresh, TestHistoryCodec, scope).sponsorSkipMode)
         } finally { scope.cancel() }
     }
+    @Test fun legacyOrderMigrationOnlyTouchesUntouchedOrder() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            // 老用户没动过顺序，存的就是旧默认值：跟着换成直播在首位。
+            val untouched = MemorySettingsPreferences(
+                linkedMapOf("home_channel_order" to "recommend,live,popular,bangumi,cinema"))
+            val state = SettingsStateHolder.create(untouched, TestHistoryCodec, scope)
+            assertEquals(listOf("live", "recommend", "popular", "bangumi", "cinema"), state.homeChannelOrder)
+            // 自定义过顺序的不动，也不能被 normalizeOrder 改回去。
+            val custom = MemorySettingsPreferences(
+                linkedMapOf("home_channel_order" to "cinema,recommend,live"))
+            val restored = SettingsStateHolder.create(custom, TestHistoryCodec, scope)
+            assertEquals(listOf("cinema", "recommend", "live", "popular", "bangumi"), restored.homeChannelOrder)
+            // 迁移只跑一次：用户之后改回旧顺序不会又被覆盖。
+            restored.homeChannelOrder = listOf("recommend", "live", "popular", "bangumi", "cinema")
+            val again = SettingsStateHolder.create(custom, TestHistoryCodec, scope)
+            assertEquals(listOf("recommend", "live", "popular", "bangumi", "cinema"), again.homeChannelOrder)
+        } finally { scope.cancel() }
+    }
+
     @Test fun freshInstallUsesNewDefaultsWithoutBeingOverwrittenByMigrations() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {

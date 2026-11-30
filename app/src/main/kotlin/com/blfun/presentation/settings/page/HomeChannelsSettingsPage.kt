@@ -30,21 +30,29 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 /**
  * 首页频道设置：显示开关和顺序放在同一张卡片里，顺序紧跟在开关后面。
  * 不单独开一张「频道顺序」卡片，避免同一个列表被拆成两段。
+ *
+ * 开关区按 [HomeChannelPolicy.defaultOrder] 排列（直播在推荐之前），不跟随用户自定义顺序：
+ * 顺序由下面那组上下箭头负责，两处各管一件事，不会互相打架。
  */
 @Composable
 internal fun HomeChannelsSettingsSection(settings: SettingsBindings) {
     val order = HomeChannelPolicy.normalizeOrder(settings.homeChannelOrder)
+    val byKey = HomeChannel.entries.associateBy { it.key }
     TeakSettingsCard(title = "首页频道") {
-        TeakSettingsValueRow("推荐", "始终开启")
-        HomeChannel.entries.drop(1).forEach { channel ->
-            TeakSettingsSwitchRow(
-                title = channel.title,
-                checked = channel.key in settings.homeChannels,
-                onCheckedChange = { enabled ->
-                    settings.homeChannels = if (enabled) settings.homeChannels + channel.key
-                    else settings.homeChannels - channel.key
-                },
-            )
+        HomeChannelPolicy.defaultOrder.forEach { key ->
+            val channel = byKey[key] ?: return@forEach
+            if (channel == HomeChannel.Recommend) {
+                TeakSettingsValueRow(channel.title, "始终开启")
+            } else {
+                TeakSettingsSwitchRow(
+                    title = channel.title,
+                    checked = channel.key in settings.homeChannels,
+                    onCheckedChange = { enabled ->
+                        settings.homeChannels = if (enabled) settings.homeChannels + channel.key
+                        else settings.homeChannels - channel.key
+                    },
+                )
+            }
         }
         order.forEachIndexed { index, key ->
             val channel = HomeChannel.entries.firstOrNull { it.key == key } ?: return@forEachIndexed

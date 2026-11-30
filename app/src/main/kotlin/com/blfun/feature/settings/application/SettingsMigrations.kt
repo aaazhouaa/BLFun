@@ -85,3 +85,15 @@ internal fun migrateSettings2(prefs: SettingsPreferences) {
             prefs.edit().putInt("sponsor_skip_mode", if (prefs.getBoolean("sponsor_skip", true)) 1 else 0).apply()
         }
     }
+
+/** 首页频道默认顺序改成「直播」在「推荐」之前；老用户存量里存的是旧默认顺序时跟着换一次。 */
+internal fun migrateSettings3(prefs: SettingsPreferences) {
+        if (prefs.getBoolean("home_channel_order_migrated", false)) return
+        val legacyDefault = "recommend,live,popular,bangumi,cinema"
+        val editor = prefs.edit().putBoolean("home_channel_order_migrated", true)
+        // 只改「从未动过顺序」的用户：自定义过顺序（包含自定义后恰好又排回默认的）不动。
+        if (prefs.getString("home_channel_order", null) == legacyDefault) {
+            editor.putString("home_channel_order", "live,recommend,popular,bangumi,cinema")
+        }
+        editor.apply()
+    }
