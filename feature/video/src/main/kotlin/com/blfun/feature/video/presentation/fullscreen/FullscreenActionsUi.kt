@@ -27,24 +27,20 @@ internal fun BadgeStatAction(
     count: Long,
     accentColor: Color,
     active: Boolean = false,
-    yOffset: androidx.compose.ui.unit.Dp = (-7).dp,
-    xOffset: androidx.compose.ui.unit.Dp = 0.dp,
-    countXOffset: androidx.compose.ui.unit.Dp = 3.dp,
-    countYOffset: androidx.compose.ui.unit.Dp = 6.dp,
     onClick: () -> Unit,
 ) {
 
+    // 触点盒 30dp、图标 22dp，与快捷项、「更多」完全一致；计数贴在右上角不撑大盒子。
     Box(
         modifier = Modifier
-            .size(width = 34.dp, height = 40.dp)
-            .offset(x = xOffset, y = yOffset)
+            .size(TopBarSlotSize)
             .clickable(interactionSource = null, indication = null, onClick = onClick),
-        contentAlignment = Alignment.BottomStart,
+        contentAlignment = Alignment.Center,
     ) {
         PixelIcon(
             res = icon,
             tint = if (active) accentColor else Color.White,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(TopBarIconSize),
         )
         if (count > 0L) {
             Text(
@@ -56,7 +52,7 @@ internal fun BadgeStatAction(
                 maxLines = 1,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = countXOffset, y = countYOffset),
+                    .offset(x = 6.dp, y = 1.dp),
             )
         }
     }
@@ -65,23 +61,27 @@ internal fun BadgeStatAction(
 @Composable
 internal fun IconOnlyAction(
     icon: Int,
-    xOffset: androidx.compose.ui.unit.Dp = 0.dp,
     onClick: () -> Unit,
 ) {
 
     Box(
         modifier = Modifier
-            .size(width = 30.dp, height = 40.dp)
-            .offset(x = xOffset, y = (-7).dp)
+            .size(TopBarSlotSize)
             .clickable(interactionSource = null, indication = null, onClick = onClick),
-        contentAlignment = Alignment.BottomStart,
+        contentAlignment = Alignment.Center,
     ) {
         PixelIcon(
             res = icon,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(TopBarIconSize),
         )
     }
 }
+
+/** 全屏顶栏所有图标统一这个尺寸；互动、快捷、「更多」共用，不再各写一套。 */
+internal val TopBarIconSize = 22.dp
+
+/** 与图标配套的触点盒：30dp，保证点按区域不小于图标本身且各项留白一致。 */
+internal val TopBarSlotSize = 30.dp
 
 @Composable
 internal fun PlayerIconButton(

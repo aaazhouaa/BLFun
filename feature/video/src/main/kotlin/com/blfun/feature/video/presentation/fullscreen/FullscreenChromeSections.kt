@@ -118,12 +118,11 @@ internal fun FullscreenHeader(
         FullscreenHeaderPortrait(info, actions, onPanelChanged, appearance, danmakuEnabled)
         return
     }
-    // 顶部操作行：返回 / 标题 /（点赞 / 评论 / 收藏 / 分享 + 快捷图标）/ 更多
+    // 顶部操作行：返回 / 标题 /（互动与快捷两组图标）/ 更多
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 36.dp, end = 24.dp, top = 12.dp)
-            .heightIn(min = 46.dp),
+            .padding(start = 36.dp, end = 24.dp, top = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -147,13 +146,8 @@ internal fun FullscreenHeader(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Column(horizontalAlignment = Alignment.End) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
-            }
-            // 听视频 / 稍后再看 / 小窗播放 / 投屏 从「更多」面板搬到点赞、评论、收藏、分享下方。
-            FullscreenHeaderQuickActions(actions)
-        }
+        // 两组都开时这里会占两行，顶部不再写死高度，由内容撑开。
+        FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
     }
 
 }
@@ -184,75 +178,8 @@ private fun FullscreenHeaderPortrait(
         }
         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.End) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
-                }
-                FullscreenHeaderQuickActions(actions)
-            }
+            FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
         }
-    }
-}
-
-@Composable
-internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: FullscreenActions, onPanelChanged: (FullscreenPanel) -> Unit, appearance: FullscreenAppearance) {
-    // 「全屏显示互动按钮」只管互动项（点赞 / 评论 / 收藏 / 分享）与同一列的快捷图标。
-    // 「更多」恒定显示：它是画面尺寸、色觉辅助等设置面板的唯一入口（issue #154）。
-    if (appearance.showActions) {
-        Spacer(Modifier.width(12.dp))
-        BadgeStatAction(
-            accentColor = appearance.accentColor,
-            icon = appearance.icons.like(info.liked),
-            count = info.likeCount,
-            active = info.liked,
-            yOffset = (-10).dp,
-            xOffset = (-7).dp,
-            countXOffset = 8.dp,
-            countYOffset = 11.dp,
-            onClick = actions.onLike,
-        )
-        Spacer(Modifier.width(16.dp))
-        BadgeStatAction(
-            accentColor = appearance.accentColor,
-            icon = appearance.icons.comment,
-            count = info.replyCount,
-            xOffset = (-4).dp,
-            countXOffset = 6.dp,
-            countYOffset = 8.dp,
-            onClick = actions.onComment,
-        )
-        Spacer(Modifier.width(16.dp))
-        BadgeStatAction(
-            accentColor = appearance.accentColor,
-            icon = appearance.icons.favorite,
-            count = info.favoriteCount,
-            active = info.favorited,
-            xOffset = 0.dp,
-            countXOffset = 5.dp,
-            countYOffset = 8.dp,
-            onClick = {
-                onPanelChanged(FullscreenPanel.Favorite)
-                actions.onRequestFavorites()
-            },
-        )
-        Spacer(Modifier.width(16.dp))
-        IconOnlyAction(
-            icon = appearance.icons.share,
-            xOffset = 1.dp,
-            onClick = actions.onShare,
-        )
-        Spacer(Modifier.width(16.dp))
-    }
-    Box(
-        modifier = Modifier
-            .size(width = 30.dp, height = 40.dp)
-            .offset(y = (-7).dp)
-            .clickable(interactionSource = null, indication = null) {
-                onPanelChanged(FullscreenPanel.More)
-            },
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        MoreGlyph()
     }
 }
 

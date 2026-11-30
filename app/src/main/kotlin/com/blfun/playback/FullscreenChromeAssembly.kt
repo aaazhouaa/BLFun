@@ -90,7 +90,8 @@ internal fun rememberFullscreenChromeAssembly(): FullscreenChromeAssembly {
         )
     }
     return FullscreenChromeAssembly(FullscreenAppearance(BrandPink, icons,
-        settings.showFullscreenActions, settings.showViewerCount, settings.showFullscreenTime), slots)
+        settings.showFullscreenActions, settings.showViewerCount, settings.showFullscreenTime,
+        settings.showFullscreenQuickActions), slots)
 }
 
 /** 把系统网络/电量投影成顶栏徽标；状态没变时不会触发重组。 */

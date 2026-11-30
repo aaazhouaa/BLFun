@@ -12,6 +12,8 @@ data class FullscreenIconAssets(
 data class FullscreenAppearance(
     val accentColor: Color, val icons: FullscreenIconAssets,
     val showActions: Boolean, val showViewerCount: Boolean, val showTime: Boolean,
+    /** 听视频 / 稍后再看 / 小窗播放 / 投屏 四个快捷按钮是否显示在顶栏；关闭时回「更多」面板。 */
+    val showQuickActions: Boolean = true,
 )
 
 /** 顶栏只区分 WiFi / 蜂窝；4G/5G 细分要 READ_PHONE_STATE，应用不申请该权限。 */

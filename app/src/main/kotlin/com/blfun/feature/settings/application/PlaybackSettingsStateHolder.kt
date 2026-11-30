@@ -106,10 +106,8 @@ internal class PlaybackSettingsStateHolder(
     private val defaultPlaybackSpeedState =
         stateCell("defaultPlaybackSpeedState", prefs.getFloat("default_playback_speed", 1f))
 
-    private val showFullscreenTimeState = stateCell("showFullscreenTimeState", prefs.getBoolean("show_fullscreen_time", true))
-
-    private val showFullscreenActionsState =
-        stateCell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", true))
+    // 全屏顶栏的三个显示开关拆到 PlaybackFullscreenSettings，避免本文件超过 400 行尺寸门槛。
+    private val fullscreen = PlaybackFullscreenSettings(prefs) { key, initial -> stateCell(key, initial) }
 
     private val showCommentCountState =
         stateCell("showCommentCountState", prefs.getBoolean("show_comment_count", true))
@@ -318,19 +316,11 @@ internal class PlaybackSettingsStateHolder(
             prefs.edit().putFloat("boost_default_speed", boostDefaultSpeedState.value).apply()
         }
 
-    override var showFullscreenTime: Boolean
-        get() = showFullscreenTimeState.value
-        set(value) {
-            showFullscreenTimeState.value = value
-            prefs.edit().putBoolean("show_fullscreen_time", value).apply()
-        }
+    override var showFullscreenTime: Boolean by fullscreen.showTime
 
-    override var showFullscreenActions: Boolean
-        get() = showFullscreenActionsState.value
-        set(value) {
-            showFullscreenActionsState.value = value
-            prefs.edit().putBoolean("show_fullscreen_actions", value).apply()
-        }
+    override var showFullscreenActions: Boolean by fullscreen.showActions
+
+    override var showFullscreenQuickActions: Boolean by fullscreen.showQuickActions
 
     /** 详情页「评论」标签是否附带评论数；关闭后只显示「评论」。 */
     override var showCommentCount: Boolean

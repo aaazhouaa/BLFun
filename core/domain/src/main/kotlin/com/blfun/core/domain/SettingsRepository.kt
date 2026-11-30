@@ -75,6 +75,8 @@ interface PlaybackSettings {
     var boostDefaultSpeed: Float
     var showFullscreenTime: Boolean
     var showFullscreenActions: Boolean
+    /** 全屏顶栏的快捷按钮：听视频 / 稍后再看 / 小窗播放 / 投屏。关闭后这四项收进「更多」面板。 */
+    var showFullscreenQuickActions: Boolean
     /** 详情页「评论」标签是否附带评论数（如「评论 406」）。 */
     var showCommentCount: Boolean
     var progressBarMode: Int

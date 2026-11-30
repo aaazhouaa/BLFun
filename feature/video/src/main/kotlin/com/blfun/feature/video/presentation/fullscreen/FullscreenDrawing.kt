@@ -19,7 +19,7 @@ fun BackChevron(tint: Color = Color.White) {
 
 @Composable
 internal fun MoreGlyph(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.More, tint, size = 20.dp)
+    AppGlyph(MiuixIcons.More, tint, size = 22.dp)
 }
 
 @Composable
@@ -45,17 +45,17 @@ internal fun ChevronRightGlyph(tint: Color = Color.White.copy(alpha = 0.4f)) {
 
 @Composable
 internal fun HeadphoneGlyph(tint: Color = Color.White) {
-    AppGlyph(LucideIcons.Headphones, tint, size = 24.dp)
+    AppGlyph(LucideIcons.Headphones, tint, size = 22.dp)
 }
 
 @Composable
 internal fun PipGlyph(tint: Color = Color.White) {
-    AppGlyph(LucideIcons.PictureInPicture2, tint, size = 24.dp)
+    AppGlyph(LucideIcons.PictureInPicture2, tint, size = 22.dp)
 }
 
 @Composable
 internal fun CastGlyph(tint: Color = Color.White) {
-    AppGlyph(LucideIcons.Cast, tint, size = 24.dp)
+    AppGlyph(LucideIcons.Cast, tint, size = 22.dp)
 }
 
 /* -------------------------------------------------------------- helpers */

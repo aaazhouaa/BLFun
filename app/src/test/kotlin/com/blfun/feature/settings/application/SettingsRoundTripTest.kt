@@ -109,6 +109,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("boostDefaultSpeed", 3f, 4f, { it.boostDefaultSpeed }, { s, v -> s.boostDefaultSpeed = v }),
             SettingCase("showFullscreenTime", true, false, { it.showFullscreenTime }, { s, v -> s.showFullscreenTime = v }),
             SettingCase("showFullscreenActions", true, false, { it.showFullscreenActions }, { s, v -> s.showFullscreenActions = v }),
+            SettingCase("showFullscreenQuickActions", true, false, { it.showFullscreenQuickActions }, { s, v -> s.showFullscreenQuickActions = v }),
             SettingCase("showCommentCount", true, false, { it.showCommentCount }, { s, v -> s.showCommentCount = v }),
             SettingCase("progressBarMode", 0, 1, { it.progressBarMode }, { s, v -> s.progressBarMode = v }),
             SettingCase("sponsorSkipMode", 2, 0, { it.sponsorSkipMode }, { s, v -> s.sponsorSkipMode = v }),

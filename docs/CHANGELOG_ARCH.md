@@ -4,6 +4,15 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-11-30 全屏快捷按钮独立开关 + 顶栏两行按列对齐 + 图标尺寸统一
+
+- **新设置项 `show_fullscreen_quick_actions`（「全屏显示快捷按钮」，默认开）**，紧跟「全屏显示互动按钮」排在设置索引同一分组。链路：`SettingsRepository.PlaybackSettings` → `PlaybackFullscreenSettings`（新文件，三个全屏显示开关都搬到这里）→ `PlaybackSettingsStateHolder` 委托 → `SettingsBindings` 投影 → `IndexedSettingBindings` 白名单 → `FullscreenAppearance.showQuickActions` → 顶栏。索引 `app/src/main/assets/settings-index.json`、`docs/settings-organizer/catalog.js` 与 `JsonSettingsIndexCodecTest` 的条目总数（82→83）同步更新。
+- **顶栏两组按钮改为按列对齐**：两组都开时「点赞下方听视频 / 评论下方稍后再看 / 收藏下方小窗播放 / 分享下方投屏」，只开一组时那组独占互动行，两组都关时只剩「更多」。列间距两行共用同一个 `ActionGap`（16dp），否则逐列对齐会错位。排布决策抽成纯函数 `resolveHeaderActionLayout` / `quickActionsNeedMorePanelFallback`，`FullscreenHeaderActionLayoutTest` 锁住四种组合与兜底条件。
+- **图标尺寸统一**：`TopBarIconSize = 22dp`、`TopBarSlotSize = 30dp` 成为顶栏唯一尺寸来源。原来互动项 22dp/34×40dp 盒且各带 `xOffset`/`yOffset`/`countXOffset`/`countYOffset` 微调，快捷项 24dp/21dp/30dp 混用，「更多」20dp——现在 `BadgeStatAction`、`IconOnlyAction`、快捷项、「更多」全部 22dp + 30dp 盒，四个 offset 参数一并删除。
+- **快捷图标隐藏后从「更多」面板兜底**：`MorePanel(showQuickActions)` 只在顶栏快捷按钮关闭时渲染那四项（`MoreIconRow`，与 `MoreIconChoiceRow` 同为 24dp 图标 + 15sp 文案的整行可点）。顶栏还显示时不重复挂，避免同一功能两个入口。
+- **文件拆分**：`FullscreenHeaderQuickActions.kt` 改名 `FullscreenHeaderActions.kt` 并承接两组按钮；`FullscreenChromeSections.kt` 里旧的 `FullscreenHeaderActions`（带全部 offset 微调）删除，392→319 行；`PlaybackSettingsStateHolder.kt` 新增开关后一度到 406 行，把三个全屏显示开关拆进 `PlaybackFullscreenSettings.kt` 后回到 386 行。
+- 验证：`:feature:video:testDebugUnitTest`、`:app:testDebugUnitTest`、`:infra:storage:test`、`:app:assembleDebug`、`checkLayering`、`:tools:kotlin-audit:checkKotlinSizes` 全部 BUILD SUCCESSFUL（Kotlin PSI 1292 文件 / 16472 callables / 0 violations）。**未做装机验收**（环境无 adb/模拟器），需人工确认：横屏与竖屏全屏下两行图标逐列对齐、计数徽标不压住上排图标、四个开关组合下顶栏不多占或少占行、「更多」面板在快捷按钮关闭时出现四项且点击后正常收起、设置页开关即时生效无需重进。
+
 ## 2026-11-30 播放器互动栏重组：图标缩小 30%、下载/稍后再看/小窗播放改由互动栏与右上角直达
 
 - **互动栏图标尺寸**：`VideoActionVisual.kt` 里图标 27dp → 19dp（约 -30%），外框 30dp → 21dp、可点击区 36dp → 25dp；同时去掉固定 `width(58.dp)`（改由父级 `weight(1f)` 控制宽度），否则七项等宽会互相挤压。计数/文案字号 11sp → 10sp，因为「稍后再看」四个字在 ~46dp 宽里放不下。

@@ -230,6 +230,12 @@ window.SETTINGS_CATALOG = [
             "default": true
           },
           {
+            "pref_name": "show_fullscreen_quick_actions",
+            "type": "switch",
+            "title": "全屏显示快捷按钮",
+            "default": true
+          },
+          {
             "pref_name": "show_fullscreen_time",
             "type": "switch",
             "title": "全屏显示时间",

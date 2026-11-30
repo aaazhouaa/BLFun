@@ -98,6 +98,7 @@ fun FullscreenPlayerChrome(
                 accentColor = appearance.accentColor,
                 danmakuSettings = slots.danmakuSettings,
                 slots = slots,
+                showQuickActions = appearance.showQuickActions,
             )
         }
     }

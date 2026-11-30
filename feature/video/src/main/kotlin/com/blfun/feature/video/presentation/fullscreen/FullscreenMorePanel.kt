@@ -19,6 +19,8 @@ fun MorePanel(
     actions: FullscreenActions,
     onClose: () -> Unit,
     accentColor: Color,
+    /** 顶栏快捷图标是否显示；关掉时这四项没有任何其它入口，只能回收到这里。 */
+    showQuickActions: Boolean = true,
 ) {
 
     Column(
@@ -28,10 +30,39 @@ fun MorePanel(
     ) {
         PanelHeader("更多", onClose)
         Spacer(Modifier.height(14.dp))
-        // 听视频/稍后再看/小窗播放/投屏四个快捷项已移出本面板：
-        // 前三项落到视频右上角与全屏顶部互动条下方，投屏在视频右上角本来就有入口。
+        // 听视频/稍后再看/小窗播放/投屏只在顶栏快捷图标关掉时回收到这里：
+        // 顶栏还显示着的时候重复挂一份只是噪音。
+        if (quickActionsNeedMorePanelFallback(showQuickActions)) {
+            FullscreenMoreQuickActions(actions, onClose)
+            Spacer(Modifier.height(14.dp))
+        }
         FullscreenMoreSettings(playback, actions, accentColor)
         Spacer(Modifier.height(10.dp))
+    }
+}
+
+/** 顶栏快捷图标隐藏后的兜底入口；图标与顶栏同源，点击行为也保持同一条路径。 */
+@Composable
+private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        MoreIconRow(label = "听视频", glyph = { HeadphoneGlyph() }) {
+            // 和顶栏一致：进入听视频时顺便打开后台播放。
+            actions.onBackgroundPlayChanged(true)
+            actions.onAudioOnlyChanged(true)
+            onClose()
+        }
+        MoreIconRow(label = "稍后再看", glyph = { WatchLaterGlyph() }) {
+            actions.onAddWatchLater()
+            onClose()
+        }
+        MoreIconRow(label = "小窗播放", glyph = { PipGlyph() }) {
+            actions.onPictureInPicture()
+            onClose()
+        }
+        MoreIconRow(label = "投屏", glyph = { CastGlyph() }) {
+            actions.onCast()
+            onClose()
+        }
     }
 }
 

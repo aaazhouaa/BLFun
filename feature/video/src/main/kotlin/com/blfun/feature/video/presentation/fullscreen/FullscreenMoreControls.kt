@@ -69,6 +69,29 @@ internal fun MoreIconChoiceRow(
     }
 }
 
+/** 纯动作行（听视频 / 稍后再看 / 小窗播放 / 投屏），不带开关也不带当前值。 */
+@Composable
+internal fun MoreIconRow(
+    label: String,
+    glyph: @Composable () -> Unit,
+    onClick: () -> Unit,
+) {
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .padding(vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) { glyph() }
+        Spacer(Modifier.width(12.dp))
+        Text(label, color = Color.White, fontSize = 15.sp)
+        Spacer(Modifier.weight(1f))
+        ChevronRightGlyph()
+    }
+}
+
 @Composable
 internal fun MoreLoopRow(loopMode: Int, accentColor: Color, onSelect: (Int) -> Unit) {
 

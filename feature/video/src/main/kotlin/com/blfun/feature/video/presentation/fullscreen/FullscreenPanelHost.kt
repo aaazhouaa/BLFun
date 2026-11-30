@@ -34,6 +34,8 @@ internal fun FullscreenPanelHost(
     accentColor: Color,
     danmakuSettings: @Composable (List<com.blfun.core.model.video.DanmakuItem>) -> Unit,
     slots: FullscreenChromeSlots,
+    /** 顶栏快捷图标是否显示；关掉后这四项只能在「更多」面板里找到。 */
+    showQuickActions: Boolean = true,
 ) {
 
     // 评论面板自成一套宽度与排版，直接交给它自己的外壳，不挤在标准右栏里。
@@ -89,7 +91,8 @@ internal fun FullscreenPanelHost(
         ) {
             when (shown) {
                 FullscreenPanel.Favorite -> FavoritePanel(info, actions, onClose, accentColor)
-                FullscreenPanel.More -> MorePanel(info, playback, actions, onClose, accentColor)
+                FullscreenPanel.More -> MorePanel(info, playback, actions, onClose, accentColor,
+                    showQuickActions = showQuickActions)
                 FullscreenPanel.Danmaku -> DanmakuPanel(info, onClose, danmakuSettings)
                 FullscreenPanel.Episodes -> EpisodesPanel(info, actions, onClose, accentColor)
                 FullscreenPanel.Speed -> SpeedPanel(playback, actions, onClose, accentColor)
