@@ -25,24 +25,24 @@ internal class DanmakuPanelStateHolder(private val settings: DanmakuSettings) {
     fun reset() { resetDanmakuDefaults(settings); mutable.value = DanmakuPanelUiState() }
 }
 
-/** 与旧「重置弹幕设置」逐项一致，不扩展为重置所有弹幕相关设置。 */
+/** 与旧「重置弹幕设置」逐项一致，不扩展为重置所有弹幕相关设置；各项取值同步 SettingsStateHolder 的当前默认值。 */
 internal fun resetDanmakuDefaults(settings: DanmakuSettings) {
     settings.danmakuOn = true
     settings.danmakuScaleInline = 1f
     settings.danmakuScaleFullscreen = 1f
     settings.danmakuSpeedPref = 1f
-    settings.danmakuArea = 1f
+    settings.danmakuArea = 0.25f
     settings.danmakuOpacity = 1f
     settings.danmakuStroke = 1.5f
     settings.danmakuLowRefresh = true
-    settings.danmakuDedupe = false
-    settings.danmakuSubtitleGuard = false
+    settings.danmakuDedupe = true
+    settings.danmakuSubtitleGuard = true
     settings.danmakuPortraitGuard = false
     settings.danmakuBlockScroll = false
-    settings.danmakuBlockFixed = false
+    settings.danmakuBlockFixed = true
     settings.danmakuBlockColor = false
     settings.danmakuBlockAdvanced = false
     settings.danmakuBlockCount = false
-    settings.danmakuKeywordFilter = false
+    settings.danmakuKeywordFilter = true
     settings.danmakuKeywords = emptySet()
 }

@@ -63,9 +63,9 @@ internal class PlaybackSettingsStateHolder(
 
     private val autoPlayState = stateCell("autoPlayState", prefs.getBoolean("auto_play", true))
 
-    /** 播放结束后是否自动连播（默认开，需记住用户关闭状态）。 */
+    /** 播放结束后是否自动连播（默认关，需记住用户开启状态）。 */
 
-    private val autoPlayNextState = stateCell("autoPlayNextState", prefs.getBoolean("auto_play_next", true))
+    private val autoPlayNextState = stateCell("autoPlayNextState", prefs.getBoolean("auto_play_next", false))
 
     /** 全屏循环播放：0 不循环 / 1 单集循环 / 2 列表循环。 */
     private val loopModeState = stateCell("loopModeState", prefs.getInt("loop_mode", 0))

@@ -262,3 +262,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-11-11 ~ 2026-11-30 | 全部迁移检查点（P0–P5 施工过程记录） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 品牌重命名（`com.blfun` / BLFun）与捐赠页下线 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 「退出视频页后继续播放」默认关闭（仅新安装，未跑测试与构建） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-11-30 | 弹幕画面防挡/显示区域/屏蔽词与自动连播默认值调整（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

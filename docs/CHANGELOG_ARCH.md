@@ -4,6 +4,17 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-11-30 弹幕画面防挡、显示区域与自动连播默认值调整（仅新安装）
+
+- 新默认值（6 项）：`dm_block_fixed` false→true（`固定` chip 语义是反相的 `!danmakuBlockFixed`，因此界面上的「固定」默认变为**关闭**）、`dm_area` 1f→0.25f（「显示区域」25%）、`dm_dedupe` false→true（重复弹幕隐藏默认开）、`dm_subtitle_guard` false→true（底部字幕区域防挡默认开）、`dm_keyword_filter` false→true（弹幕观看屏蔽词默认开）、`auto_play_next` true→false（「更多」里的自动连播默认关）。
+- 落点只有一处默认值定义：`DanmakuSettingsStateHolder.kt:25/41/45/51/61` 与 `PlaybackSettingsStateHolder.kt:68` 的 `prefs.getXxx(…, default)`；这 6 个键不在 `app/src/main/assets/settings-index.json` 与 `docs/settings-organizer/catalog.js` 的索引范围内（已 grep 确认），无需同步索引与 catalog。
+- 「重置弹幕设置」`resetDanmakuDefaults` 同步为新默认值（`DanmakuPanelStateHolder.kt:29`），否则重置会把用户带回旧默认。
+- 只改默认值，不给老用户做迁移：已存过这些键的用户保持原选择，`SettingsMigrations` 未新增写入。
+- 连带语义：`danmakuBlockFixed=true` 同时影响本地过滤（`DanmakuFilterPolicy` 丢弃 mode 4/5）与云端配置 `DanmakuCloudConfig.allowFixed`（`DanmakuModeration.kt:41`），新装用户不再把「允许固定弹幕」推给服务端；`danmakuArea=0.25f` 仍在滑杆范围 `0.15f..1f` 内（`DanmakuSettingsStateHolder.kt:115`）。
+- 测试：`SettingsRoundTripTest` 五条默认值跟着改（`danmakuArea`/`danmakuDedupe`/`danmakuSubtitleGuard`/`danmakuBlockFixed`/`danmakuKeywordFilter`/`autoPlayNext`）；`DanmakuPanelStateHolderTest` 的重置期望值与「添加词不改开关」前置改为显式关闭；`SettingsMigrationTest.freshInstallUsesNewDefaultsWithoutBeingOverwrittenByMigrations` 追加这 6 项断言。
+- 验证：`:infra:storage:test`、`:app:assembleDebug` 通过；`:app:testDebugUnitTest` 547 项中仅 `CommentThreadPanelGeometryTest.portraitPanelStartsAtPlayerBottomAndReachesScreenBottom` 失败（1793 vs 1792 的浮点取整差），已在 `git stash` 后的 HEAD 上复现同一失败，与本次改动无关。
+- 未做：没有装机回归；弹幕显示区域 25% 与字幕防挡的实际视觉效果、以及自动连播关闭后播完的行为需实机确认。
+
 ## 2026-11-30 「退出视频页后继续播放」默认关闭（仅新安装）
 
 - `show_disc_after_video` 默认值 true→false，三处同步：索引 `app/src/main/assets/settings-index.json`、`PlaybackSettingsStateHolder` 的 `prefs.getBoolean("show_disc_after_video", false)`、`docs/settings-organizer/catalog.js`；`SettingsRoundTripTest` 的默认值列跟着改为 `("showDiscAfterVideo", false, true, …)`。

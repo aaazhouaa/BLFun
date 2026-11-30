@@ -20,7 +20,9 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmScaleFullscreenState = stateCell("dmScaleFullscreenState", prefs.getFloat("dm_scale_fullscreen", 1f))
 
-    private val dmAreaState = stateCell("dmAreaState", prefs.getFloat("dm_area", 1f))
+    /** 弹幕显示区域占画面的比例，默认 25%。 */
+
+    private val dmAreaState = stateCell("dmAreaState", prefs.getFloat("dm_area", 0.25f))
 
     private val dmSpeedState = stateCell("dmSpeedState", prefs.getFloat("dm_speed", 1f))
 
@@ -34,13 +36,19 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmPortraitGuardState = stateCell("dmPortraitGuardState", prefs.getBoolean("dm_portrait_guard", false))
 
-    private val dmDedupeState = stateCell("dmDedupeState", prefs.getBoolean("dm_dedupe", false))
+    /** 重复弹幕隐藏（默认开）。 */
 
-    private val dmSubtitleGuardState = stateCell("dmSubtitleGuardState", prefs.getBoolean("dm_subtitle_guard", false))
+    private val dmDedupeState = stateCell("dmDedupeState", prefs.getBoolean("dm_dedupe", true))
+
+    /** 底部字幕区域防挡（默认开）。 */
+
+    private val dmSubtitleGuardState = stateCell("dmSubtitleGuardState", prefs.getBoolean("dm_subtitle_guard", true))
 
     private val dmBlockScrollState = stateCell("dmBlockScrollState", prefs.getBoolean("dm_block_scroll", false))
 
-    private val dmBlockFixedState = stateCell("dmBlockFixedState", prefs.getBoolean("dm_block_fixed", false))
+    /** 屏蔽固定弹幕：键名语义是「屏蔽」，设置面板里显示为「固定」开关的反相，默认屏蔽（即「固定」默认关闭）。 */
+
+    private val dmBlockFixedState = stateCell("dmBlockFixedState", prefs.getBoolean("dm_block_fixed", true))
 
     private val dmBlockColorState = stateCell("dmBlockColorState", prefs.getBoolean("dm_block_color", false))
 
@@ -48,7 +56,9 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmBlockCountState = stateCell("dmBlockCountState", prefs.getBoolean("dm_block_count", false))
 
-    private val dmKeywordFilterState = stateCell("dmKeywordFilterState", prefs.getBoolean("dm_keyword_filter", false))
+    /** 弹幕观看屏蔽词（默认开）。 */
+
+    private val dmKeywordFilterState = stateCell("dmKeywordFilterState", prefs.getBoolean("dm_keyword_filter", true))
 
     private val dmKeywordsState = stateCell("dmKeywordsState",
         prefs.getStringSet("dm_keywords", emptySet()).orEmpty().toSet(),

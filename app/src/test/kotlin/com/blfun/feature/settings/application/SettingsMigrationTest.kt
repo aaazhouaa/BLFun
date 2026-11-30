@@ -122,6 +122,13 @@ class SettingsMigrationTest {
             assertEquals(2, state.sponsorSkipMode)
             assertFalse(state.videoInteraction)
             assertFalse(state.dynamicAutoPlay)
+            // 本轮新默认值（弹幕画面防挡/显示区域/屏蔽词/自动连播）。
+            assertTrue(state.danmakuBlockFixed)
+            assertEquals(0.25f, state.danmakuArea)
+            assertTrue(state.danmakuDedupe)
+            assertTrue(state.danmakuSubtitleGuard)
+            assertTrue(state.danmakuKeywordFilter)
+            assertFalse(state.autoPlayNext)
             // 迁移不应把 blur / dynamic_auto_play / sponsor_skip_mode 写成旧默认值。
             assertFalse(prefs.contains("blur"))
             assertFalse(prefs.contains("dynamic_auto_play"))
