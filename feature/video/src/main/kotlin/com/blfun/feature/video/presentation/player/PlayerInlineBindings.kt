@@ -131,12 +131,6 @@ private fun inlineChromeActions(
     return InlineChromeActions(
         onBack = { touch(); onBackClick() },
         onHome = { touch(); onHomeClick() },
-        onRewind6 = {
-            touch()
-            val target = (playback.refresh().positionMs - 6_000L).coerceAtLeast(0L)
-            playback.seekTo(target)
-
-        },
         onPlayPause = {
             touch()
             togglePlay(playback, playing)
@@ -163,6 +157,7 @@ private fun inlineChromeActions(
             fsActions.onBackgroundPlayChanged(true)
             fsAudioOnly = true
         },
+        onPictureInPicture = { touch(); fsActions.onPictureInPicture() },
         onCast = { touch(); fsActions.onCast() },
         onMore = { touch(); halfMoreOpen = true },
     )

@@ -38,6 +38,28 @@ class VideoDetailViewActions(
     private var favSheet: Boolean
         get() = ui.favSheet.value
         set(value) { ui.favSheet.value = value }
+    private var cacheSheet: Boolean
+        get() = ui.cacheSheet.value
+        set(value) { ui.cacheSheet.value = value }
+
+    /** 可选缓存画质：与播放器内缓存面板同一套筛选（优先 ≥720P，空则全部）。 */
+    val cacheQualities: List<Quality> get() = playInfo?.qualities.orEmpty()
+        .filter { it.id >= 64 }
+        .ifEmpty { playInfo?.qualities.orEmpty() }
+
+    /** 可缓存的总集数（多 P / 合集单集）；≤1 时不显示「缓存全部」。 */
+    val cacheEpisodeCount: Int
+        get() = detail?.let { if (it.pages.size > 1) it.pages.size else it.episodes.size } ?: 0
+
+    /** 互动栏的「下载」：弹出缓存画质面板（实际下载在 [cacheVideo] / [cacheAll]）。 */
+    fun download() {
+        if (detail == null) return
+        if (cacheQualities.isEmpty()) {
+            host.showToast("暂无可用清晰度")
+            return
+        }
+        cacheSheet = true
+    }
     fun ensureLogin(): Boolean {
         if (!loggedIn()) {
             host.showToast("请先登录")

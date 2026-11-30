@@ -10,13 +10,6 @@ data class HalfMoreState(
     val sleepAtMs: Long,
 )
 
-data class HalfMoreQuickActions(
-    val onWatchLater: () -> Unit,
-    val onPictureInPicture: () -> Unit,
-    val onCast: () -> Unit,
-    val onCache: () -> Unit,
-)
-
 data class HalfMoreSettingsActions(
     val onSpeed: (Float) -> Unit,
     val onAutoPlayNext: () -> Unit,

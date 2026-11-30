@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -117,12 +118,12 @@ internal fun FullscreenHeader(
         FullscreenHeaderPortrait(info, actions, onPanelChanged, appearance, danmakuEnabled)
         return
     }
-    // 顶部操作行：返回 / 标题 / 点赞 / 评论 / 收藏 / 分享 / 更多
+    // 顶部操作行：返回 / 标题 /（点赞 / 评论 / 收藏 / 分享 + 快捷图标）/ 更多
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 36.dp, end = 24.dp, top = 12.dp)
-            .height(46.dp),
+            .heightIn(min = 46.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -146,7 +147,13 @@ internal fun FullscreenHeader(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
+        Column(horizontalAlignment = Alignment.End) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
+            }
+            // 听视频 / 稍后再看 / 小窗播放 / 投屏 从「更多」面板搬到点赞、评论、收藏、分享下方。
+            FullscreenHeaderQuickActions(actions)
+        }
     }
 
 }
@@ -175,17 +182,22 @@ private fun FullscreenHeaderPortrait(
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
         }
-        Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
-            FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
+            Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
+                }
+                FullscreenHeaderQuickActions(actions)
+            }
         }
     }
 }
 
 @Composable
 internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: FullscreenActions, onPanelChanged: (FullscreenPanel) -> Unit, appearance: FullscreenAppearance) {
-    // 「全屏显示互动按钮」只管点赞 / 评论 / 收藏 / 分享这四个互动项。
-    // 「更多」是听视频、稍后再看、小窗、投屏的唯一入口，跟着一起被关掉会把这些功能一起锁死（issue #154）。
+    // 「全屏显示互动按钮」只管互动项（点赞 / 评论 / 收藏 / 分享）与同一列的快捷图标。
+    // 「更多」恒定显示：它是画面尺寸、色觉辅助等设置面板的唯一入口（issue #154）。
     if (appearance.showActions) {
         Spacer(Modifier.width(12.dp))
         BadgeStatAction(

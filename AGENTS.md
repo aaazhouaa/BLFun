@@ -264,6 +264,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-11-30 | 「退出视频页后继续播放」默认关闭（仅新安装，未跑测试与构建） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 弹幕画面防挡/显示区域/屏蔽词与自动连播默认值调整（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 移除播放结束覆盖层（含遮罩） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-11-30 | 播放器互动栏重组：图标缩小 30%、下载/稍后再看/小窗播放改由互动栏与右上角直达 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 详情页移除更多面板的「不感兴趣」重复入口、点踩回执改文案 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 弹幕「固定」默认开启（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 「弹幕计数」默认关闭（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

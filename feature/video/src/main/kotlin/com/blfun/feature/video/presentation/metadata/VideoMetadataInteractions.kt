@@ -6,75 +6,62 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
+/** 互动栏的一项；图标尺寸统一由 [ActionStat] 决定。 */
+private class InteractionItem(
+    val label: String,
+    val value: Long,
+    val kind: ActionKind,
+    val iconRes: Int,
+    val active: Boolean,
+    val onClick: () -> Unit,
+    val onLongPress: (() -> Unit)? = null,
+)
+
+/**
+ * 详情页互动栏：点赞 / 点踩 / 投币 / 收藏 / 下载 / 稍后再看 / 分享。
+ *
+ * 「下载」和「稍后再看」原先只在播放器「更多」面板里，这里补成可直达的入口；
+ * 七项等宽均分，所以图标按原来的 27dp 缩到 19dp（约 -30%），否则相邻图标会挤在一起。
+ */
 @Composable
-internal fun VideoMetadataInteractions(interaction: com.blfun.feature.video.application.VideoInteractionState, actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots) {
-    val liked = interaction.liked
-    val disliked = interaction.disliked
-    val likedCount = interaction.likeCount
-    val coined = interaction.coined
-    val coinCount = interaction.coinCount
-    val favorited = interaction.favorited
-    val favoriteCount = interaction.favoriteCount
-    val shareCount = interaction.shareCount
+internal fun VideoMetadataInteractions(
+    interaction: com.blfun.feature.video.application.VideoInteractionState,
+    actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots,
+) {
+    val icons = appearance.icons
+    val items = listOf(
+        InteractionItem("点赞", interaction.likeCount, ActionKind.ThumbUp, icons.like, interaction.liked,
+            { actions.toggleLike() }, { actions.tripleAction() }),
+        InteractionItem("点踩", 0, ActionKind.ThumbDown, icons.dislike, interaction.disliked,
+            { actions.toggleDislike() }),
+        InteractionItem("投币", interaction.coinCount, ActionKind.Coin, icons.coin, interaction.coined,
+            { actions.giveCoin() }),
+        InteractionItem("收藏", interaction.favoriteCount, ActionKind.Star, icons.favorite, interaction.favorited,
+            { actions.toggleFavorite() }),
+        InteractionItem("下载", 0, ActionKind.Download, icons.download, false,
+            { actions.download() }),
+        InteractionItem("稍后再看", 0, ActionKind.WatchLater, icons.watchLater, false,
+            { actions.addWatchLater() }),
+        InteractionItem("分享", interaction.shareCount, ActionKind.Share, icons.share, false,
+            { actions.shareVideo() }),
+    )
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        ActionStat(
-            modifier = Modifier.weight(1f),
-            label = "点赞",
-            value = likedCount,
-            kind = ActionKind.ThumbUp,
-            iconRes = appearance.icons.like,
-            accentColor = appearance.accentColor,
-            activity = slots.activity,
-            active = liked,
-            onClick = { actions.toggleLike() },
-            onLongPress = { actions.tripleAction() },
-        )
-        ActionStat(
-            modifier = Modifier.weight(1f),
-            label = "不喜欢",
-            value = 0,
-            kind = ActionKind.ThumbDown,
-            iconRes = appearance.icons.dislike,
-            accentColor = appearance.accentColor,
-            activity = slots.activity,
-            active = disliked,
-            onClick = { actions.toggleDislike() },
-        )
-        ActionStat(
-            modifier = Modifier.weight(1f),
-            label = "投币",
-            value = coinCount,
-            kind = ActionKind.Coin,
-            iconRes = appearance.icons.coin,
-            accentColor = appearance.accentColor,
-            activity = slots.activity,
-            active = coined,
-            onClick = { actions.giveCoin() },
-        )
-        ActionStat(
-            modifier = Modifier.weight(1f),
-            label = "收藏",
-            value = favoriteCount,
-            kind = ActionKind.Star,
-            iconRes = appearance.icons.favorite,
-            accentColor = appearance.accentColor,
-            activity = slots.activity,
-            active = favorited,
-            onClick = { actions.toggleFavorite() },
-        )
-        ActionStat(
-            modifier = Modifier.weight(1f),
-            label = "分享",
-            value = shareCount,
-            kind = ActionKind.Share,
-            iconRes = appearance.icons.share,
-            accentColor = appearance.accentColor,
-            activity = slots.activity,
-            active = false,
-            onClick = { actions.shareVideo() },
-        )
+        items.forEach { item ->
+            ActionStat(
+                modifier = Modifier.weight(1f),
+                label = item.label,
+                value = item.value,
+                kind = item.kind,
+                iconRes = item.iconRes,
+                accentColor = appearance.accentColor,
+                activity = slots.activity,
+                active = item.active,
+                onClick = item.onClick,
+                onLongPress = item.onLongPress,
+            )
+        }
     }
 }

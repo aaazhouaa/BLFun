@@ -67,13 +67,3 @@ fun DanmakuSettingGlyph(tint: Color = Color.White) {
 fun CdnSettingGlyph(tint: Color = Color.White) {
     AppGlyph(LucideIcons.Gauge, tint, size = 22.dp)
 }
-
-@Composable
-fun PipGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {
-    AppGlyph(LucideIcons.PictureInPicture2, tint, size = sizeDp)
-}
-
-@Composable
-fun CastGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {
-    AppGlyph(MiuixIcons.ScreenMirroring, tint, size = sizeDp)
-}

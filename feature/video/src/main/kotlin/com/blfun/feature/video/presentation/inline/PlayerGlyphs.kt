@@ -36,6 +36,12 @@ internal fun InlineCastGlyph() {
     AppGlyph(MiuixIcons.ScreenMirroring, Color.White, size = 23.dp)
 }
 
+/** 右上角的小窗播放：沿用全屏面板同源的画中画图标。 */
+@Composable
+internal fun InlinePipGlyph() {
+    AppGlyph(LucideIcons.PictureInPicture2, Color.White, size = 22.dp)
+}
+
 @Composable
 internal fun InlineMoreGlyph(tint: Color = Color.White) {
     AppGlyph(MiuixIcons.More, tint, size = 22.dp)

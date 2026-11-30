@@ -20,7 +20,11 @@ internal fun androidx.compose.foundation.layout.BoxScope.VideoScreenPager(
             onOpenSpace = {
                 page.pauseAll()
                 navigateToSpace(context, content.read.detail?.ownerMid ?: content.video.ownerMid)
-            }),
+            },
+            // 互动栏的「下载」「稍后再看」：原在播放器「更多」面板里。
+            download = actions::download,
+            addWatchLater = actions::addWatchLater,
+        ),
         onPage = actions::switchPage,
         onRelated = { page.pauseAll(); navigateToVideo(context, it, fromVideoPage = true) },
     )

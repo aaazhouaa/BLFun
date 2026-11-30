@@ -1,17 +1,12 @@
 package com.blfun.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import top.yukonga.miuix.kmp.icon.extended.SearchDevice
-import top.yukonga.miuix.kmp.icon.MiuixIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,38 +28,10 @@ fun MorePanel(
     ) {
         PanelHeader("更多", onClose)
         Spacer(Modifier.height(14.dp))
-        FullscreenMoreQuickActions(actions, onClose)
-        Spacer(Modifier.height(14.dp))
+        // 听视频/稍后再看/小窗播放/投屏四个快捷项已移出本面板：
+        // 前三项落到视频右上角与全屏顶部互动条下方，投屏在视频右上角本来就有入口。
         FullscreenMoreSettings(playback, actions, accentColor)
         Spacer(Modifier.height(10.dp))
-    }
-}
-
-
-@Composable
-private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        QuickAction("听视频", Modifier.weight(1f), { HeadphoneGlyph() }) {
-            // 和半屏的听视频按钮一致：进入听视频时顺便打开后台播放。
-            actions.onBackgroundPlayChanged(true)
-            actions.onAudioOnlyChanged(true)
-            onClose()
-        }
-        QuickAction("稍后再看", Modifier.weight(1f), { androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(24.dp), tint = Color.White) }) {
-            actions.onAddWatchLater()
-            onClose()
-        }
-        QuickAction("小窗播放", Modifier.weight(1f), { PipGlyph() }) {
-            actions.onPictureInPicture()
-            onClose()
-        }
-        QuickAction("投屏", Modifier.weight(1f), { CastGlyph() }) {
-            actions.onCast()
-            onClose()
-        }
     }
 }
 

@@ -7,7 +7,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 
-data class VideoActionIcons(val like: Int, val dislike: Int, val coin: Int, val favorite: Int, val share: Int)
+data class VideoActionIcons(
+    val like: Int, val dislike: Int, val coin: Int, val favorite: Int, val share: Int,
+    /** 下载（缓存）与稍后再看从播放器「更多」面板搬到互动栏，图标由装配层提供。 */
+    val download: Int, val watchLater: Int,
+)
 data class VideoMetadataAppearance(val accentColor: Color, val icons: VideoActionIcons)
 
 /** 缓存键沿用原标题映射，保留原remember失效边界，注解与导航策略由app装配。 */

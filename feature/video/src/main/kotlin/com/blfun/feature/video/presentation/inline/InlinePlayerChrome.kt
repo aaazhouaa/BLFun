@@ -118,6 +118,8 @@ private fun BoxScope.InlineChromeTopActions(state: InlineChromeState, actions: I
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        // 小窗播放从「更多」搬到右上角、听视频左侧，投屏仍留在最右。
+        InlineTopIcon(size = 34.dp, onClick = actions.onPictureInPicture) { InlinePipGlyph() }
         InlineTopIcon(size = 34.dp, onClick = actions.onListen) { InlineHeadphoneGlyph() }
         InlineTopIcon(size = 34.dp, onClick = actions.onCast) { InlineCastGlyph() }
         InlineTopIcon(size = 38.dp, onClick = actions.onMore) {

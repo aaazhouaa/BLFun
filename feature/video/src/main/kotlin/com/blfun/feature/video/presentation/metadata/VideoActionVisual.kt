@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -63,14 +62,14 @@ internal fun VideoActionVisual(
 ) {
     Column(
         modifier = modifier
-            .width(58.dp)
-            // 不要 clip：外扩的圆环需要画出 36dp 图标框之外
+            // 不要 clip：外扩的圆环需要画出图标框之外。宽度交给父级的 weight，
+            // 七项等宽时固定 58dp 会相互挤压。
             .videoActionPressInput(state, onClick)
             .padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            modifier = Modifier.size(36.dp),
+            modifier = Modifier.size(25.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (hasLongPress) {
@@ -82,7 +81,7 @@ internal fun VideoActionVisual(
             }
             Box(
                 modifier = Modifier
-                    .size(30.dp)
+                    .size(21.dp)
                     .graphicsLayer {
                         val s = 1f - 0.09f * state.press
                         scaleX = s
@@ -96,7 +95,7 @@ internal fun VideoActionVisual(
                 ResourceGlyph(
                     res = iconRes,
                     tint = animatedTint,
-                    size = 27.dp,
+                    size = 19.dp,
                 )
             }
         }
@@ -104,7 +103,8 @@ internal fun VideoActionVisual(
         Text(
             text = if (value > 0) formatCount(value) else label,
             color = animatedTint,
-            fontSize = 11.sp,
+            // 七项等宽后每项只有 ~46dp，「稍后再看」四个字用 11sp 会被截断。
+            fontSize = 10.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

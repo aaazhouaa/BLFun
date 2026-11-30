@@ -3,7 +3,6 @@ package com.blfun.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,10 +22,7 @@ import com.aritxonly.teak.common.icons.AppGlyph
 import com.kyant.shapes.Capsule
 import kotlin.math.abs
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.SearchDevice
+import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val HALF_SPEEDS = listOf(3f, 2f, 1.5f, 1.25f, 1f)
@@ -69,39 +64,6 @@ internal fun HalfSpeedRow(speed: Float, onSelect: (Float) -> Unit, accentColor: 
                 },
             )
         }
-    }
-}
-
-@Composable
-internal fun HalfQuickAction(
-    label: String,
-    tint: Color,
-    onClick: () -> Unit,
-) {
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(horizontal = 2.dp, vertical = 4.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(tint.copy(alpha = 0.06f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            when (label) {
-                "稍后再看" -> androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(24.dp), tint = tint)
-                "缓存" -> androidx.compose.material3.Icon(MiuixIcons.Download, null, Modifier.size(24.dp), tint = tint)
-                "小窗播放" -> PipGlyphSmall(tint)
-                else -> CastGlyphSmall(tint)
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(text = label, color = tint.copy(alpha = 0.8f), fontSize = 10.5.sp)
     }
 }
 

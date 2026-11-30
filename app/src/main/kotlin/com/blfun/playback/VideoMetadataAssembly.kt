@@ -16,7 +16,13 @@ internal class VideoMetadataAssembly(val appearance: VideoMetadataAppearance, va
 internal fun rememberVideoMetadataAssembly(): VideoMetadataAssembly {
     val context = LocalContext.current
     val icons = remember {
-        VideoActionIcons(TeakIcon.like(true), TeakIcon.Dislike, TeakIcon.Coin, TeakIcon.Star, TeakIcon.Share)
+        VideoActionIcons(
+            like = TeakIcon.like(true), dislike = TeakIcon.Dislike, coin = TeakIcon.Coin,
+            favorite = TeakIcon.Star, share = TeakIcon.Share,
+            // 「下载」「稍后再看」从播放器「更多」面板搬到互动栏，沿用同语义的现成矢量资源。
+            download = com.aritxonly.teak.common.icons.LucideIcons.ArrowDownToLine,
+            watchLater = com.aritxonly.teak.common.icons.LucideIcons.Clock,
+        )
     }
     val slots = remember(context) {
         VideoMetadataSlots(

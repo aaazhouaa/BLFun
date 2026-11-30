@@ -28,6 +28,8 @@ class VideoMetadataActions(
     val toggleFollow: () -> Unit, val toggleLike: () -> Unit, val toggleDislike: () -> Unit,
     val giveCoin: () -> Unit, val toggleFavorite: () -> Unit, val shareVideo: () -> Unit,
     val tripleAction: () -> Unit, val onOpenSpace: () -> Unit,
+    /** 互动栏的「下载」与「稍后再看」原先在播放器「更多」面板里。 */
+    val download: () -> Unit, val addWatchLater: () -> Unit,
 )
 class VideoDescriptionStateHolder {
     var expanded by mutableStateOf(false)

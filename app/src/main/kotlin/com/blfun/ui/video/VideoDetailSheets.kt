@@ -59,4 +59,21 @@ internal fun VideoDetailSheets(
         onConfirm = { actions.applyFolders(stagedFolders) },
         maxBodyHeight = sheetMaxHeight,
     )
+
+    // 互动栏「下载」：和播放器里的缓存画质面板共用同一套底部 ActionSheet。
+    var cacheAll by remember { mutableStateOf(false) }
+    val cacheQualities = actions.cacheQualities
+    VideoCacheQualitySheet(
+        visible = ui.cacheSheet.value,
+        cacheQualities = cacheQualities,
+        episodeCount = actions.cacheEpisodeCount,
+        cacheAll = cacheAll,
+        onToggleAll = { cacheAll = !cacheAll },
+        onDismiss = { ui.cacheSheet.value = false; cacheAll = false },
+        onPick = { quality, all ->
+            if (all) actions.cacheAll(quality) else actions.cacheVideo(quality)
+            ui.cacheSheet.value = false
+            cacheAll = false
+        },
+    )
 }

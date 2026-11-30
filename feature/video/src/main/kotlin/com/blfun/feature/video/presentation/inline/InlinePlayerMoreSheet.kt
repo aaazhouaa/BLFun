@@ -2,22 +2,16 @@ package com.blfun.ui
 
 import com.aritxonly.teak.common.modal.TeakActionSheet
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun HalfScreenMoreSheet(
     visible: Boolean, onDismiss: () -> Unit,
-    state: HalfMoreState, quick: HalfMoreQuickActions, settings: HalfMoreSettingsActions,
+    state: HalfMoreState, settings: HalfMoreSettingsActions,
     accentColor: androidx.compose.ui.graphics.Color,
     /** 播放器下边界给出的高度上限：面板不能盖住半屏画面。 */
     maxBodyHeight: androidx.compose.ui.unit.Dp? = null,
@@ -40,39 +34,10 @@ fun HalfScreenMoreSheet(
             // 内层滚动会拿到无限高约束，直接抛 IllegalStateException。
             modifier = Modifier.fillMaxWidth(),
         ) {
-            HalfMoreQuickRow(onDismiss, quick)
-            Spacer(Modifier.height(2.dp))
+            // 快捷行（稍后再看 / 缓存 / 小窗播放 / 投屏）已按入口重组搬走：
+            // 前两项进详情页互动栏，小窗播放进播放器右上角，投屏本就在右上角。
             HalfMorePlaybackSettings(state, settings, timerMinutes, accentColor)
             HalfMoreExtraSettings(state, settings, accentColor)
-        }
-    }
-}
-
-
-@Composable
-private fun HalfMoreQuickRow(onDismiss: () -> Unit, quick: HalfMoreQuickActions) {
-    val colors = MiuixTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-    ) {
-        HalfQuickAction("稍后再看", colors.onBackground) {
-            quick.onWatchLater()
-            onDismiss()
-        }
-        HalfQuickAction("缓存", colors.onBackground) {
-            quick.onCache()
-            onDismiss()
-        }
-        HalfQuickAction("小窗播放", colors.onBackground) {
-            quick.onPictureInPicture()
-            onDismiss()
-        }
-        HalfQuickAction("投屏", colors.onBackground) {
-            quick.onCast()
-            onDismiss()
         }
     }
 }

@@ -9,4 +9,6 @@ class VideoDetailUiStateHolder {
     val metaReady = mutableStateOf(false)
     val coinSheet = mutableStateOf(false)
     val favSheet = mutableStateOf(false)
+    /** 互动栏「下载」弹出的缓存画质面板。 */
+    val cacheSheet = mutableStateOf(false)
 }

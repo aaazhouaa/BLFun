@@ -4,6 +4,18 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-11-30 播放器互动栏重组：图标缩小 30%、下载/稍后再看/小窗播放改由互动栏与右上角直达
+
+- **互动栏图标尺寸**：`VideoActionVisual.kt` 里图标 27dp → 19dp（约 -30%），外框 30dp → 21dp、可点击区 36dp → 25dp；同时去掉固定 `width(58.dp)`（改由父级 `weight(1f)` 控制宽度），否则七项等宽会互相挤压。计数/文案字号 11sp → 10sp，因为「稍后再看」四个字在 ~46dp 宽里放不下。
+- **互动栏由 5 项扩到 7 项**：`点赞 / 点踩 / 投币 / 收藏 / 下载 / 稍后再看 / 分享`。`VideoActionIcons` 增 `download`/`watchLater`（`app/.../VideoMetadataAssembly.kt` 装配为 `LucideIcons.ArrowDownToLine` / `LucideIcons.Clock`），`VideoMetadataActions` 增 `download`/`addWatchLater`，`ActionKind` 增 `Download`/`WatchLater`。
+- **「不喜欢」改名「点踩」**：只是 `VideoMetadataInteractions.kt` 的文案，动作仍是 `toggleDislike()`（与 `CHANGELOG_ARCH` 上一条同一口径）。
+- **「下载」= 原来的「缓存」**（用户确认）：`VideoDetailViewActions.download()` 弹 `VideoDetailUiStateHolder.cacheSheet`，面板提到 `app/.../ui/player/VideoCacheQualitySheet.kt` 供互动栏与播放器内共用；实际入队仍是 `cacheVideo(quality)` / `cacheAll(quality)`。`VideoDetailSheets.kt` 挂载面板，选集缓存状态（`cacheAll`）留在 app 侧（`remember`）。
+- **半屏「更多」面板瘦身**：`InlinePlayerMoreSheet.kt` 删掉整个快捷行（稍后再看 / 缓存 / 小窗播放 / 投屏），只剩播放设置与弹幕/CDN/镜像等开关；连带删除 `HalfMoreQuickActions`、`HalfQuickAction`、`inlineMoreQuickActions`，`HalfScreenMoreSheet` 去掉 `quick` 参数，`PlayerInlineMoreBindings.kt` 删缓存画质二级面板（面板已由互动栏与全屏共用），`PlayerInlineMore` 不再需要 `actions`/`fsActions` 参数（同步改 `PlayerRenderAssembly.kt` 调用点）。
+- **小窗播放移到半屏右上角**：`InlineChromeActions` 增 `onPictureInPicture`，`InlinePlayerChrome.kt` 在听视频左侧插 `InlinePipGlyph()`（`PlayerGlyphs.kt` 新增，`LucideIcons.PictureInPicture2`，22dp）。为不突破「参数 ≤ 12」的尺寸约束，删掉同文件里 0 读取的 `onRewind6`（`PlayerInlineBindings.kt` 一并删赋值块）。
+- **全屏「更多」面板只剩设置项**：`FullscreenMorePanel.kt` 删掉 `FullscreenMoreQuickActions`（听视频 / 稍后再看 / 小窗播放 / 投屏），`FullscreenMoreControls.kt` 删掉已 0 引用的 `QuickAction`；`PlayerSettingGlyphs.kt` 删掉 0 引用的 `PipGlyphSmall` / `CastGlyphSmall`。
+- **全屏四个快捷图标落到互动条下方**：新文件 `fullscreen/FullscreenHeaderQuickActions.kt`（原 `FullscreenChromeSections.kt` 已 450 行，超 400 行约束才拆出来）渲染 听视频 / 稍后再看 / 小窗播放 / 投屏 四个图标，接在点赞·评论·收藏·分享下方；横屏与竖屏全屏都挂。**不受**「全屏显示互动按钮」控制：全屏没有第二个投屏/小窗入口，跟着一起隐藏会把这些功能锁死（与 issue #154 同一结论）。`FullscreenChromeSections.kt` 顶部行的固定 `height(46.dp)` 改为 `heightIn(min = 46.dp)`，否则叠加一行图标会被裁掉。
+- 验证：`:feature:video:compileDebugKotlin`、`:app:compileDebugKotlin`、`:feature:video:testDebugUnitTest`、`:app:testDebugUnitTest`、`:app:assembleDebug`、`checkLayering` 全部 BUILD SUCCESSFUL（Kotlin PSI 1291 文件 / 16438 callables，0 violations）。**未做装机验收**，需人工确认：互动栏七项在窄屏上不挤压且文字不折行、点「下载」弹出的画质面板可正常入队、半屏右上角四个图标（小窗/听视频/投屏/更多）不重叠、全屏横竖屏两套布局下四个新增图标不被状态栏或互动条遮挡。
+
 ## 2026-11-30 详情页移除更多面板的「不感兴趣」重复入口、点踩回执改文案
 
 - 详情页互动栏的「不喜欢」和半屏「更多」里的「不感兴趣」本来就是同一个动作：两者最终都是 `VideoDetailViewActions.toggleDislike()` → `VideoInteractionStateHolder.toggleDislike()` → `/x/web-interface/archive/like`（`like=3` 踩 / `4` 取消踩），共享同一份 `disliked` 状态。它**不是**推荐反馈（不走 `RecommendationActionsRepository.dislike`、没有 reason 和 `track_id`），首页/相关推荐那套「不感兴趣」是另一条链路。同一动作两个名字是这次误判的根源，因此把播放器面板里那个重复入口删掉，点踩只保留互动栏一处。
