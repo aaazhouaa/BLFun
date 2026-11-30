@@ -57,7 +57,7 @@ class DanmakuPanelStateHolderTest {
             f.holder.toggleKeywords(); f.holder.toggleList(); f.holder.changeKeyword("draft"); f.holder.reset()
             assertEquals(DanmakuPanelUiState(), f.holder.state.value)
             assertEquals(listOf(true, 1f, 1f, 1f, 0.25f, 1f, 1.5f, true, true, true, false,
-                false, true, false, false, false, true, emptySet<String>()),
+                false, false, false, false, false, true, emptySet<String>()),
                 listOf(r.danmakuOn, r.danmakuScaleInline, r.danmakuScaleFullscreen, r.danmakuSpeedPref, r.danmakuArea,
                     r.danmakuOpacity, r.danmakuStroke, r.danmakuLowRefresh, r.danmakuDedupe, r.danmakuSubtitleGuard,
                     r.danmakuPortraitGuard, r.danmakuBlockScroll, r.danmakuBlockFixed, r.danmakuBlockColor,

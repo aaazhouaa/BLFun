@@ -143,7 +143,7 @@ class SettingsMigrationTest {
             assertFalse(state.videoInteraction)
             assertFalse(state.dynamicAutoPlay)
             // 本轮新默认值（弹幕画面防挡/显示区域/屏蔽词/自动连播）。
-            assertTrue(state.danmakuBlockFixed)
+            assertFalse(state.danmakuBlockFixed)
             assertEquals(0.25f, state.danmakuArea)
             assertTrue(state.danmakuDedupe)
             assertTrue(state.danmakuSubtitleGuard)

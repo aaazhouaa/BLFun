@@ -4,6 +4,16 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-11-30 弹幕「固定」默认开启（仅新安装）
+
+- `dm_block_fixed` 默认值 true→false（`固定` chip 语义是反相的 `!danmakuBlockFixed`，因此界面上的「固定」默认变为**开启**）。落点只有一处默认值定义：`DanmakuSettingsStateHolder.kt:51` 的 `prefs.getBoolean("dm_block_fixed", false)`；同处类文档注释改为「默认不屏蔽（即「固定」默认开启）」。
+- 「重置弹幕设置」`resetDanmakuDefaults` 同步为 `settings.danmakuBlockFixed = false`（`DanmakuPanelStateHolder.kt:42`），否则重置会把用户带成关闭「固定」。
+- 只改默认值，不给老用户做迁移：已存过 `dm_block_fixed` 的用户保持原选择，`SettingsMigrations` 未新增写入。该键不在 `app/src/main/assets/settings-index.json` 与 `docs/settings-organizer/catalog.js` 的索引范围内（已 grep 确认），无需同步。
+- 连带语义：`danmakuBlockFixed=false` 同时影响本地过滤（`DanmakuFilterPolicy` 不再丢弃 mode 4/5）与云端配置 `DanmakuCloudConfig.allowFixed`（`DanmakuModeration.kt:41` → `DanmakuModerationApi.kt:47` 的 `blocktop`/`blockbottom`），新装用户默认把「允许固定弹幕」推给服务端。
+- 测试：`SettingsRoundTripTest` 的 `danmakuBlockFixed` 改为 `(false, true, …)`；`SettingsMigrationTest.freshInstallUsesNewDefaultsWithoutBeingOverwrittenByMigrations` 改为 `assertFalse(state.danmakuBlockFixed)`；`DanmakuPanelStateHolderTest` 重置期望列表第 13 项 true→false（该用例前置 `r.danmakuBlockFixed = true` 现为非默认值，reset 断言因此才真正生效）。
+- 验证：`:app:assembleDebug`、`:infra:storage:test`、`:core:domain:test` 通过；定向跑 `DanmakuPanelStateHolderTest` + `com.blfun.feature.settings.application.*` 共 140 项全绿；`:app:testDebugUnitTest` 全量 548 项中仅 `CommentThreadPanelGeometryTest.portraitPanelStartsAtPlayerBottomAndReachesScreenBottom` 失败（1793 vs 1792 的浮点取整差），已 `git stash` 后在 HEAD 上复现同一失败，与本次改动无关。
+- 未做：没有装机回归；固定弹幕默认出现后的实际观感需实机确认。
+
 ## 2026-11-30 移除播放结束覆盖层
 
 - 播放结束不再显示任何覆盖层：整屏 `Color.Black.copy(alpha = 0.42f)` 压暗、「播放完成」胶囊、「重新播放」胶囊三处一起删除（`PlayerStatusOverlays.kt:48-100`）。遮罩单纯是为两个胶囊提供可读性，胶囊没了就没有保留理由。

@@ -67,7 +67,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("danmakuDedupe", true, false, { it.danmakuDedupe }, { s, v -> s.danmakuDedupe = v }),
             SettingCase("danmakuSubtitleGuard", true, false, { it.danmakuSubtitleGuard }, { s, v -> s.danmakuSubtitleGuard = v }),
             SettingCase("danmakuBlockScroll", false, true, { it.danmakuBlockScroll }, { s, v -> s.danmakuBlockScroll = v }),
-            SettingCase("danmakuBlockFixed", true, false, { it.danmakuBlockFixed }, { s, v -> s.danmakuBlockFixed = v }),
+            SettingCase("danmakuBlockFixed", false, true, { it.danmakuBlockFixed }, { s, v -> s.danmakuBlockFixed = v }),
             SettingCase("danmakuBlockColor", false, true, { it.danmakuBlockColor }, { s, v -> s.danmakuBlockColor = v }),
             SettingCase("danmakuBlockAdvanced", false, true, { it.danmakuBlockAdvanced }, { s, v -> s.danmakuBlockAdvanced = v }),
             SettingCase("danmakuBlockCount", false, true, { it.danmakuBlockCount }, { s, v -> s.danmakuBlockCount = v }),

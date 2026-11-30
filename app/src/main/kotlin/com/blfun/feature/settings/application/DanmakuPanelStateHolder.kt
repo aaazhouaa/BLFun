@@ -39,7 +39,7 @@ internal fun resetDanmakuDefaults(settings: DanmakuSettings) {
     settings.danmakuSubtitleGuard = true
     settings.danmakuPortraitGuard = false
     settings.danmakuBlockScroll = false
-    settings.danmakuBlockFixed = true
+    settings.danmakuBlockFixed = false
     settings.danmakuBlockColor = false
     settings.danmakuBlockAdvanced = false
     settings.danmakuBlockCount = false

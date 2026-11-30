@@ -46,9 +46,9 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmBlockScrollState = stateCell("dmBlockScrollState", prefs.getBoolean("dm_block_scroll", false))
 
-    /** 屏蔽固定弹幕：键名语义是「屏蔽」，设置面板里显示为「固定」开关的反相，默认屏蔽（即「固定」默认关闭）。 */
+    /** 屏蔽固定弹幕：键名语义是「屏蔽」，设置面板里显示为「固定」开关的反相，默认不屏蔽（即「固定」默认开启）。 */
 
-    private val dmBlockFixedState = stateCell("dmBlockFixedState", prefs.getBoolean("dm_block_fixed", true))
+    private val dmBlockFixedState = stateCell("dmBlockFixedState", prefs.getBoolean("dm_block_fixed", false))
 
     private val dmBlockColorState = stateCell("dmBlockColorState", prefs.getBoolean("dm_block_color", false))
 
