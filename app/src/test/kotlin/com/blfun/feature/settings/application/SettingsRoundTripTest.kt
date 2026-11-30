@@ -30,7 +30,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("cellularQualityPreference", 0, 64, { it.cellularQualityPreference }, { s, v -> s.cellularQualityPreference = v }),
             SettingCase("lowPower", false, true, { it.lowPower }, { s, v -> s.lowPower = v }),
             SettingCase("darkMode", 0, 1, { it.darkMode }, { s, v -> s.darkMode = v }),
-            SettingCase("colorStyle", 0, 1, { it.colorStyle }, { s, v -> s.colorStyle = v }),
+            SettingCase("colorStyle", 1, 0, { it.colorStyle }, { s, v -> s.colorStyle = v }),
             SettingCase("interfaceStyle", 0, 2, { it.interfaceStyle }, { s, v -> s.interfaceStyle = v }),
             SettingCase("homeChannels", com.blfun.core.domain.HomeChannelPolicy.defaults, setOf("recommend", "cinema"), { it.homeChannels }, { s, v -> s.homeChannels = v }),
             SettingCase("homeChannelOrder", com.blfun.core.domain.HomeChannelPolicy.defaultOrder,

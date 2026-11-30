@@ -48,14 +48,6 @@ fun navigateToChangelog(context: Context) {
     context.startActivity(Intent(context, ChangelogActivity::class.java))
 }
 
-/** 从设置里重新看一遍开始页 / 引导。 */
-fun navigateToOnboarding(context: Context) {
-    context.startActivity(
-        Intent(context, TermsActivity::class.java)
-            .putExtra(TermsActivity.EXTRA_REPLAY, true),
-    )
-}
-
 fun navigateToHelp(context: Context) {
     context.startActivity(Intent(context, HelpActivity::class.java))
 }

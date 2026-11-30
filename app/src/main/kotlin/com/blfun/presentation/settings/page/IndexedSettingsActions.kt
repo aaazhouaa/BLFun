@@ -37,7 +37,6 @@ private fun SettingsDestinationAction(entry: Setting, runtime: SettingsPageRunti
         "discussion" -> SettingsDestination.Discussion
         "qq_group" -> SettingsDestination.QqGroup
         "help" -> SettingsDestination.Help
-        "onboarding" -> SettingsDestination.Onboarding
         "credits" -> SettingsDestination.Credits
         "project" -> SettingsDestination.Project
         "live_preview" -> SettingsDestination.LivePreview

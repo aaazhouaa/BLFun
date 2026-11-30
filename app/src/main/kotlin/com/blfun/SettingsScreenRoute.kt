@@ -1,6 +1,5 @@
 package com.blfun
 
-import com.blfun.navigateToOnboarding
 import com.blfun.navigateToLiveRoom
 import com.blfun.navigateToHelp
 import com.blfun.navigateToCredits
@@ -35,7 +34,6 @@ private fun openSettingsDestination(context: ComponentActivity, destination: Set
         SettingsDestination.QqGroup -> openSettingsQqGroup(context)
         SettingsDestination.Changelog -> navigateToChangelog(context)
         SettingsDestination.Help -> navigateToHelp(context)
-        SettingsDestination.Onboarding -> navigateToOnboarding(context)
         SettingsDestination.Credits -> navigateToCredits(context)
         SettingsDestination.Project -> openSettingsWebLink(context, "https://github.com/aaazhouaa/BLFun")
         SettingsDestination.Logs -> openLogs(context)

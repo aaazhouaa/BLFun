@@ -6,49 +6,23 @@ import com.blfun.feature.settings.application.MemorySettingsPreferences
 import com.blfun.feature.settings.application.SettingsStateHolder
 import com.blfun.feature.settings.application.TestHistoryCodec
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.map
 import org.junit.Assert.*
 import org.junit.Test
 
+/** 首次启动只剩「重要提醒」一页：勾选 + 使用条款弹层，没有步骤与设置页。 */
 class OnboardingStateHolderTest {
     private class Fixture : AutoCloseable {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val prefs = MemorySettingsPreferences()
         val repository = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
-        fun holder(step: Int = STEP_WELCOME) = OnboardingStateHolder(repository.appearance,
-            repository.general, repository.state.map { Unit }, scope, step)
+        fun holder() = OnboardingStateHolder(repository.general)
         override fun close() { scope.cancel() }
     }
-    @Test fun initialStateProjectsExistingPreferencesWithoutAcknowledging() {
+    @Test fun initialStateIsConsentPendingWithNoTermsShown() {
         Fixture().use { f ->
-            f.repository.darkMode = 2; f.repository.colorStyle = 1; f.repository.interfaceStyle = 1
-            f.repository.bottomBarRaise = false; f.repository.scrollTopEnabled = false; f.repository.blurEnabled = false
             val state = f.holder().state.value
-            assertEquals(OnboardingBasicSettings(2, 1, 1, false, false, false), state.settings)
-            assertEquals(STEP_WELCOME, state.step)
             assertFalse(state.accepted); assertFalse(state.termsViewed); assertFalse(state.showTerms)
-            assertFalse(state.backwards); assertFalse(f.repository.onboardingAcked)
-        }
-    }
-    @Test fun stepDirectionAndFlagsMatchOriginalGoIncludingSameStep() {
-        Fixture().use { f ->
-            val holder = f.holder()
-            holder.go(STEP_NOTICE); assertFalse(holder.state.value.backwards)
-            holder.setAccepted(true); holder.openTerms(); holder.dismissTerms()
-            holder.go(STEP_BASIC); assertTrue(holder.state.value.accepted); assertTrue(holder.state.value.termsViewed)
-            assertFalse(holder.back()); assertEquals(STEP_NOTICE, holder.state.value.step)
-            assertTrue(holder.state.value.backwards)
-            holder.go(STEP_NOTICE); assertFalse(holder.state.value.backwards)
-        }
-    }
-    @Test fun backDismissesTermsBeforeGoingBackAndOnlyWelcomeExits() {
-        Fixture().use { f ->
-            val holder = f.holder(); holder.go(STEP_NOTICE); holder.openTerms()
-            assertFalse(holder.back()); assertEquals(STEP_NOTICE, holder.state.value.step)
-            assertFalse(holder.state.value.showTerms); assertTrue(holder.state.value.termsViewed)
-            assertFalse(holder.back()); assertEquals(STEP_WELCOME, holder.state.value.step)
-            val welcome = holder.state.value
-            assertTrue(holder.back()); assertEquals(welcome, holder.state.value)
+            assertFalse(f.repository.onboardingAcked)
         }
     }
     @Test fun openingTermsMarksViewedImmediatelyWithoutAccepting() {
@@ -60,72 +34,44 @@ class OnboardingStateHolderTest {
             assertFalse(holder.state.value.showTerms)
         }
     }
-    @Test fun consentAndGoDoNotIntroduceTermsReadingOrScrollRequirement() {
+    /** 唯一一页没有可返回的上一步：返回键只在条款弹层打开时被拦下。 */
+    @Test fun backOnlyDismissesTermsAndOtherwiseExits() {
+        Fixture().use { f ->
+            val holder = f.holder(); holder.openTerms()
+            assertFalse(holder.back()); assertFalse(holder.state.value.showTerms)
+            assertTrue(holder.state.value.termsViewed)
+            assertTrue(holder.back())
+            assertEquals(OnboardingUiState(termsViewed = true), holder.state.value)
+        }
+    }
+    @Test fun consentIsIndependentFromHavingOpenedTerms() {
         Fixture().use { f ->
             val holder = f.holder(); holder.setAccepted(true)
             assertFalse(holder.state.value.termsViewed)
-            holder.setAccepted(false); holder.go(STEP_BASIC)
-            assertEquals(STEP_BASIC, holder.state.value.step)
-            assertFalse(holder.state.value.accepted)
+            holder.setAccepted(false); assertFalse(holder.state.value.accepted)
             assertFalse(f.repository.onboardingAcked)
         }
     }
-    @Test fun restoringOnlyStepResetsTransientFlagsAndRetainsPersistentSettings() {
-        Fixture().use { f ->
-            val original = f.holder(); original.setAccepted(true); original.openTerms()
-            original.go(STEP_DONE); original.go(STEP_BASIC)
-            original.setDarkMode(2); val saved = original.state.value.step
-            original.close(); val restored = f.holder(saved).state.value
-            assertEquals(STEP_BASIC, restored.step); assertEquals(2, restored.settings.darkMode)
-            assertFalse(restored.accepted); assertFalse(restored.termsViewed)
-            assertFalse(restored.showTerms); assertFalse(restored.backwards)
-        }
-    }
-    @Test fun restorationDoesNotClampPreviouslySavedStep() {
-        Fixture().use { f ->
-            val holder = f.holder(99); assertEquals(99, holder.state.value.step)
-            assertFalse(holder.back()); assertEquals(98, holder.state.value.step)
-            val negative = f.holder(-1); assertTrue(negative.back()); assertEquals(-1, negative.state.value.step)
-        }
-    }
-    @Test fun allSixControlsWriteExistingGroupsAndRetainTheirBounds() {
-        Fixture().use { f ->
-            val holder = f.holder()
-            holder.setDarkMode(9); holder.setColorStyle(8); holder.setInterfaceStyle(7)
-            holder.setBottomBarRaise(false); holder.setScrollTopEnabled(false); holder.setBlurEnabled(false)
-            assertEquals(9, f.repository.darkMode); assertEquals(1, f.repository.colorStyle)
-            assertEquals(2, f.repository.interfaceStyle)
-            assertEquals(OnboardingBasicSettings(9, 1, 2, false, false, false), holder.state.value.settings)
-            assertFalse(f.repository.onboardingAcked)
-        }
-    }
-    @Test fun externalPreferenceChangesRefreshVisibleValues() {
-        Fixture().use { f ->
-            val holder = f.holder()
-            f.repository.darkMode = 2; f.repository.colorStyle = 1; f.repository.interfaceStyle = 1
-            f.repository.bottomBarRaise = false; f.repository.scrollTopEnabled = false; f.repository.blurEnabled = false
-            assertEquals(OnboardingBasicSettings(2, 1, 1, false, false, false), holder.state.value.settings)
-        }
-    }
-    @Test fun acknowledgmentKeepsRepeatedCompletionAllowedAndVersionOwnedByActivity() {
+    @Test fun acknowledgeWritesOnlyTheOnboardingFlagAndKeepsTermsVersionOwnedByActivity() {
         Fixture().use { f ->
             f.repository.termsAckedVersion = "before"
-            val holder = f.holder(STEP_DONE)
+            val holder = f.holder()
             assertTrue(holder.acknowledge()); assertTrue(holder.acknowledge())
             assertTrue(f.repository.onboardingAcked)
             assertEquals("before", f.repository.termsAckedVersion)
         }
     }
-    @Test fun closedControllerIgnoresFutureNavigationSettingsAndAcknowledgment() {
+    /** 提醒页不再改设置：勾选、条款与确认都不应碰其余偏好键。 */
+    @Test fun consentAndAcknowledgeLeaveOtherPreferencesUntouched() {
         Fixture().use { f ->
-            val holder = f.holder(); holder.close(); val before = holder.state.value
+            val holder = f.holder()
+            val before = f.prefs.values.toMap()
+            holder.openTerms(); holder.dismissTerms(); holder.setAccepted(true)
+            assertEquals(before, f.prefs.values)
             val writes = f.prefs.applies
-            holder.go(STEP_DONE); holder.setAccepted(true); holder.openTerms(); holder.dismissTerms()
-            holder.setDarkMode(2); holder.setColorStyle(1); holder.setInterfaceStyle(1)
-            holder.setBottomBarRaise(false); holder.setScrollTopEnabled(false); holder.setBlurEnabled(false)
-            assertFalse(holder.back()); assertFalse(holder.acknowledge())
-            assertEquals(before, holder.state.value); assertEquals(writes, f.prefs.applies)
-            f.repository.darkMode = 2; assertEquals(before, holder.state.value)
+            holder.acknowledge()
+            assertEquals(writes + 1, f.prefs.applies)
+            assertEquals(before + ("onboarding_acked_v4" to true), f.prefs.values)
         }
     }
 }

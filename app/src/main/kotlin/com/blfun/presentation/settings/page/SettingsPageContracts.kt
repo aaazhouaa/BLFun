@@ -4,7 +4,7 @@ import com.blfun.feature.settings.presentation.SettingsBindings
 import com.blfun.feature.settings.application.CdnSettingsStateHolder
 import com.blfun.feature.settings.application.CdnSettingsUiState
 
-internal enum class SettingsDestination { Update, Discussion, QqGroup, Changelog, Help, Onboarding, Credits, Project, Logs, LivePreview }
+internal enum class SettingsDestination { Update, Discussion, QqGroup, Changelog, Help, Credits, Project, Logs, LivePreview }
 internal class SettingsNavigation(
     val onBack: () -> Unit, val onLogout: () -> Unit,
     val onAbout: (SettingsDestination) -> Unit, val onDeveloper: (String) -> Unit, val onNotify: (String) -> Unit,

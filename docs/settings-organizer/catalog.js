@@ -31,7 +31,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "color_style",
             "type": "dropdown",
             "title": "色彩风格",
-            "default": 0,
+            "default": 1,
             "options": [
               {
                 "title": "AC 粉",

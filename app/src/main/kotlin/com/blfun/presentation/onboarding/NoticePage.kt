@@ -37,10 +37,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun NoticePage(
     accepted: Boolean, termsViewed: Boolean, onAcceptedChange: (Boolean) -> Unit,
-    onOpenTerms: () -> Unit, onBack: () -> Unit, onNext: () -> Unit,
+    onOpenTerms: () -> Unit, onNext: () -> Unit,
 ) {
     val scroll = rememberScrollState()
-    GuidePageFrame(onBack = onBack) {
+    GuidePageFrame {
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 12.dp),
         ) {

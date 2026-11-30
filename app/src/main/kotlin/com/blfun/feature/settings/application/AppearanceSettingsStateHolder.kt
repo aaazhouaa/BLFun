@@ -26,7 +26,9 @@ internal class AppearanceSettingsStateHolder(
     private val darkModeState = stateCell("darkModeState", prefs.getInt("dark_mode", 0))
     /** 色彩风格：0 = AC 粉（B 站粉），1 = Hyper 蓝（Miuix 默认蓝）。 */
 
-    private val colorStyleState = stateCell("colorStyleState", prefs.getInt("color_style", 0))
+    /** 色彩风格：0 AC 粉，1 Hyper 蓝；默认 Hyper 蓝。 */
+
+    private val colorStyleState = stateCell("colorStyleState", prefs.getInt("color_style", 1))
     /** 界面风格：0 官方（哔哩哔哩），1 经典，2 HyperOS 4（底部搜索）；默认官方。 */
 
     private val interfaceStyleState = stateCell("interfaceStyleState", prefs.getInt("interface_style", 0))

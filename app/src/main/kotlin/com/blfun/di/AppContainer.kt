@@ -325,10 +325,8 @@ internal class AppContainer(
             mid, com.blfun.infra.bili.BiliSpaceRepository(api),
             { !closed && sessionController.identity == identity })
     }, { it.close() })
-    fun onboardingStateHolder(scope: CoroutineScope, step: Int) =
-        com.blfun.feature.onboarding.application.OnboardingStateHolder(
-            settings.repository.appearance, settings.repository.general, settings.state.map { Unit }, scope, step,
-        )
+    fun onboardingStateHolder() =
+        com.blfun.feature.onboarding.application.OnboardingStateHolder(settings.repository.general)
     val videoStateFactory by lazy {
         com.blfun.feature.video.application.VideoStateFactory(
             videoEntryRepository, videoRepository, videoPlaybackRepository, videoMetadataRepository,
