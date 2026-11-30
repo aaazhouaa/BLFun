@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-11-30 默认设置项调整（仅新安装）
+
+- 新默认值：界面风格 `interface_style` 2→0（哔哩哔哩）、高级材质 `blur` true→false、抬高底栏 `bottom_bar_raise` false→true、空降助手 `sponsor_skip_mode` 1→2（自动跳过）、视频互动 `video_interaction` true→false、动态视频自动播放 `dynamic_auto_play` true→false。索引、各 `*SettingsStateHolder` 的 `prefs.getXxx(…, default)` 与 `docs/settings-organizer/catalog.js` 三处同步，`SettingsRoundTripTest` 的默认值列跟着改。
+- 只改默认值，不给老用户做迁移：已存过偏好的用户保持原选择。为了不让新装用户被历史迁移写死，`migrateSettings1` 不再 `putBoolean("blur", true)`（只保留 `blur_pending` 清理），`migrateSettings2` 只在真存过旧布尔键 `sponsor_skip` 时才映射到 `sponsor_skip_mode`，`migrateSettings0` 删掉「没存过就写 `dynamic_auto_play=true`」那段。
+- 验证：`:app:testDebugUnitTest`（settings 相关 + `OnboardingStateHolderTest`）、`:infra:storage:test`、`:app:assembleDebug` 通过；新增 `freshInstallUsesNewDefaultsWithoutBeingOverwrittenByMigrations` 固定这六项的新默认值与「迁移不再写这三个键」。
+- 未做：`tools/test-settings-organizer.cjs` 的 catalog 一致性断言本来就失败（HEAD 上 `catalog.js` 落后于索引：缺 `wifi_quality`/`cellular_quality`/`show_comment_count`/两项大卡自动播放，多出已删的 `feed_refresh_rate`/`quality`）。这次只同步了本轮六个默认值，没有跑全量 `sync-settings-catalog.py` 覆盖掉其他差异，以免把无关重构混进本次改动。
+
 ## 2026-11-30 品牌重命名与捐赠页下线
 
 - 包名 `com.aritxonly.bdfun` → `com.blfun`（25 个 source set 目录 `git mv`，1,560 个文件改写 import/package、6 处 `namespace`/`applicationId`、`check-layering.py` 与 `test_layering.py` 的包名正则与反例样本）。`TeakUI` 的 `com.aritxonly.teak.common` 按决定保留不动。

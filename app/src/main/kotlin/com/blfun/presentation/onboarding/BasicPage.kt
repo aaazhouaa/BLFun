@@ -66,7 +66,7 @@ private fun OnboardingAppearanceCard(settings: OnboardingBasicSettings, actions:
         )
         TeakSettingsDropdownRow(
             title = "界面风格",
-            // 默认先展示 HyperOS 4；选项顺序与存储值解耦，存储值仍是 0/1/2。
+            // 默认哔哩哔哩（0）；选项顺序与存储值解耦，存储值仍是 0/1/2。
             options = INTERFACE_STYLE_OPTIONS.map { it.label },
             selected = INTERFACE_STYLE_OPTIONS
                 .indexOfFirst { it.value == settings.interfaceStyle }

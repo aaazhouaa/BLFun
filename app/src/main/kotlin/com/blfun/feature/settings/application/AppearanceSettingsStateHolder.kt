@@ -20,15 +20,16 @@ internal class AppearanceSettingsStateHolder(
             prefs.edit().putBoolean("tab_click_refresh", value).apply()
         }
 
-    private val bottomBarRaiseState = stateCell("bottomBarRaiseState", prefs.getBoolean("bottom_bar_raise", false))
+    /** 抬高底栏：默认开启，解决未开启安卓导航条时底栏位置过低。 */
+    private val bottomBarRaiseState = stateCell("bottomBarRaiseState", prefs.getBoolean("bottom_bar_raise", true))
 
     private val darkModeState = stateCell("darkModeState", prefs.getInt("dark_mode", 0))
     /** 色彩风格：0 = AC 粉（B 站粉），1 = Hyper 蓝（Miuix 默认蓝）。 */
 
     private val colorStyleState = stateCell("colorStyleState", prefs.getInt("color_style", 0))
-    /** 界面风格：0 官方，1 经典，2 HyperOS 4（底部搜索）。 */
+    /** 界面风格：0 官方（哔哩哔哩），1 经典，2 HyperOS 4（底部搜索）；默认官方。 */
 
-    private val interfaceStyleState = stateCell("interfaceStyleState", prefs.getInt("interface_style", 2))
+    private val interfaceStyleState = stateCell("interfaceStyleState", prefs.getInt("interface_style", 0))
     /** 首页卡片样式：0 = 双排小卡，1 = 大卡（动态页视频卡同款）。 */
 
     private val homeChannelsState = stateCell("homeChannelsState",
@@ -130,7 +131,9 @@ internal class AppearanceSettingsStateHolder(
         }
     }
 
-    private val blurState = stateCell("blurState", prefs.getBoolean("blur", true))
+    /** 高级材质（玻璃渲染管线）：默认关闭，需要时在设置里打开。 */
+
+    private val blurState = stateCell("blurState", prefs.getBoolean("blur", false))
 
     private val vibrationState = stateCell("vibrationState", prefs.getBoolean("vibration", true))
 

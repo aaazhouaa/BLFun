@@ -35,10 +35,8 @@ internal fun migrateSettings0(prefs: SettingsPreferences) {
             if (!prefs.contains("cellular_quality")) editor.putInt("cellular_quality", legacy)
             editor.apply()
         }
-        // 3.7 起动态视频自动播放默认开启；没动过开关的用户直接置为开。
-        if (!prefs.contains("dynamic_auto_play")) {
-            prefs.edit().putBoolean("dynamic_auto_play", true).apply()
-        }
+        // 3.7 起动态视频自动播放曾默认开启；现在默认改为关闭，这里不再为新装用户写 true。
+        // 走过旧版本的用户已经在偏好里存了自己的值，读取时优先用存量。
         // preview-3.9：解码器改为 4 档硬解模式，旧 7 档数值一次性映射过来。
         if (!prefs.getBoolean("decoder_mode_v2", false)) {
             val mapped = when (prefs.getInt("decoder_mode", 0)) {
@@ -70,9 +68,10 @@ internal fun migrateSettings0(prefs: SettingsPreferences) {
     }
 
 internal fun migrateSettings1(prefs: SettingsPreferences) {
+        // 历史版本曾在这里强制把 blur 置为 true；高级材质现在默认关闭，
+        // 所以只清掉崩溃保护标记，不再改写用户的开关值（没存过就走新默认值）。
         if (!prefs.getBoolean("blur_cpu_v1", false)) {
             prefs.edit()
-                .putBoolean("blur", true)
                 .putBoolean("blur_pending", false)
                 .putBoolean("blur_cpu_v1", true)
                 .apply()
@@ -81,8 +80,8 @@ internal fun migrateSettings1(prefs: SettingsPreferences) {
 
 /** 空降助手从布尔开关升级为三档下拉：老用户的开关值只映射到「关闭 / 提示」，不擅自开启自动跳过。 */
 internal fun migrateSettings2(prefs: SettingsPreferences) {
-        if (!prefs.contains("sponsor_skip_mode")) {
-            val legacy = if (prefs.contains("sponsor_skip")) prefs.getBoolean("sponsor_skip", true) else true
-            prefs.edit().putInt("sponsor_skip_mode", if (legacy) 1 else 0).apply()
+        // 只有真存过旧布尔键的用户才需要映射；新装用户不写任何值，走默认的「自动跳过」。
+        if (!prefs.contains("sponsor_skip_mode") && prefs.contains("sponsor_skip")) {
+            prefs.edit().putInt("sponsor_skip_mode", if (prefs.getBoolean("sponsor_skip", true)) 1 else 0).apply()
         }
     }

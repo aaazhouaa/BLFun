@@ -56,7 +56,7 @@ internal class DanmakuSettingsStateHolder(
 
     private val hotDanmakuState = stateCell("hotDanmakuState", prefs.getBoolean("hot_danmaku", true))
     private val videoInteractionState = stateCell(
-        "videoInteractionState", prefs.getBoolean("video_interaction", true),
+        "videoInteractionState", prefs.getBoolean("video_interaction", false),
     )
 
     override var danmakuEnabled: Boolean

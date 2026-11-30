@@ -84,10 +84,11 @@ class SettingsMigrationTest {
             val prefs = MemorySettingsPreferences(linkedMapOf("bottom_search" to true))
             val state = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
             assertFalse(prefs.contains("bottom_search"))
-            assertEquals(2, state.interfaceStyle)
-            state.interfaceStyle = 0
+            // 界面风格默认哔哩哔哩（0）；HyperOS 4 仍可选并持久化。
+            assertEquals(0, state.interfaceStyle)
+            state.interfaceStyle = 2
             val restored = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
-            assertEquals(0, restored.interfaceStyle)
+            assertEquals(2, restored.interfaceStyle)
             restored.interfaceStyle = 8
             assertEquals(2, restored.interfaceStyle)
             restored.colorStyle = 8
@@ -101,11 +102,30 @@ class SettingsMigrationTest {
             assertEquals(1, SettingsStateHolder.create(on, TestHistoryCodec, scope).sponsorSkipMode)
             val off = MemorySettingsPreferences(linkedMapOf("sponsor_skip" to false))
             assertEquals(0, SettingsStateHolder.create(off, TestHistoryCodec, scope).sponsorSkipMode)
+            // 新装用户没有旧布尔键，走默认的「自动跳过」(2)，不被迁移写死成「提示」。
             val fresh = MemorySettingsPreferences()
             val state = SettingsStateHolder.create(fresh, TestHistoryCodec, scope)
-            assertEquals(1, state.sponsorSkipMode)
-            state.sponsorSkipMode = 2
-            assertEquals(2, SettingsStateHolder.create(fresh, TestHistoryCodec, scope).sponsorSkipMode)
+            assertEquals(2, state.sponsorSkipMode)
+            assertFalse(fresh.contains("sponsor_skip_mode"))
+            state.sponsorSkipMode = 0
+            assertEquals(0, SettingsStateHolder.create(fresh, TestHistoryCodec, scope).sponsorSkipMode)
+        } finally { scope.cancel() }
+    }
+    @Test fun freshInstallUsesNewDefaultsWithoutBeingOverwrittenByMigrations() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val prefs = MemorySettingsPreferences()
+            val state = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
+            assertEquals(0, state.interfaceStyle)
+            assertFalse(state.blurEnabled)
+            assertTrue(state.bottomBarRaise)
+            assertEquals(2, state.sponsorSkipMode)
+            assertFalse(state.videoInteraction)
+            assertFalse(state.dynamicAutoPlay)
+            // 迁移不应把 blur / dynamic_auto_play / sponsor_skip_mode 写成旧默认值。
+            assertFalse(prefs.contains("blur"))
+            assertFalse(prefs.contains("dynamic_auto_play"))
+            assertFalse(prefs.contains("sponsor_skip_mode"))
         } finally { scope.cancel() }
     }
 }

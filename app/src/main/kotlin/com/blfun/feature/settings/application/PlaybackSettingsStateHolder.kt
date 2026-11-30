@@ -70,9 +70,9 @@ internal class PlaybackSettingsStateHolder(
     /** 全屏循环播放：0 不循环 / 1 单集循环 / 2 列表循环。 */
     private val loopModeState = stateCell("loopModeState", prefs.getInt("loop_mode", 0))
 
-    /** 动态页视频滚到屏幕中心附近时是否自动静音预览播放。 */
+    /** 动态页视频滚到屏幕中心附近时是否自动静音预览播放（默认关闭）。 */
 
-    private val dynamicAutoPlayState = stateCell("dynamicAutoPlayState", prefs.getBoolean("dynamic_auto_play", true))
+    private val dynamicAutoPlayState = stateCell("dynamicAutoPlayState", prefs.getBoolean("dynamic_auto_play", false))
 
     /** 动态视频自动播放时是否静音（默认静音）。 */
 
@@ -117,7 +117,9 @@ internal class PlaybackSettingsStateHolder(
 
     private val progressBarModeState = stateCell("progressBarModeState", prefs.getInt("progress_bar_mode", 0))
 
-    private val sponsorSkipModeState = stateCell("sponsorSkipModeState", prefs.getInt("sponsor_skip_mode", 1))
+    /** 空降助手模式：0 关闭 / 1 提示 / 2 自动跳过；默认自动跳过。 */
+
+    private val sponsorSkipModeState = stateCell("sponsorSkipModeState", prefs.getInt("sponsor_skip_mode", 2))
 
     private val btLatencyMsState = stateCell("btLatencyMsState", prefs.getInt("bt_latency_ms", 100))
 

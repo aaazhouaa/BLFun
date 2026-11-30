@@ -47,7 +47,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "interface_style",
             "type": "dropdown",
             "title": "界面风格",
-            "default": 2,
+            "default": 0,
             "options": [
               {
                 "title": "HyperOS 4",
@@ -72,7 +72,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "blur",
             "type": "switch",
             "title": "高级材质",
-            "default": true
+            "default": false
           },
           {
             "pref_name": "animations_enabled",
@@ -125,7 +125,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "bottom_bar_raise",
             "type": "switch",
             "title": "抬高底栏",
-            "default": false,
+            "default": true,
             "subtitle": "解决未开启安卓导航条时底栏位置过低的问题"
           },
           {
@@ -636,7 +636,7 @@ window.SETTINGS_CATALOG = [
             "type": "dropdown",
             "title": "空降助手",
             "subtitle": "跳过片头、广告等低价值片段",
-            "default": 1,
+            "default": 2,
             "options": [
               {
                 "title": "关闭",
@@ -669,7 +669,7 @@ window.SETTINGS_CATALOG = [
             "type": "switch",
             "title": "视频互动",
             "subtitle": "弹幕投票、评分与关注卡片等",
-            "default": true
+            "default": false
           }
         ]
       }
@@ -738,7 +738,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "dynamic_auto_play",
             "type": "switch",
             "title": "动态视频自动播放",
-            "default": true
+            "default": false
           },
           {
             "pref_name": "dynamic_auto_play_quality",
