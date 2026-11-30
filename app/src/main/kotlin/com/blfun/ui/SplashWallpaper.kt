@@ -68,7 +68,7 @@ fun SplashWallpaper(uri: String, dark: Boolean = androidx.compose.foundation.isS
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth(0.52f)
-                    .aspectRatio(1536f / 1024f),
+                    .aspectRatio(1f),
             )
         }
     }

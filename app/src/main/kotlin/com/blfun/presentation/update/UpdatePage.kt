@@ -146,7 +146,7 @@ private fun UpdateVersionHeader(current: String, state: UpdateUiState) {
     Column(Modifier.fillMaxWidth().padding(top = 44.dp, bottom = 64.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Text(buildAnnotatedString {
-            append("bd")
+            append("BL")
             withStyle(SpanStyle(color = colors.primary)) { append("Fun") }
         }, fontSize = 52.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             color = colors.onSurface, modifier = Modifier.padding(vertical = 16.dp))
