@@ -139,7 +139,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "vibration",
             "type": "switch",
             "title": "震动",
-            "default": true
+            "default": false
           }
         ]
       },

@@ -137,7 +137,7 @@ internal class AppearanceSettingsStateHolder(
 
     private val blurState = stateCell("blurState", prefs.getBoolean("blur", false))
 
-    private val vibrationState = stateCell("vibrationState", prefs.getBoolean("vibration", true))
+    private val vibrationState = stateCell("vibrationState", prefs.getBoolean("vibration", false))
 
     private val commentFontScaleState =
         stateCell("commentFontScaleState", prefs.getFloat("comment_font_scale", 1.1f))
