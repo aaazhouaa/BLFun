@@ -238,7 +238,7 @@ private fun TeakChipLabel(
         else -> tween(durationMillis = 110)
     }
     val textColor by animateColorAsState(
-        targetValue = if (selected) Color.White else colors.onBackgroundVariant,
+        targetValue = if (selected) colors.onPrimary else colors.onBackgroundVariant,
         animationSpec = spec,
         label = "chip-label-color",
     )

@@ -13,13 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.blfun.BrandPink
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 个人空间与「我的」页共用的大会员胶囊：粉底白字，非会员为灰色。 */
@@ -29,12 +27,12 @@ internal fun AccountVipBadge(text: String, active: Boolean = true, modifier: Mod
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(if (active) BrandPink else colors.onBackground.copy(alpha = 0.10f))
+            .background(if (active) colors.primary else colors.onBackground.copy(alpha = 0.10f))
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
         Text(
             text = text,
-            color = if (active) Color.White else colors.onBackgroundVariant,
+            color = if (active) colors.onPrimary else colors.onBackgroundVariant,
             fontSize = 8.5.sp,
             lineHeight = 11.sp,
             maxLines = 1,

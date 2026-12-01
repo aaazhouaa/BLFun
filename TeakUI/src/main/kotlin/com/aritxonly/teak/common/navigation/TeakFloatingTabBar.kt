@@ -118,7 +118,8 @@ fun TeakFloatingTabBar(
     val selectedIndex = items.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
     val themedContentColor = MiuixTheme.colorScheme.onSurfaceContainer
     val isDark = themedContentColor.luminance() > 0.5f
-    val contentColor = if (isDark) Color.White else Color.Black
+    // 暗色下沿用主题的亮色文字槽位（已统一降到 69%），不用纯白。
+    val contentColor = if (isDark) themedContentColor else Color.Black
     val currentSelectedIndex by androidx.compose.runtime.rememberUpdatedState(selectedIndex)
     val motion = remember { FloatingTabMotionState(selectedIndex) }
     val panelReturnOffset = remember { Animatable(0f) }

@@ -22,7 +22,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -132,7 +131,7 @@ private fun ScrollableSegmentLabel(
         contentAlignment = Alignment.Center,
     ) {
         val color by animateColorAsState(
-            if (index != active) colors.onBackgroundVariant else if (classic) colors.primary else Color.White,
+            if (index != active) colors.onBackgroundVariant else if (classic) colors.primary else colors.onPrimary,
             tween(if (TeakMotion.enabled) 120 else 0),
         )
         Text(text = label, fontSize = 13.sp, maxLines = 1, color = color,

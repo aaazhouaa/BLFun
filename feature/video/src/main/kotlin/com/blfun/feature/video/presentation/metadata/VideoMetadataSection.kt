@@ -81,7 +81,7 @@ fun VideoMetadataSection(
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
         VideoMetadataAuthor(content, interaction, actions, appearance, slots)
         Spacer(Modifier.height(10.dp))
-        VideoMetadataTitle(content)
+        VideoMetadataTitle(content, description)
         Spacer(Modifier.height(4.dp))
         VideoMetadataStatistics(content, slots)
         val descText = content.detail?.desc?.takeIf { it.isNotBlank() }

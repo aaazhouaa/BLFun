@@ -15,6 +15,7 @@ import com.blfun.ui.rememberManualProgress
 import com.blfun.ui.rememberSpringFloat
 import com.blfun.ui.BackgroundPlayback
 import com.blfun.ui.rememberDiscPlacement
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class MainBottomNavigationVisual(
     val tabBarCovered: Boolean, val tabBarAlpha: Float, val barSelectedColor: Color,
@@ -32,10 +33,12 @@ internal fun rememberMainBottomNavigationVisual(
         if (tabBarCovered) 0f else 1f,
         UiSwapDurationMs,
     )
+    // 品牌色分支走色板 primary：浅色下与 BrandPink 等价，深色下自动应用 69% 不透明度。
     val barSelectedColor = if (settings.colorStyle == 1) {
-        if (dark) Color.White else Color(0xFF1B1C1F)
+        // 深色下跟随主题的亮色文字槽位（已统一降到 69%），纯白在 OLED 上过亮。
+        if (dark) MiuixTheme.colorScheme.onSurfaceContainer else Color(0xFF1B1C1F)
     } else {
-        BrandPink
+        MiuixTheme.colorScheme.primary
     }
 
     // 搜索页不能出现唱片；搜索覆盖层打开时和底栏一起立即隐藏。

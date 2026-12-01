@@ -79,7 +79,7 @@ internal fun LoginQrCard(bitmap: Bitmap?, loading: Boolean, saveQr: () -> Unit) 
     ) {
         Text(
             text = "保存二维码",
-            color = Color.White,
+            color = colors.onPrimary,
             fontSize = 13.sp,
             fontWeight = FontWeight.Normal,
         )

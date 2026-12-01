@@ -253,7 +253,7 @@ private fun HotBadgeChip(badge: HotBadge) {
     ) {
         Text(
             text = badge.label,
-            color = Color.White,
+            color = MiuixTheme.colorScheme.onPrimary,
             fontSize = 9.sp,
             lineHeight = 9.sp,
             fontWeight = FontWeight.SemiBold,

@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -186,7 +185,7 @@ private fun GlassSegmentedBar(
                 options.forEachIndexed { index, label ->
                     val active = index == selected
                     val textColor by animateColorAsState(
-                        targetValue = if (active) Color.White else colors.onBackgroundVariant,
+                        targetValue = if (active) colors.onPrimary else colors.onBackgroundVariant,
                         label = "segmented_text_color",
                     )
                     Box(

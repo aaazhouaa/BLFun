@@ -28,6 +28,12 @@ internal data class HomeFeedUiState(
     val scrollRevision: Long = 0,
     val filteredPage: Boolean = false,
     val empty: Boolean = false,
+    /**
+     * 「上次浏览到这里」的分割线锚点：最近一次刷新新增块的最后一条 bvid，null 表示不画线。
+     * 用 bvid 而不是下标，是因为「不感兴趣」会删卡片、下标会漂移；
+     * 锚点卡片被删掉时界面找不到它，分割线自然消失。
+     */
+    val refreshMarker: String? = null,
 ) : UiState
 
 /** 这是首页状态模板：不可变 UiState + StateFlow，界面事件只调用这里的动作。 */
@@ -48,7 +54,8 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         if (closed) return
         generation++
         resetOnRefresh = true
-        mutable.update { it.copy(loading = false, refreshing = false, loadingMore = false, endReached = false) }
+        // 排序依据变了，上一次刷新新增块的位置不再有意义，先撤掉分割线。
+        mutable.update { it.copy(loading = false, refreshing = false, loadingMore = false, endReached = false, refreshMarker = null) }
         if (mutable.value.videos.isEmpty()) requestRefresh()
     }
     fun expose(video: VideoItem, ticket: com.blfun.core.application.RecommendationTicket) {
@@ -142,9 +149,10 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                         val same = old.size == distinct.size && old.indices.all { old[it].bvid == distinct[it].bvid }
                         page = 1
                         started = true
-                        mutable.update { it.copy(videos = if (same) old else distinct, endReached = false) }
+                        // 首屏/重进是整表替换，没有「旧内容」可比，锚点必须清掉。
+                        mutable.update { it.copy(videos = if (same) old else distinct, endReached = false, refreshMarker = null) }
                         cache?.write(distinct)
-                    } else mutable.update { it.copy(empty = it.videos.isEmpty()) }
+                    } else mutable.update { it.copy(empty = it.videos.isEmpty(), refreshMarker = null) }
                 }
             }
         } finally {
@@ -170,12 +178,16 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                             val known = retained.mapTo(HashSet()) { it.bvid }
                             val fresh = items.filter { known.add(it.bvid) }
                             resetOnRefresh = false
+                            // 只有「本次有新增块」且「下面还有旧内容」才画线；
+                            // 没有新内容或整表替换时，分割线无处可画也不该画。
+                            val marker = if (fresh.isEmpty() || retained.isEmpty()) null else fresh.last().bvid
                             old.copy(videos = if (fresh.isEmpty()) retained else fresh + retained,
                                 endReached = if (fresh.isNotEmpty()) false else old.endReached,
+                                refreshMarker = marker,
                                 scrollRevision = old.scrollRevision + 1)
                         }
                         cache?.write(items)
-                    } else mutable.update { it.copy(empty = it.videos.isEmpty()) }
+                    } else mutable.update { it.copy(empty = it.videos.isEmpty(), refreshMarker = null) }
                 }
             }
         } finally {

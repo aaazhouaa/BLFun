@@ -32,7 +32,6 @@ import com.aritxonly.teak.common.material.TeakGlassRecipes
 import com.aritxonly.teak.common.material.TeakGlassSurface
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.blfun.BrandPink
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -51,7 +50,7 @@ fun AnchorBadge() = RoleBadge("主播")
 
 /** 身份小胶囊的统一实现：UP / 主播 都用它，避免两处样式漂移。 */
 @Composable
-fun RoleBadge(text: String, color: Color = BrandPink) {
+fun RoleBadge(text: String, color: Color = MiuixTheme.colorScheme.primary) {
     Box(
         modifier = Modifier
             .clip(Capsule())

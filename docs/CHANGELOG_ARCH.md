@@ -4,6 +4,38 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-01 深色模式亮色文字降至 69% + 详情页标题展开简介 + 刷新分割线
+
+一次提交包含三个独立 UI 任务，各自文件不重叠。
+
+### 1. 深色模式亮色字体不透明度 69%
+
+- **色板单一来源**：`AppTheme.kt` 新增 `private const val DarkBrightAlpha = 0.69f`，只改 `hyperDarkColors()` 里的**亮色文字相关槽位**——`primary`、`onPrimary`、`onPrimaryVariant`、`onSecondaryVariant`、`onBackground`、`onSurface`、`onSurfaceContainer`、`onSurfaceContainerHigh`、`onSurfaceContainerHighest`。`onSurfaceSecondary`(0.8f)、`onBackgroundVariant`/`onSurfaceVariantSummary`(0xFFA6A6A6)、`disabledOnSurface` 等既有灰色次级文字与所有底色/描边（`background`/`surface*`/`outline`/`dividerLine`）**不动**。
+- `primary` 同时承担「主题色文字」与「主题色按钮背景」两种用途，深色统一 69%：用户已确认按钮变淡可接受，且 `onPrimary` 也一起 69%。
+- **浅色模式 `hyperLightColors()` 未动**；顶层 `BrandPink`/`BrandPinkDeep` val 未动（播放器等排除区仍在使用，不受 69% 约束）。
+- **普通界面里「主题色底白字」改走 `colorScheme.onPrimary`**（深色自动 69%、浅色仍是纯白），共约 30 处，分布在 feed / 登录 / 消息 / 番剧 / 设置 / 搜索 / 底栏 / TeakUI 分段选择器、悬浮底栏、滑动 chip 等。
+- **排除区（刻意不改）**：播放器、弹幕、全屏评论、直播播放、图片/动态查看器浮层，以及视频卡片封面上的白字（时长、播放量、角标等压在半透明黑底上的浮层）。这些白字压在深色画面/黑渐变上，不需要 69%。
+- 一处语义欠精确但保留：`MessageSessionRow.kt` 消息红底未读数用 `contentColor = colorScheme.onPrimary`（颜色值恰为白+69%）；红底应归属「错误/警示」语义槽位，待后续有 `onError` 类槽位再统一，功能无碍。
+- 验证：`:app:assembleDebug`、`:app:testDebugUnitTest`（550 项）、`:feature:video:compileDebugKotlin` 全绿。**未做装机回归**，实机需确认深色下按钮/分段选择器/底栏选中态的可读性。
+
+### 2. 视频详情页点击标题展开/收起简介
+
+- `VideoMetadataTitle`（`VideoMetadataStatistics.kt:26`）新增 `description: VideoDescriptionStateHolder` 参数，`VideoMetadataSection.kt:84` 传入与右侧箭头、简介正文同一个 holder 实例。
+- 标题包在 `SelectionContainer` 内，普通点击会被文本选择手势先吃掉；照简介正文的做法在 `PointerEventPass.Initial` 自判：仅「短按未位移、抬手距按下 < `viewConfiguration.longPressTimeoutMillis`」才 `consume()` + `description.toggle()`；长按与滑动完全不消费，选择/复制原样保留。
+- `pointerInput(description.expandable)`：不可展开时 block 立即返回（不消费、不 toggle），且 `expandable` 在 key 里，首个可展开内容到达后手势块会重建，不会「第一次可展开但点不动」。
+- 与右侧箭头、简介正文共用 `toggle()` 的 250ms 防抖。
+- 验证：`:app:assembleDebug`、`:feature:video:compileDebugKotlin` 通过（签名对真实 `foundation-android/1.13.0-rc01` AAR 用 javap 离线核对过）。**未做装机回归**，需实机验证长按选择不受影响。
+
+### 3. 首页推荐刷新后新旧内容分割线「上次浏览到这里」
+
+- `HomeFeedUiState` 新增 `refreshMarker: String?`（`HomeFeedStateHolder.kt:30-37`）：最近一次刷新**新增块最后一条**的 bvid，null 表示不画线。用 bvid 不用下标，因为「不感兴趣」会删卡导致下标漂移。
+- 设值只在 `refresh()`：`if (fresh.isEmpty() || retained.isEmpty()) null else fresh.last().bvid`；`ensureLoaded` 整表替换、空结果、`modeChanged` 清空；`loadMore()` 不改；刷新失败保留旧 marker。
+- `HomeFeedState` 逐字段投影 `refreshMarkerState`；`HomeVideoGrid` 按 `markerIndex = videos.indexOfFirst { it.bvid == refreshMarker }`，仅 `markerIndex >= 0 && markerIndex < size - 1` 时在锚点**之后**插一条满宽 item（`key = "refresh_marker"`），把列表拆成 `subList(0, split)` / `subList(split, size)` 两段渲染，卡片 key 仍是 bvid。
+- 分割线组件 `HomeRefreshDivider.kt`：细线—文字—细线，细线用 Miuix `HorizontalDivider(thickness = Dp.Hairline)`（0.5dp 在低密度屏会取整成 0px），文字 11sp `onBackgroundVariant`，线 `dividerLine`。
+- 只作用于首页推荐；热门/番剧/直播/动态/消息是整页替换列表，不在本次范围。
+- 单测：`HomeFeedStateHolderTest` 新增 10 个纯 JVM 用例（首屏不产生、刷新设值、二次刷新替换旧锚点、无新内容/空结果清空、失败保留、loadMore 不动、marker 卡片被删、modeChanged 清空、整表替换清空），25 项全绿。
+- 验证：`:app:assembleDebug`、`:feature:home:test`（42 项）、`:app:testDebugUnitTest`（550 项）全绿。**未做装机回归**，需实机确认：刷新后分割线只出现在最新位置、二次刷新旧线消失、对锚点后所有旧卡点「不感兴趣」后线自动消失。
+
 ## 2026-12-01 「进度条常显」默认改为永久显示
 
 - `progress_bar_mode` 默认值 0（关闭）→ 3（永久显示），三处同步：`PlaybackSettingsStateHolder.kt:116` 的 `prefs.getInt("progress_bar_mode", 3)`、`app/src/main/assets/settings-index.json`、`docs/settings-organizer/catalog.js`。生效逻辑无需改动：`PlayerPictureOverlays.kt:36` 的 `progressBarMode == 3` 分支本来就无条件常显（半屏/全屏都显示，仅 `fsAudioOnly` 与控件可见时让位）。

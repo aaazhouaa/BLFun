@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.blfun.core.model.settings.SettingsEntry
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.*
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun SettingsCategoryIcon(entry: SettingsEntry) {
@@ -23,6 +24,7 @@ internal fun SettingsCategoryIcon(entry: SettingsEntry) {
  */
 @Composable
 internal fun SettingsCategoryIcon(iconName: String, color: String) {
+    val colors = MiuixTheme.colorScheme
     val icon = when (iconName) {
         "Background" -> MiuixIcons.Background
         "Play" -> MiuixIcons.Play
@@ -35,6 +37,6 @@ internal fun SettingsCategoryIcon(iconName: String, color: String) {
     Box(Modifier.padding(end = 16.dp).size(32.dp)
         .background(Color(0xFF000000 or color.removePrefix("#").toLong(16)), RoundedCornerShape(9.dp)),
         contentAlignment = Alignment.Center) {
-        AppGlyph(icon, contentDescription = null, tint = Color.White, size = 23.dp)
+        AppGlyph(icon, contentDescription = null, tint = colors.onPrimary, size = 23.dp)
     }
 }

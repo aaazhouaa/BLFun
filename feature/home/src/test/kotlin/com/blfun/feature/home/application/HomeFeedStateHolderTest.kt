@@ -229,4 +229,136 @@ class HomeFeedStateHolderTest {
         assertEquals(listOf(saved), holder.state.value.videos)
     }
 
+    // ---- 「上次浏览到这里」分割线锚点 ----
+
+    @Test fun firstLoadDoesNotCreateRefreshMarker() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        // 首屏没有「旧内容」，不该画分割线。
+        assertNull(state.state.value.refreshMarker)
+    }
+
+    @Test fun refreshMarksLastItemOfFreshBlock() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"), item("d"))) }
+        state.refresh()
+        assertEquals("d", state.state.value.refreshMarker)
+        assertEquals(listOf("c", "d", "a", "b"), state.state.value.videos.map { it.bvid })
+    }
+
+    @Test fun secondRefreshReplacesMarkerWithTheNewerBlock() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"), item("d"))) }
+        state.refresh()
+        assertEquals("d", state.state.value.refreshMarker)
+        feed.load = { Outcome.Success(listOf(item("e"), item("f"))) }
+        state.refresh()
+        assertEquals("f", state.state.value.refreshMarker)
+        // 只保留最新一次刷新的分割线：旧锚点不能再被界面命中。
+        assertNotEquals("d", state.state.value.refreshMarker)
+        assertEquals(listOf("e", "f", "c", "d", "a", "b"), state.state.value.videos.map { it.bvid })
+    }
+
+    @Test fun refreshWithoutNewItemsClearsMarker() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"))) }
+        state.refresh()
+        assertEquals("c", state.state.value.refreshMarker)
+        // 返回内容全是已存在的条目：没有新块，分割线失去意义。
+        feed.load = { Outcome.Success(listOf(item("c"), item("a"))) }
+        state.refresh()
+        assertNull(state.state.value.refreshMarker)
+        assertEquals(listOf("c", "a", "b"), state.state.value.videos.map { it.bvid })
+    }
+
+    @Test fun emptyRefreshResultClearsMarker() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"))) }
+        state.refresh()
+        assertEquals("c", state.state.value.refreshMarker)
+        feed.load = { Outcome.Success(emptyList()) }
+        state.refresh()
+        assertNull(state.state.value.refreshMarker)
+        assertEquals(listOf("c", "a", "b"), state.state.value.videos.map { it.bvid })
+    }
+
+    @Test fun failedRefreshKeepsThePreviousMarker() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"))) }
+        state.refresh()
+        feed.load = { Outcome.Failure(AppError.Network("offline")) }
+        state.refresh()
+        // 刷新失败没有新内容，旧分割线保留（用户仍看到上次分界）。
+        assertEquals("c", state.state.value.refreshMarker)
+        assertNotNull(state.state.value.error)
+    }
+
+    @Test fun loadMoreDoesNotTouchRefreshMarker() = runBlocking {
+        val feed = Feed().apply { load = { page -> Outcome.Success(if (page == 1) listOf(item("a"), item("b"))
+            else listOf(item("x"), item("y"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { page -> Outcome.Success(if (page == 1) listOf(item("b"), item("c"))
+            else listOf(item("x"), item("y"))) }
+        state.refresh()
+        assertEquals("c", state.state.value.refreshMarker)
+        state.loadMore()
+        // 翻页只在尾部追加，不产生新的分割线。
+        assertEquals("c", state.state.value.refreshMarker)
+        assertEquals(listOf("c", "a", "b", "x", "y"), state.state.value.videos.map { it.bvid })
+    }
+
+    @Test fun dismissingTheMarkerCardKeepsMarkerButHidesTheDivider() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"))) }
+        state.refresh()
+        assertEquals("c", state.state.value.refreshMarker)
+        state.dismissRecommendation(item("c"))
+        // 撤销窗口结束后才真正把卡片从列表里排除（和现有过滤逻辑一致）。
+        state.commitDismissed()
+        // 状态层不清 marker：卡片没了，界面按 bvid 找不到锚点，分割线自然不画。
+        assertEquals("c", state.state.value.refreshMarker)
+        assertTrue(state.state.value.videos.none { it.bvid == "c" })
+    }
+
+    @Test fun modeChangeClearsRefreshMarker() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"))) }
+        state.refresh()
+        assertEquals("c", state.state.value.refreshMarker)
+        // 排序依据变了，旧的「这次新增到哪里」不再有意义。
+        state.modeChanged()
+        assertNull(state.state.value.refreshMarker)
+    }
+
+    @Test fun refreshAfterModeChangeReplacesWholeListWithoutMarker() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"), item("b"))) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"))) }
+        state.refresh()
+        assertEquals("c", state.state.value.refreshMarker)
+        state.modeChanged()
+        feed.load = { Outcome.Success(listOf(item("b"), item("c"), item("d"))) }
+        state.refresh()
+        // 整表替换后没有旧内容，整表都是「新」的，不画线。
+        assertNull(state.state.value.refreshMarker)
+        assertEquals(listOf("b", "c", "d"), state.state.value.videos.map { it.bvid })
+    }
+
 }

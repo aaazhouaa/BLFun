@@ -70,7 +70,26 @@ internal fun HomeVideoGrid(
                 extraTopInset = host.topBarHeight + statusBarTop + 12.dp + sectionGap * 2,
             )
         }
-        homeVideoItems(state, largeCards, autoPlay, ui, onOpenVideo, host)
+        // 在「最新内容」与「旧内容」之间插一条「上次浏览到这里」分割线。
+        // 锚点是本次新增块的最后一条，所以分割线插在它之后（不是之前）。
+        // 用 bvid 求下标：用户「不感兴趣」会删卡片，存下标会漂移。
+        // 列表先取局部变量：重组期间若快照变化，split 和两次 subList 必须基于同一份列表，
+        // 否则可能越界。
+        val videos = state.videos
+        val refreshMarker = state.refreshMarker
+        val markerIndex = if (refreshMarker == null) -1 else videos.indexOfFirst { it.bvid == refreshMarker }
+        // markerIndex < 0：锚点卡片已被删，分割线随之消失；
+        // markerIndex == size - 1：后面已经没有旧内容，无处可画。
+        if (markerIndex >= 0 && markerIndex < videos.size - 1) {
+            val split = markerIndex + 1
+            // subList 是视图，但 uiState 的列表整体替换、从不原地修改，视图内容不会漂移，
+            // 也避免每次重组都复制一份新 List。
+            homeVideoItems(state, largeCards, autoPlay, ui, onOpenVideo, host, videos.subList(0, split))
+            item(key = "refresh_marker", span = { GridItemSpan(maxLineSpan) }) { HomeRefreshDivider() }
+            homeVideoItems(state, largeCards, autoPlay, ui, onOpenVideo, host, videos.subList(split, videos.size))
+        } else {
+            homeVideoItems(state, largeCards, autoPlay, ui, onOpenVideo, host, videos)
+        }
         if (state.videos.isNotEmpty()) {
             item(key = "footer", span = { GridItemSpan(maxLineSpan) }) { HomeFeedFooter(state, scope) }
         }

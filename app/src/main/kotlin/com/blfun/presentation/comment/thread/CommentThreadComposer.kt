@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
-import com.blfun.BrandPink
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.aritxonly.teak.common.material.TeakGlassRecipes
@@ -78,7 +77,7 @@ private fun CommentThreadComposerField(
                 Box(Modifier.align(Alignment.CenterEnd).padding(end = 40.dp)) {
                     ComposerIconButton(
                         kind = ComposerIcon.Emoji,
-                        tint = if (transient.showEmoji) BrandPink else colors.outline,
+                        tint = if (transient.showEmoji) colors.primary else colors.outline,
                         onClick = { transient.showEmoji = !transient.showEmoji },
                     )
                 }
@@ -86,7 +85,7 @@ private fun CommentThreadComposerField(
                     if (sending) androidx.compose.material3.Text("发送中…")
                     else ComposerIconButton(
                         kind = ComposerIcon.Send,
-                        tint = if (transient.draft.isNotBlank()) BrandPink else colors.outline,
+                        tint = if (transient.draft.isNotBlank()) colors.primary else colors.outline,
                         onClick = onSend,
                     )
                 }

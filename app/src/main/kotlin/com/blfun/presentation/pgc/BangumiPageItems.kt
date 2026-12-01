@@ -165,21 +165,23 @@ internal fun BangumiCardItem(item: BangumiCard, onClick: () -> Unit) {
 /** 与个人主页完全同款：品牌粉胶囊 + 白字。 */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.BangumiVipBadge() {
+    val colors = MiuixTheme.colorScheme
     Box(
         modifier = Modifier
             .align(Alignment.TopEnd)
             .padding(6.dp)
             .clip(CircleShape)
-            .background(BrandPink)
+            .background(colors.primary)
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text("大会员", color = Color.White, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
+        Text("大会员", color = colors.onPrimary, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
     }
 }
 
 /** 接口 badge（如「独家」）：与大会员角标同一套胶囊，只按文案换底色，避免两套样式。 */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.BangumiTextBadge(text: String) {
+    val colors = MiuixTheme.colorScheme
     Box(
         modifier = Modifier
             .align(Alignment.TopEnd)
@@ -188,7 +190,7 @@ private fun androidx.compose.foundation.layout.BoxScope.BangumiTextBadge(text: S
             .background(bangumiBadgeColor(text))
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text(text, color = Color.White, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
+        Text(text, color = colors.onPrimary, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
     }
 }
 

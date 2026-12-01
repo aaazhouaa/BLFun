@@ -12,7 +12,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.blfun.BrandPink
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 
@@ -27,7 +26,7 @@ internal fun CacheRowActions(completed: Boolean, onOpen: () -> Unit, onDelete: (
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(interactionSource = null, indication = null, onClick = onOpen)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
-                color = BrandPink,
+                color = colors.primary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal,
             )

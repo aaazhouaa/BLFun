@@ -41,7 +41,7 @@ internal fun MessageCircleButton(onClick: () -> Unit) {
         Icon(
             imageVector = MiuixIcons.Messages,
             contentDescription = "私信",
-            tint = BrandPink,
+            tint = colors.primary,
             modifier = Modifier.size(18.dp),
         )
     }
@@ -77,7 +77,7 @@ internal fun FollowCapsule(
                 busy -> "处理中…"
                 else -> "+ 关注"
             },
-            color = if (followed) colors.onBackgroundVariant else Color.White,
+            color = if (followed) colors.onBackgroundVariant else colors.onPrimary,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
         )

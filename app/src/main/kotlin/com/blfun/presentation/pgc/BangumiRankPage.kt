@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.blfun.BrandPink
 import com.blfun.core.model.pgc.BangumiRankEntry
 import com.blfun.feature.pgc.application.BangumiRankSection
 import com.blfun.feature.pgc.application.BangumiRankStateHolder
@@ -266,13 +265,14 @@ private fun RankCard(entry: BangumiRankEntry, width: Dp, onClick: () -> Unit) {
 /** 大会员角标：与「最近追番」卡片同款。 */
 @Composable
 private fun RankVipBadge(modifier: Modifier = Modifier) {
+    val colors = MiuixTheme.colorScheme
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(BrandPink)
+            .background(colors.primary)
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text("大会员", color = Color.White, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
+        Text("大会员", color = colors.onPrimary, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
     }
 }
 

@@ -3,6 +3,8 @@ package com.blfun.ui
 import com.blfun.core.common.formatCount
 import com.blfun.core.common.formatDateTime
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,13 +15,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun VideoMetadataTitle(content: VideoMetadataContent) {
+internal fun VideoMetadataTitle(content: VideoMetadataContent, description: VideoDescriptionStateHolder) {
     val colors = MiuixTheme.colorScheme
     val detail = content.detail
     val video = content.video
@@ -30,6 +34,41 @@ internal fun VideoMetadataTitle(content: VideoMetadataContent) {
             fontSize = 17.sp,
             lineHeight = 24.sp,
             fontWeight = FontWeight.Medium,
+            // 标题在 SelectionContainer 里，普通点击会被文本自身的链接/选择手势先吃掉，
+            // 所以照简介正文的做法在 Initial 阶段自己判定：只把「短按抬手」这一种情况消费掉，
+            // 长按与滑动完全不消费，选择/复制能力原样保留。
+            // expandable 进 key：不可展开时根本不注册手势，状态变化后要重建手势块。
+            modifier = Modifier.pointerInput(description.expandable) {
+                // 不足两行且无标签时简介没有折叠态，点标题不该有任何反馈。
+                if (!description.expandable) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(
+                        requireUnconsumed = false,
+                        pass = PointerEventPass.Initial,
+                    )
+                    val start = down.position
+                    val downAt = System.currentTimeMillis()
+                    var moved = false
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            // 抬手时再判一次时长：按住超过长按阈值（默认 500ms）的事件已经属于
+                            // 文本选择，若在这里消费会和选择手势抢同一次抬手。
+                            if (!moved &&
+                                System.currentTimeMillis() - downAt < viewConfiguration.longPressTimeoutMillis
+                            ) {
+                                change.consume()
+                                description.toggle()
+                            }
+                            break
+                        }
+                        if ((change.position - start).getDistance() > viewConfiguration.touchSlop) {
+                            moved = true
+                        }
+                    }
+                }
+            },
         )
     }
 }

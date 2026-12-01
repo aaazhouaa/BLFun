@@ -55,6 +55,7 @@ class HomeFeedState internal constructor(private val controller: HomeFeedStateHo
     private var errorState by mutableStateOf(controller.state.value.error)
     private var loadMoreErrorState by mutableStateOf(controller.state.value.loadMoreError)
     private var filteredPageState by mutableStateOf(controller.state.value.filteredPage)
+    private var refreshMarkerState by mutableStateOf(controller.state.value.refreshMarker)
     private var previousState = controller.state.value
     var pullFraction by mutableFloatStateOf(0f)
     var pullOffsetDp by mutableFloatStateOf(0f)
@@ -63,6 +64,8 @@ class HomeFeedState internal constructor(private val controller: HomeFeedStateHo
     val refreshing get() = refreshingState
     val loadingMore get() = loadingMoreState
     val endReached get() = endReachedState
+    /** 最近一次刷新新增块最后一条的 bvid；为空表示不画「上次浏览到这里」分割线。 */
+    val refreshMarker: String? get() = refreshMarkerState
     val refreshRequest get() = refreshRequestState
     val error get() = errorState?.messageOr("网络请求失败")
         ?: if (videosState.isEmpty() && !loadingState) "推荐流为空" else null
@@ -92,6 +95,7 @@ class HomeFeedState internal constructor(private val controller: HomeFeedStateHo
                 errorState = next.error
                 loadMoreErrorState = next.loadMoreError
                 filteredPageState = next.filteredPage
+                refreshMarkerState = next.refreshMarker
                 if (scroll) gridState.scrollToItem(0)
             }
         }

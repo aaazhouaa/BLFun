@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -94,10 +93,11 @@ internal fun VideoMetadataAuthor(content: VideoMetadataContent, interaction: com
                 }
                 .padding(horizontal = 14.dp, vertical = 5.dp),
         ) {
-            if (!followed) AppGlyph(MiuixIcons.Add, Color.White, size = 12.dp)
+            // 关注按钮底色是主题色（accentColor），白字应走色板 onPrimary：深色下自动 69%，压在纯粉底上不再刺眼。
+            if (!followed) AppGlyph(MiuixIcons.Add, colors.onPrimary, size = 12.dp)
             Text(
                 text = if (followed) "已关注" else "关注",
-                color = if (followed) colors.onBackgroundVariant else Color.White,
+                color = if (followed) colors.onBackgroundVariant else colors.onPrimary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal,
             )

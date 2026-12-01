@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.blfun.BrandPink
 import com.blfun.BuildConfig
 import com.blfun.core.domain.update.UpdateRelease
 import com.blfun.core.domain.update.releaseNoteLines
@@ -100,7 +99,7 @@ internal fun ChangelogContent(releases: List<UpdateRelease>, loading: Boolean, e
                             ) {
                                 Text(
                                     text = "•",
-                                    color = BrandPink,
+                                    color = colors.primary,
                                     fontSize = 14.sp,
                                     lineHeight = 21.sp,
                                     modifier = Modifier.width(18.dp),

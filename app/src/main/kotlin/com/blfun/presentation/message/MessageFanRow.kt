@@ -15,12 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.blfun.BrandPink
 import com.blfun.core.model.message.MessageItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -74,7 +72,7 @@ internal fun FollowBackCapsule(followed: Boolean, busy: Boolean, onClick: () -> 
             .width(74.dp)
             .height(30.dp)
             .clip(shape)
-            .background(if (followed) colors.surfaceContainerHigh else BrandPink)
+            .background(if (followed) colors.surfaceContainerHigh else colors.primary)
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -84,7 +82,7 @@ internal fun FollowBackCapsule(followed: Boolean, busy: Boolean, onClick: () -> 
                 followed -> "已关注"
                 else -> "+ 回关"
             },
-            color = if (followed) colors.onBackgroundVariant else Color.White,
+            color = if (followed) colors.onBackgroundVariant else colors.onPrimary,
             fontSize = 12.sp,
             maxLines = 1,
         )

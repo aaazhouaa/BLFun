@@ -10,8 +10,11 @@ import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.homeVideoItems(
     state: HomeFeedState, largeCards: Boolean, autoPlay: HomeLargeCardAutoPlay,
     ui: HomePresentationStateHolder, onOpenVideo: (VideoItem) -> Unit, host: HomePresentationHost,
+    // 插「上次浏览到这里」分割线时，宿主会把列表拆成前后两段分别铺卡片；
+    // key 仍是 bvid，所以拆段不会重建卡片状态。
+    videos: List<VideoItem> = state.videos,
 ) {
-    items(items = state.videos, key = { it.bvid }, contentType = { largeCards }) { video ->
+    items(items = videos, key = { it.bvid }, contentType = { largeCards }) { video ->
         // 每张卡片独立锚点：Miuix 的 anchor 只记录最后一次 bounds。
         val cardMenu = remember(video.bvid) { TeakMorphMenuState() }
         // 长按：从手指位置长出来，不画省略号副本；省略号：从图标长出来。
