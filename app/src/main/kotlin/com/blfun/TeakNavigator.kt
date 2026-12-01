@@ -48,8 +48,20 @@ fun navigateToChangelog(context: Context) {
     context.startActivity(Intent(context, ChangelogActivity::class.java))
 }
 
+/** 从设置里重新看一遍开始页 / 引导。 */
+fun navigateToOnboarding(context: Context) {
+    context.startActivity(
+        Intent(context, TermsActivity::class.java)
+            .putExtra(TermsActivity.EXTRA_REPLAY, true),
+    )
+}
+
 fun navigateToHelp(context: Context) {
     context.startActivity(Intent(context, HelpActivity::class.java))
+}
+
+fun navigateToDonation(context: Context) {
+    context.startActivity(Intent(context, DonationActivity::class.java))
 }
 
 fun navigateToCredits(context: Context) {
@@ -65,8 +77,13 @@ fun navigateToSpace(context: Context, mid: Long) {
     context.startActivity(createRouteIntent(context, Route.Space(mid)))
 }
 
-fun navigateToFeed(context: Context, dynamic: com.blfun.data.FeedItem) {
-    context.startActivity(createRouteIntent(context, Route.Feed(dynamic.id, dynamic)))
+fun navigateToFeed(
+    context: Context, dynamic: com.blfun.data.FeedItem,
+    commentRoot: Long = 0L, commentTarget: Long = 0L,
+) {
+    context.startActivity(createRouteIntent(
+        context, Route.Feed(dynamic.id, dynamic, commentRoot, commentTarget),
+    ))
 }
 
 fun navigateToVideo(context: Context, video: VideoItem, fromVideoPage: Boolean = false) {

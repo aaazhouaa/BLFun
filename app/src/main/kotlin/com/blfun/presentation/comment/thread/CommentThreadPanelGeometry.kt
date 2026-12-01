@@ -39,8 +39,7 @@ internal fun resolveCommentThreadPanelRect(
     val width = (paneWidthPx ?: containerWidthPx).coerceIn(1, containerWidthPx)
     // 分栏时面板贴右；整宽时从左边开始。
     val x = if (paneWidthPx == null) 0 else (containerWidthPx - width - safeRightPx).coerceAtLeast(0)
-    // 顶边截断后，高度必须按截断后的 y 算：否则底边会比容器底少最多 1px
-    // （16:9 播放器在 1080 宽设备上高 607.5px，2400 - 607 与 2400 - 607.5 差 1）。
+    // 顶边取整后按同一整数算高度，保证底边正好落在容器底（原来窗口按浮点算会少 1px）。
     val y = topPx.toInt()
     return CommentThreadPanelRect(
         x = x,
@@ -65,8 +64,9 @@ internal fun rememberCommentThreadPanelRect(
     val playerBottomPx = layout.playerBottomDp?.let { with(density) { it.toPx() } }
         ?: LocalVideoPageState.current.playerBottomPx
     val safeRightPx = WindowInsets.safeDrawing.getRight(density, LayoutDirection.Ltr)
-    // 与播放器底边重叠 2dp：面板和播放器同帧更新后仍保留，避免播放器收起时露出主评论区。
-    val overlapPx = with(density) { 2.dp.toPx() }
+    // 与播放器底边不再重叠：半屏常显进度条就画在画面最底部 2dp，
+    // 保留重叠会把那条进度条盖掉（只在边缘留一条让位，不改变面板其他几何）。
+    val overlapPx = 0f
     return remember(layout, containerWidthPx, containerHeightPx, playerBottomPx, safeRightPx) {
         resolveCommentThreadPanelRect(
             containerWidthPx = containerWidthPx,

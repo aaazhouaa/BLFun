@@ -258,6 +258,12 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-11-30 | 楼中楼统一输入框 / 输入文字淡入淡出 / 开始页播放设置 / 直播弹幕字号独立（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-11-30 | 移除半屏 720P 清晰度上限与双播放器接力（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-01 | 动态评论通知跳转楼层（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-01 | 楼中楼展开时输入框玻璃采样展开页（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-01 | 宽屏底栏唱片与搜索键（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-01 | 播放设置收口：退出视频 / 后台播放 / 自动画中画（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-01 | 色彩风格新增「自定义主题色」（自绘取色盘 + 深色加深派生） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-01 | 深色模式亮色文字降至 69% + 详情页标题展开简介 + 刷新分割线 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-11 | 初版：现状盘点、目标分层、依赖规则、约定、已知坑 | 本文件 |

@@ -39,13 +39,10 @@ internal class PlaybackSettingsStateHolder(
     )
 
     /** 蓝牙耳机延迟补偿：检测到蓝牙输出时，让弹幕按设定延迟对齐。 */
-    /** 是否允许后台播放（默认开）。关闭后离开播放器会暂停。 */
-    // 弹幕显示设置：全部持久化，重启/换视频都保留
-
-    private val stopOnVideoPageExitState = stateCell("stopOnVideoPageExitState", prefs.getBoolean("stop_on_video_page_exit", false))
-
+    private val backgroundPipState = stateCell("backgroundPipState", prefs.getBoolean("background_pip", false))
+    /** 退出 APP 后继续出声（默认关）。和视频页「更多」里的后台播放是同一个开关。 */
     private val backgroundPlayState = stateCell("backgroundPlayState", prefs.getBoolean("background_play", true))
-
+    /** 退出视频页后是否继续播放（默认关）；开始页和设置页共用，旧的 stop_on_video_page_exit 只做反向别名。 */
     private val showDiscAfterVideoState =
         stateCell("showDiscAfterVideoState", prefs.getBoolean("show_disc_after_video", false))
     /** 退出视频后控件的形态：0 = 画中画，1 = 唱片。 */
@@ -63,14 +60,14 @@ internal class PlaybackSettingsStateHolder(
 
     private val autoPlayState = stateCell("autoPlayState", prefs.getBoolean("auto_play", true))
 
-    /** 播放结束后是否自动连播（默认关，需记住用户开启状态）。 */
+    /** 播放结束后是否自动连播（默认开，需记住用户关闭状态）。 */
 
     private val autoPlayNextState = stateCell("autoPlayNextState", prefs.getBoolean("auto_play_next", false))
 
     /** 全屏循环播放：0 不循环 / 1 单集循环 / 2 列表循环。 */
     private val loopModeState = stateCell("loopModeState", prefs.getInt("loop_mode", 0))
 
-    /** 动态页视频滚到屏幕中心附近时是否自动静音预览播放（默认关闭）。 */
+    /** 动态页视频滚到屏幕中心附近时是否自动静音预览播放。 */
 
     private val dynamicAutoPlayState = stateCell("dynamicAutoPlayState", prefs.getBoolean("dynamic_auto_play", false))
 
@@ -106,18 +103,18 @@ internal class PlaybackSettingsStateHolder(
     private val defaultPlaybackSpeedState =
         stateCell("defaultPlaybackSpeedState", prefs.getFloat("default_playback_speed", 1f))
 
-    // 全屏顶栏的三个显示开关拆到 PlaybackFullscreenSettings，避免本文件超过 400 行尺寸门槛。
-    private val fullscreen = PlaybackFullscreenSettings(prefs) { key, initial -> stateCell(key, initial) }
+    private val showFullscreenTimeState = stateCell("showFullscreenTimeState", prefs.getBoolean("show_fullscreen_time", true))
+
+    private val showFullscreenActionsState =
+        stateCell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", true))
 
     private val showCommentCountState =
         stateCell("showCommentCountState", prefs.getBoolean("show_comment_count", true))
-    /** 进度条常显模式：0=关闭，1=仅半屏，2=仅全屏，3=永久；默认永久显示。 */
+    /** 进度条常显模式：0=关闭，1=仅半屏，2=仅全屏，3=永久。 */
 
-    private val progressBarModeState = stateCell("progressBarModeState", prefs.getInt("progress_bar_mode", 3))
+    private val progressBarModeState = stateCell("progressBarModeState", prefs.getInt("progress_bar_mode", 0))
 
-    /** 空降助手模式：0 关闭 / 1 提示 / 2 自动跳过；默认自动跳过。 */
-
-    private val sponsorSkipModeState = stateCell("sponsorSkipModeState", prefs.getInt("sponsor_skip_mode", 2))
+    private val sponsorSkipModeState = stateCell("sponsorSkipModeState", prefs.getInt("sponsor_skip_mode", 1))
 
     private val btLatencyMsState = stateCell("btLatencyMsState", prefs.getInt("bt_latency_ms", 100))
 
@@ -160,16 +157,21 @@ internal class PlaybackSettingsStateHolder(
             prefs.edit().putBoolean("background_play", value).apply()
         }
 
-    /** 显式离开视频页或关闭 PiP 时停止；不拦截切到桌面进入 PiP。 */
+    override var backgroundPip: Boolean
+        get() = backgroundPipState.value
+        set(value) { backgroundPipState.value = value; prefs.edit().putBoolean("background_pip", value).apply() }
 
+    /** 旧停止选项：只做「继续播放」的反向别名，避免两套开关同时存在。 */
     override var stopOnVideoPageExit: Boolean
-        get() = stopOnVideoPageExitState.value
-        set(value) {
-            stopOnVideoPageExitState.value = value
-            prefs.edit().putBoolean("stop_on_video_page_exit", value).apply()
-        }
+        get() = !showDiscAfterVideo
+        set(value) { showDiscAfterVideo = !value }
 
-    /** 退出视频后是否继续播放（显示唱片或进入画中画）。默认关闭；新停止选项开启时优先停止。 */
+    /** 退出视频页后是否继续播放；开始页和设置页共用。 */
+    override var continueAfterVideoExit: Boolean
+        get() = showDiscAfterVideo
+        set(value) { showDiscAfterVideo = value }
+
+    /** 退出视频后是否继续播放（显示唱片或进入画中画）。 */
 
     override var showDiscAfterVideo: Boolean
         get() = showDiscAfterVideoState.value
@@ -316,11 +318,19 @@ internal class PlaybackSettingsStateHolder(
             prefs.edit().putFloat("boost_default_speed", boostDefaultSpeedState.value).apply()
         }
 
-    override var showFullscreenTime: Boolean by fullscreen.showTime
+    override var showFullscreenTime: Boolean
+        get() = showFullscreenTimeState.value
+        set(value) {
+            showFullscreenTimeState.value = value
+            prefs.edit().putBoolean("show_fullscreen_time", value).apply()
+        }
 
-    override var showFullscreenActions: Boolean by fullscreen.showActions
-
-    override var showFullscreenQuickActions: Boolean by fullscreen.showQuickActions
+    override var showFullscreenActions: Boolean
+        get() = showFullscreenActionsState.value
+        set(value) {
+            showFullscreenActionsState.value = value
+            prefs.edit().putBoolean("show_fullscreen_actions", value).apply()
+        }
 
     /** 详情页「评论」标签是否附带评论数；关闭后只显示「评论」。 */
     override var showCommentCount: Boolean

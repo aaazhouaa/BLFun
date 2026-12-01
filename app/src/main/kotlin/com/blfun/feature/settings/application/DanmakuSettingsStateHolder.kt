@@ -20,7 +20,9 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmScaleFullscreenState = stateCell("dmScaleFullscreenState", prefs.getFloat("dm_scale_fullscreen", 1f))
 
-    /** 弹幕显示区域占画面的比例，默认 25%。 */
+    private val liveDmScaleInlineState = stateCell("liveDmScaleInlineState", prefs.getFloat("live_dm_scale_inline", 1f))
+
+    private val liveDmScaleFullscreenState = stateCell("liveDmScaleFullscreenState", prefs.getFloat("live_dm_scale_fullscreen", 1f))
 
     private val dmAreaState = stateCell("dmAreaState", prefs.getFloat("dm_area", 0.25f))
 
@@ -36,17 +38,11 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmPortraitGuardState = stateCell("dmPortraitGuardState", prefs.getBoolean("dm_portrait_guard", false))
 
-    /** 重复弹幕隐藏（默认开）。 */
+    private val dmDedupeState = stateCell("dmDedupeState", prefs.getBoolean("dm_dedupe", true, false))
 
-    private val dmDedupeState = stateCell("dmDedupeState", prefs.getBoolean("dm_dedupe", true))
-
-    /** 底部字幕区域防挡（默认开）。 */
-
-    private val dmSubtitleGuardState = stateCell("dmSubtitleGuardState", prefs.getBoolean("dm_subtitle_guard", true))
+    private val dmSubtitleGuardState = stateCell("dmSubtitleGuardState", prefs.getBoolean("dm_subtitle_guard", true, false))
 
     private val dmBlockScrollState = stateCell("dmBlockScrollState", prefs.getBoolean("dm_block_scroll", false))
-
-    /** 屏蔽固定弹幕：键名语义是「屏蔽」，设置面板里显示为「固定」开关的反相，默认不屏蔽（即「固定」默认开启）。 */
 
     private val dmBlockFixedState = stateCell("dmBlockFixedState", prefs.getBoolean("dm_block_fixed", false))
 
@@ -56,17 +52,15 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmBlockCountState = stateCell("dmBlockCountState", prefs.getBoolean("dm_block_count", false))
 
-    /** 弹幕观看屏蔽词（默认开）。 */
-
-    private val dmKeywordFilterState = stateCell("dmKeywordFilterState", prefs.getBoolean("dm_keyword_filter", true))
+    private val dmKeywordFilterState = stateCell("dmKeywordFilterState", prefs.getBoolean("dm_keyword_filter", true, false))
 
     private val dmKeywordsState = stateCell("dmKeywordsState",
         prefs.getStringSet("dm_keywords", emptySet()).orEmpty().toSet(),
     )
 
-    private val hotDanmakuState = stateCell("hotDanmakuState", prefs.getBoolean("hot_danmaku", false))
+    private val hotDanmakuState = stateCell("hotDanmakuState", prefs.getBoolean("hot_danmaku", false, true))
     private val videoInteractionState = stateCell(
-        "videoInteractionState", prefs.getBoolean("video_interaction", false),
+        "videoInteractionState", prefs.getBoolean("video_interaction", false, true),
     )
 
     override var danmakuEnabled: Boolean
@@ -109,6 +103,21 @@ internal class DanmakuSettingsStateHolder(
         set(value) {
             dmScaleFullscreenState.value = value.coerceIn(0.6f, 2f)
             persistFloatEventually("dm_scale_fullscreen", dmScaleFullscreenState.value)
+        }
+
+    /** 直播弹幕字号：和视频分开存，调直播不改变视频的字号。 */
+    override var liveDanmakuScaleInline: Float
+        get() = liveDmScaleInlineState.value
+        set(value) {
+            liveDmScaleInlineState.value = value.coerceIn(0.6f, 2f)
+            persistFloatEventually("live_dm_scale_inline", liveDmScaleInlineState.value)
+        }
+
+    override var liveDanmakuScaleFullscreen: Float
+        get() = liveDmScaleFullscreenState.value
+        set(value) {
+            liveDmScaleFullscreenState.value = value.coerceIn(0.6f, 2f)
+            persistFloatEventually("live_dm_scale_fullscreen", liveDmScaleFullscreenState.value)
         }
 
     override var danmakuArea: Float

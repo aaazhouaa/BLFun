@@ -3,6 +3,8 @@ package com.blfun
 import com.blfun.navigation.readRouteIntent
 import com.blfun.navigation.finishForMissingRoute
 import com.blfun.navigateToVideo
+import com.blfun.playback.applyVideoExitPlayback
+import com.blfun.playback.tryEnterBackgroundPip
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.provider.Settings
@@ -212,24 +214,12 @@ class VideoActivity : OneTakeExitActivity() {
     }
 
     /** 退出视频：若设置选择「画中画」，先进入系统画中画；否则正常关闭并交给唱片。 */
-    private fun exitVideoPage() {
-        val s = AppGraph.settings
-        if (s.stopOnVideoPageExit) {
-            com.blfun.ui.BackgroundPlayback.cancelHandOff()
-            VideoPageBus.pauseFor(this)
-            finish()
-            return
-        }
-        if (s.showDiscAfterVideo && s.exitVideoControl == 0) {
-            val ok = runCatching {
-                val params = android.app.PictureInPictureParams.Builder()
-                    .setAspectRatio(android.util.Rational(16, 9))
-                    .build()
-                enterPictureInPictureMode(params)
-            }.getOrDefault(false)
-            if (ok) return
-        }
-        finish()
+    private fun exitVideoPage() = applyVideoExitPlayback { VideoPageBus.pauseFor(this) }
+
+    /** 后台播放开启「默认画中画」时，用户离开 App 自动进画中画；退出视频页不触发。 */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        tryEnterBackgroundPip()
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
@@ -263,7 +253,8 @@ class VideoActivity : OneTakeExitActivity() {
     override fun onStop() {
         // 不可见不等于退出视频页；Home、锁屏与隐藏画中画由后台播放设置控制。
         if (com.blfun.core.domain.shouldPauseForVideoPageExit(
-                AppGraph.settings.stopOnVideoPageExit, isFinishing, isChangingConfigurations)) {
+                !AppGraph.settings.continueAfterVideoExit,
+                isFinishing, isChangingConfigurations)) {
             com.blfun.ui.BackgroundPlayback.cancelHandOff()
             VideoPageBus.pauseFor(this)
         }
