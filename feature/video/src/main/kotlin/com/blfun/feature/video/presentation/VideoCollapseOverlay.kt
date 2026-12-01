@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,15 +34,21 @@ fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
     accentColor: Color, playIcon: Int, onRestorePlay: () -> Unit, onBack: () -> Unit,
     onHome: () -> Unit,
 ) {
-    // 随着收起进度给整个播放器盖一层粉色遮罩；收满时完全不透明。
-    // 遮罩高度就是播放器块高度，所以状态栏那一条也会一起变粉。
+    // 随着收起进度给整个播放器盖一层遮罩；收满时完全不透明。
+    // 深色模式用 #262626 的深灰替代主题色，避免收起态整块发粉；浅色仍用主题强调色。
     if (!fullscreen && collapseProgress > 0.001f) {
+        val darkTheme = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.luminance() < 0.5f
+        val maskColor = if (darkTheme) {
+            androidx.compose.ui.graphics.Color(0xFF262626)
+        } else {
+            accentColor
+        }
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(playerBlockHeight)
-                .background(accentColor.copy(alpha = collapseProgress)),
+                .background(maskColor.copy(alpha = collapseProgress)),
         )
     }
 

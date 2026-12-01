@@ -52,7 +52,7 @@ internal fun BoxScope.PlayerHotDanmakuOverlay(
     val baseOpacity = picture.danmakuOpacity.coerceIn(0f, 1f)
     // 中间档位略提高不透明度，同时保留全透明与全不透明的端点。
     val opacity = if (top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.luminance() < 0.5f) {
-        0.9f
+        0.8f
     } else {
         baseOpacity + (1f - baseOpacity) * (baseOpacity * 0.2f)
     }
