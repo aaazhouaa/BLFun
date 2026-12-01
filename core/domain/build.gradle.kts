@@ -5,6 +5,7 @@ plugins {
 kotlin { jvmToolchain(21) }
 
 dependencies {
+    implementation(libs.coroutines.core)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.core)
     implementation(project(":core:model"))

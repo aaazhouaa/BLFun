@@ -162,14 +162,39 @@ internal suspend fun BiliApiContext.messageUnreadCount(): Int = withContext(Disp
 internal suspend fun BiliApiContext.clearAllUnread(sessions: List<MessageSession>): Boolean = withContext(Dispatchers.IO) {
     val all = sessions.associateBy { it.id }.toMutableMap()
     var cursor = 0L
-    do {
+    var rounds = 0
+    while (true) {
         val page = messageSessions(false, cursor)
+        if (page.items.isEmpty()) break
         page.items.forEach { all[it.id] = it }
-        cursor = page.next ?: 0L
-    } while (cursor != 0L)
-    markSessionsRead(all.values.toList())
+        val next = page.next ?: 0L
+        // 服务端 cursor 不前进或翻页过深时直接退出，避免死循环。
+        if (next <= 0L || next >= cursor && cursor > 0L || ++rounds > 100) break
+        cursor = next
+    }
+    val sessionsFailed = runCatching { markSessionsRead(all.values.toList()) }.isFailure
     // These feeds acknowledge their current notifications when opened, as in HyperPiliPlus.
-    for (type in 0..3) messagesPage(type)
+    // 逐页翻完每一类 feed，只请求第一页会漏掉后续页的未读通知。
+    var feedsFailed = false
+    for (type in 0..3) {
+        var feedCursor: MessageCursor? = null
+        var feedRounds = 0
+        while (feedRounds++ < 100) {
+            try {
+                val feedPage = messagesPage(type, feedCursor)
+                if (feedPage.items.isEmpty()) break
+                val next = feedPage.next ?: break
+                // cursor 不前进时退出，避免死循环。
+                if (feedCursor != null && next == feedCursor) break
+                feedCursor = next
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                feedsFailed = true; break
+            }
+        }
+    }
+    if (sessionsFailed || feedsFailed) return@withContext false
     messageUnreadCount() == 0
 }
 
@@ -177,8 +202,10 @@ internal suspend fun BiliApiContext.clearAllUnread(sessions: List<MessageSession
 
 internal suspend fun BiliApiContext.markSessionsRead(sessions: List<MessageSession>): Boolean = withContext(Dispatchers.IO) {
     acknowledgeUnreadSessions(sessions) { session ->
-        dataRequest("/session_svr/v1/session_svr/update_ack", sessionParams(session) +
+        val response = dataRequest("/session_svr/v1/session_svr/update_ack", sessionParams(session) +
             ("ack_seqno" to session.maxSeqno.toString()), base = VC, signed = true)
+        // dataRequest 已校验顶层 code，这里再确认 data 里没有携带失败标记。
+        check(response.optInt("code", 0) == 0) { "update_ack 返回失败码 ${response.optInt("code", 0)}" }
     }
     true
 }

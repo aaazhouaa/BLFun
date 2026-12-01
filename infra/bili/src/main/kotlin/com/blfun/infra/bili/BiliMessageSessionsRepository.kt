@@ -18,7 +18,10 @@ class BiliMessageSessionsRepository(private val backend: BiliBackend) : MessageS
         backend.api.imRequest("DeleteSessionList", "DeleteSessionListReq", "DeleteSessionListReply", JSONObject().put("page_type", pageType)); Unit
     }
     override suspend fun readInbox(pageType: Int, sessions: List<MessageSession>) = biliOutcome {
-        backend.api.imRequest("ClearUnread", "ClearUnreadReq", "ClearUnreadReply", JSONObject().put("page_type", pageType)); true
+        val response = backend.api.imRequest("ClearUnread", "ClearUnreadReq", "ClearUnreadReply",
+            JSONObject().put("page_type", pageType))
+        // 服务端可能在 data 里携带失败标记，不能仅凭接口不报错就认为已全部标为已读。
+        response.optInt("code", 0) == 0 && response.optInt("failed_count", 0) == 0
     }
     override suspend fun unread() = biliOutcome {
         val data = backend.api.imRequest("GetTotalUnread", "ReqTotalUnread", "RspTotalUnread",

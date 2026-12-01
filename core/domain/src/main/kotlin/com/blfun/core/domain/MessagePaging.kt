@@ -2,6 +2,7 @@ package com.blfun.core.domain
 
 import com.blfun.core.model.message.MessageCursor
 import com.blfun.core.model.message.MessageSession
+import kotlinx.coroutines.CancellationException
 
 /** A filtered/empty visible page must still advance by the server cursor. */
 fun messageContinuation(previous: MessageCursor?, id: Long, time: Long, ended: Boolean): MessageCursor? =
@@ -31,10 +32,20 @@ fun messageDeleteType(type: Int): Int = when (type) {
 
 fun sessionPinOperation(pinned: Boolean): String = if (pinned) "0" else "1"
 
-/** Complete every acknowledgement or propagate the failure; never turn partial success into true. */
+/** Ack every unread session even when some fail; throw one aggregated error if any ack failed. */
 suspend fun acknowledgeUnreadSessions(sessions: List<MessageSession>, ack: suspend (MessageSession) -> Unit) {
+    val failures = mutableListOf<Throwable>()
     for (session in sessions.groupBy { it.id }.values.map { group -> group.maxBy { it.maxSeqno } }.filter { it.unread > 0 }) {
-        check(session.maxSeqno > 0L) { "会话缺少已读位置，请刷新后重试" }
-        ack(session)
+        if (session.maxSeqno <= 0L) {
+            failures.add(IllegalStateException("会话 ${session.id} 缺少已读位置，请刷新后重试"))
+            continue
+        }
+        try {
+            ack(session)
+        } catch (failure: Throwable) {
+            if (failure is kotlinx.coroutines.CancellationException) throw failure
+            failures.add(failure)
+        }
     }
+    if (failures.isNotEmpty()) throw failures.first()
 }
