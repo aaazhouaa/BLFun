@@ -1,6 +1,8 @@
 package com.blfun.ui
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.blfun.core.model.settings.*
 import com.blfun.feature.settings.application.IndexedSettingsStateHolder
@@ -42,11 +44,34 @@ private fun IndexedDropdown(entry: Setting, value: SettingValue, runtime: Settin
         3 -> "只使用硬件解码，失败时不回退"
         else -> "自动选择，优先硬件解码"
     } else entry.subtitle.orEmpty()
+
+    // 只在用户从下拉里点选「自定义」后打开取色盘；确认/取消都会清空 pendingColor。
+    // 不能拿 `value == 2` 当条件，否则一旦 color_style 持久化为 2，每次重组都会重新弹出。
+    if (entry.prefName == "color_style" && ui.pendingColor != null) {
+        CustomColorPicker(
+            initialColor = Color(runtime.settings.customColor),
+            onDismiss = { ui.pendingColor = null },
+            onConfirm = { picked ->
+                runtime.settings.customColor = picked.toArgb()
+                updateIndexedSetting(controller, runtime, entry.prefName, SettingValue.Number(2))
+                ui.pendingColor = null
+            },
+        )
+    }
+
     TeakSettingsDropdownRow(title = entry.title, description = description,
         options = entry.options.map { it.title },
         selected = ui.pendingDark ?: indexedOptionIndex(entry, value),
         onSelected = { index ->
-            if (entry.prefName in setOf("dark_mode", "color_style")) {
+            if (entry.prefName == "color_style") {
+                val next = entry.options[index].value
+                // 选「自定义」时先开取色盘，确认后把 color_style 置 2。
+                if (next == SettingValue.Number(2)) {
+                    ui.pendingColor = 2
+                } else {
+                    updateIndexedSetting(controller, runtime, entry.prefName, next)
+                }
+            } else if (entry.prefName in setOf("dark_mode")) {
                 ui.pendingDark = index
                 runtime.scope.launch {
                     delay(260)

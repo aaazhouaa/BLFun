@@ -9,7 +9,10 @@ interface AppearanceSettings {
     /** 预测性返回：手指返回手势过程中是否预览上一页；关闭时松手才提交。 */
     var predictiveBackEnabled: Boolean
     var darkMode: Int
+    /** 色彩风格：0 = AC 粉，1 = Hyper 蓝，2 = 自定义。 */
     var colorStyle: Int
+    /** 自定义主题色（ARGB）；仅 [colorStyle] 为 2 时生效。 */
+    var customColor: Int
     var interfaceStyle: Int
     var homeChannels: Set<String>
     /** 首页频道 Tab 的显示顺序；只影响顺序，是否显示仍由 [homeChannels] 决定。 */

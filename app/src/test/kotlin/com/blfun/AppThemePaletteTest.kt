@@ -10,8 +10,9 @@ import org.junit.Test
 class AppThemePaletteTest {
     @Test fun separateContainersReadTheirOwnSettingsWithoutCopyingGlobalStyle() {
         var firstStyle = 0
-        val first = AppThemePalette { firstStyle }
-        val second = AppThemePalette { 1 }
+        var firstCustom = 0xFF00AA55.toInt()
+        val first = AppThemePalette({ firstStyle }, { firstCustom })
+        val second = AppThemePalette({ 1 }, { 0 })
         assertEquals(Color(0xFFFB7299), first.brand)
         assertEquals(Color(0xFF3482FF), second.brand)
         firstStyle = 1
@@ -20,9 +21,18 @@ class AppThemePaletteTest {
         assertEquals(Color(0xFFE45C82), first.brandDeep)
         assertEquals(Color(0xFF1D63D8), second.brandDeep)
     }
+
+    @Test fun customStyleReadsCustomColorAndDerivesDeeperDarkVariant() {
+        val custom = 0xFF00AA55.toInt()
+        val palette = AppThemePalette({ 2 }, { custom })
+        assertEquals(Color(0xFF00AA55), palette.brand)
+        assertEquals(Color(0xFF007A3D), palette.brandDeep)
+    }
+
     @Test fun settingsChangeInvalidatesComposeReaderWithoutWritingAnotherStyleState() {
         val style = mutableIntStateOf(0)
-        val palette = AppThemePalette { style.intValue }
+        val custom = mutableIntStateOf(0xFF00AA55.toInt())
+        val palette = AppThemePalette({ style.intValue }, { custom.intValue })
         var invalidations = 0
         val observer = SnapshotStateObserver { it() }
         observer.start()

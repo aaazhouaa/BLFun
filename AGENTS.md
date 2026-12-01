@@ -258,6 +258,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-01 | 色彩风格新增「自定义主题色」（自绘取色盘 + 深色加深派生） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-01 | 深色模式亮色文字降至 69% + 详情页标题展开简介 + 刷新分割线 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-11 | 初版：现状盘点、目标分层、依赖规则、约定、已知坑 | 本文件 |
 | 2026-11-11 ~ 2026-11-30 | 全部迁移检查点（P0–P5 施工过程记录） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

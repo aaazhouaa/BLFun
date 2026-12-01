@@ -13,10 +13,31 @@ private val AcPinkDeep = Color(0xFFE45C82)
 private val HyperBlue = Color(0xFF3482FF)
 private val HyperBlueDeep = Color(0xFF1D63D8)
 
+/**
+ * 把自定义色压深成深色档，对齐 [AcPink]/[AcPinkDeep] 与 [HyperBlue]/[HyperBlueDeep]
+ * 的「浅色档 + 深色档」成对用法：深色底上按钮/徽章底色更深，文字（primary）另按
+ * [DarkBrightAlpha] 单独压低，不再依赖提亮自定义色。
+ */
+private fun Color.deepened(): Color {
+    val f = 0.72f
+    return Color(red = red * f, green = green * f, blue = blue * f, alpha = alpha)
+}
+
 /** 色板不再复制一份全局style；读取本容器的设置，Compose观察同一个来源。 */
-internal class AppThemePalette(private val currentStyle: () -> Int) {
-    val brand: Color get() = if (currentStyle() == 1) HyperBlue else AcPink
-    val brandDeep: Color get() = if (currentStyle() == 1) HyperBlueDeep else AcPinkDeep
+internal class AppThemePalette(
+    private val currentStyle: () -> Int,
+    private val currentCustomColor: () -> Int,
+) {
+    val brand: Color get() = when (currentStyle()) {
+        1 -> HyperBlue
+        2 -> Color(currentCustomColor())
+        else -> AcPink
+    }
+    val brandDeep: Color get() = when (currentStyle()) {
+        1 -> HyperBlueDeep
+        2 -> brand.deepened()
+        else -> AcPinkDeep
+    }
 }
 
 internal val BrandPink: Color get() = AppGraph.themePalette?.brand ?: AcPink

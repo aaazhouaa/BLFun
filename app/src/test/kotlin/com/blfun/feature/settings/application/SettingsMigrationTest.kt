@@ -92,7 +92,7 @@ class SettingsMigrationTest {
             restored.interfaceStyle = 8
             assertEquals(2, restored.interfaceStyle)
             restored.colorStyle = 8
-            assertEquals(1, restored.colorStyle)
+            assertEquals(2, restored.colorStyle)
         } finally { scope.cancel() }
     }
     @Test fun legacySponsorSwitchMigratesToPromptOrOffButNeverAuto() {
@@ -142,6 +142,9 @@ class SettingsMigrationTest {
             assertEquals(2, state.sponsorSkipMode)
             assertFalse(state.videoInteraction)
             assertFalse(state.dynamicAutoPlay)
+            // 色彩风格默认 Hyper 蓝；自定义色占位 AC 粉，只在切到自定义时生效。
+            assertEquals(1, state.colorStyle)
+            assertEquals(0xFFFB7299.toInt(), state.customColor)
             // 本轮新默认值（弹幕画面防挡/显示区域/屏蔽词/自动连播）。
             assertFalse(state.danmakuBlockFixed)
             assertEquals(0.25f, state.danmakuArea)

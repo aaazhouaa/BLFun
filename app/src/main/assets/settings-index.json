@@ -39,6 +39,10 @@
               {
                 "title": "Hyper 蓝",
                 "value": 1
+              },
+              {
+                "title": "自定义",
+                "value": 2
               }
             ]
           },

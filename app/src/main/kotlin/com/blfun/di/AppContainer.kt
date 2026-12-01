@@ -27,7 +27,7 @@ internal class AppContainer(
     val settings: SettingsStore,
     context: Context?,
 ) {
-    val themePalette = AppThemePalette { settings.colorStyle }
+    val themePalette = AppThemePalette({ settings.colorStyle }, { settings.customColor })
     private var closed = false
     private val presentationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val videoCache = context?.let { app ->

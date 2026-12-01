@@ -24,11 +24,10 @@ internal class AppearanceSettingsStateHolder(
     private val bottomBarRaiseState = stateCell("bottomBarRaiseState", prefs.getBoolean("bottom_bar_raise", true))
 
     private val darkModeState = stateCell("darkModeState", prefs.getInt("dark_mode", 0))
-    /** 色彩风格：0 = AC 粉（B 站粉），1 = Hyper 蓝（Miuix 默认蓝）。 */
-
-    /** 色彩风格：0 AC 粉，1 Hyper 蓝；默认 Hyper 蓝。 */
-
+    /** 色彩风格：0 = AC 粉（B 站粉），1 = Hyper 蓝（Miuix 默认蓝），2 = 自定义。 */
     private val colorStyleState = stateCell("colorStyleState", prefs.getInt("color_style", 1))
+    /** 自定义主题色（ARGB）；默认用 AC 粉占位，只有 colorStyle == 2 时才读取。 */
+    private val customColorState = stateCell("customColorState", prefs.getInt("custom_color", 0xFFFB7299.toInt()))
     /** 界面风格：0 官方（哔哩哔哩），1 经典，2 HyperOS 4（底部搜索）；默认官方。 */
 
     private val interfaceStyleState = stateCell("interfaceStyleState", prefs.getInt("interface_style", 0))
@@ -204,8 +203,15 @@ internal class AppearanceSettingsStateHolder(
     override var colorStyle: Int
         get() = colorStyleState.value
         set(value) {
-            colorStyleState.value = value.coerceIn(0, 1)
+            colorStyleState.value = value.coerceIn(0, 2)
             prefs.edit().putInt("color_style", colorStyleState.value).apply()
+        }
+
+    override var customColor: Int
+        get() = customColorState.value
+        set(value) {
+            customColorState.value = value
+            prefs.edit().putInt("custom_color", value).apply()
         }
 
     /** 界面风格：0 官方，1 经典。默认官方，不影响原有 UI。 */

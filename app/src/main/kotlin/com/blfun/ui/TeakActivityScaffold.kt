@@ -163,8 +163,8 @@ fun TeakBareTheme(
         2 -> true
         else -> systemDark
     }
-    val lightColors = remember(settings.colorStyle) { hyperLightColors() }
-    val darkColors = remember(settings.colorStyle) { hyperDarkColors() }
+    val lightColors = remember(settings.colorStyle, settings.customColor) { hyperLightColors() }
+    val darkColors = remember(settings.colorStyle, settings.customColor) { hyperDarkColors() }
     val materialColors = appMaterialColors(dark)
     androidx.compose.runtime.SideEffect {
         com.aritxonly.teak.common.theme.TeakUiStyle.style = settings.interfaceStyle

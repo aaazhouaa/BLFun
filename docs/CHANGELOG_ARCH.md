@@ -4,6 +4,18 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-01 色彩风格新增「自定义主题色」
+
+把 MTF 的「自定义主题色」能力迁入 BLFun 的 `color_style` 色彩风格项。
+
+- **契约**：`AppearanceSettings` 新增 `customColor: Int`（ARGB）；`colorStyle` 取值从 0..1 扩到 0..2（`2 = 自定义`）。
+- **持久化**：`AppearanceSettingsStateHolder` 新增 `custom_color`（SharedPreferences Int，默认 `0xFFFB7299` 占位 AC 粉）；`color_style` 仍存 `color_style`。
+- **色板**：`AppThemePalette` 改为 `(currentStyle, currentCustomColor)`，`colorStyle == 2` 时 `brand = customColor`，`brandDeep = brand.deepened()`（RGB 各乘 0.72 派生深色档）；`AppContainer` 同步接入 `settings.customColor`。深色模式仍走原有 `DarkBrightAlpha` 逻辑，不再对自定义色提亮。
+- **设置页**：`settings-index.json` 的 `color_style` 下拉加「自定义」档；`IndexedSettingsComponents` 在选中「自定义」时弹出取色盘，确认后写 `customColor` 并把 `colorStyle` 置 2。
+- **取色盘**：新增 `presentation/settings/page/CustomColorPicker.kt`，照 MTF 自绘 HSV 色板 + 色相条 + 8 个常用色 swatch，宿主用 Miuix `WindowDialog`，与设置页主题一致。
+- **观察联动**：`MainShellTheme`、`TeakActivityScaffold` 的色板 `remember` key 加入 `customColor`，自定义色变化即时重算。
+- **验证**：`:app:compileDebugKotlin` 通过；`AppThemePaletteTest`、`SettingsRoundTripTest`、`SettingsMigrationTest`、`SettingsContractProjectionTest` 通过。**未做装机回归**，实机需确认取色盘拖动、浅/深色切换下的自定义色对比度。
+
 ## 2026-12-01 深色模式亮色文字降至 69% + 详情页标题展开简介 + 刷新分割线
 
 一次提交包含三个独立 UI 任务，各自文件不重叠。
