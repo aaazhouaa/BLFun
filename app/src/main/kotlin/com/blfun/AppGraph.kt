@@ -67,6 +67,8 @@ object AppGraph {
     internal fun incomingVideoLinks() = com.blfun.core.application.IncomingVideoLinkStateHolder(
         checkNotNull(container) { "AppGraph 尚未初始化" }.videoLinkResolver)
     internal fun createQrLogin() = checkNotNull(container) { "AppGraph 尚未初始化" }.createQrLogin()
+    internal fun createPasswordLogin() = checkNotNull(container) { "AppGraph 尚未初始化" }.createPasswordLogin()
+    internal fun createSmsLogin() = checkNotNull(container) { "AppGraph 尚未初始化" }.createSmsLogin()
     internal val richTextDependencies get() = checkNotNull(container) { "AppGraph 尚未初始化" }.richTextDependencies
     internal val mediaControls get() = checkNotNull(container) { "AppGraph 尚未初始化" }.mediaControls
     internal val videoActions get() = checkNotNull(container) { "AppGraph 尚未初始化" }.videoActionsRepository

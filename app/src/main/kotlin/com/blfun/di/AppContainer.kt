@@ -71,6 +71,10 @@ internal class AppContainer(
     }
     fun createQrLogin() = com.blfun.feature.login.application.QrLoginStateHolder(
         com.blfun.infra.bili.BiliQrLoginRepository(api::qrGenerate, api::qrPoll))
+    fun createPasswordLogin() = com.blfun.feature.login.application.PasswordLoginStateHolder(
+        api.passwordLoginRepository())
+    fun createSmsLogin() = com.blfun.feature.login.application.SmsLoginStateHolder(
+        api.smsLoginRepository())
     val sessionController = com.blfun.core.application.SessionStateHolder(accountRepository)
     val session = com.blfun.presentation.SessionPresentationStateHolder(sessionController, presentationScope)
     val videoReadCache = com.blfun.feature.video.application.VideoReadCache {

@@ -3,7 +3,16 @@ package com.blfun.ui
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
@@ -15,16 +24,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.blfun.core.model.user.UserProfile
 import kotlinx.coroutines.launch
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import com.blfun.feature.login.application.QrLoginStateHolder
+import com.blfun.feature.login.application.PasswordLoginStateHolder
+import com.blfun.feature.login.application.SmsLoginStateHolder
 
 @Composable
-internal fun LoginScreen(controller: QrLoginStateHolder, onBack: () -> Unit, onSuccess: (UserProfile?) -> Unit) {
+internal fun LoginScreen(
+    controller: QrLoginStateHolder,
+    passwordController: PasswordLoginStateHolder,
+    smsController: SmsLoginStateHolder,
+    onBack: () -> Unit,
+    onSuccess: (UserProfile?) -> Unit,
+) {
     val context = LocalContext.current
     val state by controller.state.collectAsState()
     // 二维码编码 + 480×480 像素遍历放到后台，别卡登录页首帧。
@@ -38,9 +57,13 @@ internal fun LoginScreen(controller: QrLoginStateHolder, onBack: () -> Unit, onS
     val scope = rememberCoroutineScope()
     DisposableEffect(controller) { onDispose { controller.close() } }
     BackHandler(onBack = onBack)
-    LaunchedEffect(controller) { controller.generate() }
-    LaunchedEffect(controller, state.qr?.key) {
-        state.qr?.key?.let { key -> controller.poll(key)?.let { onSuccess(it.profile) } }
+    // 登录方式切换：0 扫码 / 1 密码 / 2 短信；只有扫码页需要轮询。
+    var mode by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    if (mode == 0) {
+        LaunchedEffect(controller) { controller.generate() }
+        LaunchedEffect(controller, state.qr?.key) {
+            state.qr?.key?.let { key -> controller.poll(key)?.let { onSuccess(it.profile) } }
+        }
     }
     Column(
         modifier = Modifier
@@ -50,12 +73,50 @@ internal fun LoginScreen(controller: QrLoginStateHolder, onBack: () -> Unit, onS
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         LoginHeader()
-        LoginQrCard(bitmap, state.loading) { saveLoginQr(context, bitmap, scope) }
-        OfficialAppLoginButton(enabled = controller.officialAppLoginLink() != null) {
-            controller.officialAppLoginLink()?.let { openOfficialAppLogin(context, it) }
-                ?: context.showToast("请先刷新并获取有效二维码")
+        LoginModeTabs(mode) { mode = it }
+        when (mode) {
+            0 -> {
+                LoginQrCard(bitmap, state.loading) { saveLoginQr(context, bitmap, scope) }
+                OfficialAppLoginButton(enabled = controller.officialAppLoginLink() != null) {
+                    controller.officialAppLoginLink()?.let { openOfficialAppLogin(context, it) }
+                        ?: context.showToast("请先刷新并获取有效二维码")
+                }
+                LoginStatus(state) { scope.launch { controller.generate() } }
+            }
+            1 -> PasswordLoginForm(passwordController)
+            else -> SmsLoginForm(smsController)
         }
-        LoginStatus(state) { scope.launch { controller.generate() } }
+    }
+}
+
+/** 登录方式分段切换：扫码 / 密码 / 短信验证码。 */
+@Composable
+internal fun LoginModeTabs(mode: Int, onSelect: (Int) -> Unit) {
+    val colors = MiuixTheme.colorScheme
+    val labels = listOf("扫码登录", "密码登录", "短信登录")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+    ) {
+        labels.forEachIndexed { index, label ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(CircleShape)
+                    .background(if (mode == index) colors.primary else colors.onBackgroundVariant.copy(alpha = 0.12f))
+                    .clickable { onSelect(index) }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    fontSize = 14.sp,
+                    color = if (mode == index) colors.onPrimary else colors.onBackground,
+                )
+            }
+        }
     }
 }
 private fun saveLoginQr(

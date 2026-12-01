@@ -57,6 +57,11 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun nav() = api.nav()
     suspend fun qrGenerate() = api.qrGenerate()
     suspend fun qrPoll(key: String) = api.qrPoll(key)
+    /** 密码 / 短信登录仓储入口：实现在 CredentialsLoginApi.kt。 */
+    fun passwordLoginRepository(): com.blfun.core.domain.PasswordLoginRepository =
+        com.blfun.infra.bili.BiliPasswordLoginRepository(api)
+    fun smsLoginRepository(): com.blfun.core.domain.SmsLoginRepository =
+        com.blfun.infra.bili.BiliSmsLoginRepository(api)
     fun logout() = api.logout()
     suspend fun recommend(freshIndex: Int = 1, web: Boolean = true) = api.recommend(freshIndex, web)
     suspend fun dislikeRecommendation(video: VideoItem, reason: RecommendationReason) = api.dislikeRecommendation(video, reason)

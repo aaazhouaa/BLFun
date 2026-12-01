@@ -1,0 +1,397 @@
+package com.blfun.infra.bili
+
+import kotlinx.coroutines.CancellationException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.security.KeyFactory
+import java.security.SecureRandom
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
+import javax.crypto.Cipher
+import org.json.JSONObject
+import com.blfun.core.domain.CredentialsLoginResult
+import com.blfun.core.domain.CredentialsOutcome
+import com.blfun.core.model.user.GeetestResult
+import com.blfun.core.domain.PasswordLoginRepository
+import com.blfun.core.domain.SmsLoginRepository
+import com.blfun.core.model.user.GeetestChallenge
+import com.blfun.core.model.user.PasswordLoginKey
+import com.blfun.core.model.user.RiskPhoneVerify
+import com.blfun.core.model.user.SmsSendTicket
+import com.blfun.infra.bili.BILI_APP_KEY as APP_KEY
+import com.blfun.infra.bili.BILI_APP_SEC as APP_SEC
+import com.blfun.infra.bili.BILI_PASSPORT as PASSPORT
+import com.blfun.infra.bili.biliMd5 as md5
+import com.blfun.infra.bili.mapper.s as js
+
+/**
+ * 账号密码 / 短信验证码登录（App 端，android_hd 客户端身份，与扫码登录一致）。
+ * 接口契约参照上游社区客户端的实测实现，参数字段不猜。
+ */
+
+private const val CHANNEL = "master"
+// 设备伪装值：登录接口只校验字段存在与签名，写死即可。
+private const val DEVICE_NAME = "vivo"
+private const val DEVICE_PLATFORM = "Android14vivo"
+
+/** RSA 公钥加密，密码登录的 password/dt 与短信登录的 dt 都用它。 */
+internal fun biliRsaEncrypt(publicKeyPem: String, plain: String): String {
+    val body = publicKeyPem
+        .replace("-----BEGIN PUBLIC KEY-----", "")
+        .replace("-----END PUBLIC KEY-----", "")
+        .replace("\\s".toRegex(), "")
+    val key = KeyFactory.getInstance("RSA")
+        .generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(body)))
+    val cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding")
+    cipher.init(Cipher.ENCRYPT_MODE, key)
+    return Base64.getEncoder().encodeToString(cipher.doFinal(plain.toByteArray(Charsets.UTF_8)))
+}
+
+internal fun biliRandomString(length: Int): String {
+    val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    val random = SecureRandom()
+    return buildString { repeat(length) { append(chars[random.nextInt(chars.length)]) } }
+}
+
+internal fun biliLoginSessionId(buvid: String, timestampMs: Long): String = md5(buvid + timestampMs.toString())
+
+/** 登录接口通用 POST：参数先做 appkey 签名再放表单，UA/头沿用 HD 客户端。 */
+private suspend fun BiliApiContext.loginPost(path: String, params: MutableMap<String, String>): JSONObject {
+    appSigner.sign(params, APP_KEY, APP_SEC, null)
+    return withContext(Dispatchers.IO) {
+        val request = okhttp3.Request.Builder()
+            .url("$PASSPORT$path")
+            .header("User-Agent", HdClientIdentity.userAgent)
+            .header("app-key", HdClientIdentity.mobiApp)
+            .header("Content-Type", "application/x-www-form-urlencoded")
+            .post(
+                okhttp3.FormBody.Builder().apply {
+                    params.forEach { (key, value) -> add(key, value) }
+                }.build(),
+            )
+            .build()
+        http.await(request).use { response ->
+            val body = response.body?.string().orEmpty()
+            JSONObject(body)
+        }
+    }
+}
+
+// --------------------------------------------------------------- web/key
+
+/** web/key 必须是 GET：POST 会返回纯文本提示，导致 cannot be converted to JSONObject。 */
+internal suspend fun BiliApiContext.loginWebKey(): PasswordLoginKey = withContext(Dispatchers.IO) {
+    val request = okhttp3.Request.Builder()
+        .url("$PASSPORT/x/passport-login/web/key")
+        .header("User-Agent", HdClientIdentity.userAgent)
+        .header("app-key", HdClientIdentity.mobiApp)
+        .get()
+        .build()
+    val root = http.await(request).use { response ->
+        JSONObject(response.body?.string().orEmpty())
+    }
+    val data = root.optJSONObject("data") ?: throw BiliException(root.optInt("code", -1), root.optString("message"))
+    PasswordLoginKey(hash = data.js("hash"), publicKey = data.js("key"))
+}
+
+// --------------------------------------------------------------- 极验挑战解析
+
+/** 从响应或 recaptcha_url 里解析极验参数；解析不到时走 captcha/pre 兜底。 */
+private suspend fun BiliApiContext.resolveGeetestChallenge(root: JSONObject): GeetestChallenge? {
+    val url = root.optJSONObject("data")?.js("url")
+        ?: root.optJSONObject("data")?.js("recaptcha_url").orEmpty()
+    var token = ""
+    var gt = ""
+    var challenge = ""
+    if (url.isNotBlank()) {
+        val parsed = url.toHttpUrlOrNull()
+        token = parsed?.queryParameter("recaptcha_token").orEmpty()
+        gt = parsed?.queryParameter("gee_gt").orEmpty()
+        challenge = parsed?.queryParameter("gee_challenge").orEmpty()
+    }
+    if (gt.isBlank() || challenge.isBlank() || token.isBlank()) {
+        val pre = loginPost("/x/safecenter/captcha/pre", mutableMapOf())
+        val data = pre.optJSONObject("data") ?: return null
+        token = data.js("recaptcha_token")
+        gt = data.js("gee_gt")
+        challenge = data.js("gee_challenge")
+    }
+    if (gt.isBlank() || challenge.isBlank() || token.isBlank()) return null
+    return GeetestChallenge(geeGt = gt, geeChallenge = challenge, recaptchaToken = token)
+}
+
+/** 极验参数转成请求字段；未验证时返回空参数（服务端会在 -105/recaptcha_url 时再次要求）。 */
+private fun geetestParams(geetest: GeetestResult?): Map<String, String> = mapOf(
+    "gee_challenge" to (geetest?.challenge.orEmpty()),
+    "gee_validate" to (geetest?.validate.orEmpty()),
+    "gee_seccode" to (geetest?.seccode.orEmpty()),
+    "recaptcha_token" to (geetest?.token.orEmpty()),
+)
+
+// --------------------------------------------------------------- 密码登录
+
+internal suspend fun BiliApiContext.passwordLogin(
+    username: String,
+    password: String,
+    geetest: GeetestResult?,
+): CredentialsOutcome<CredentialsLoginResult> = credentialsOutcome {
+    val key = loginWebKey()
+    val deviceId = biliRandomString(32)
+    val params = mutableMapOf(
+        "bili_local_id" to deviceId,
+        "build" to HdClientIdentity.build.toString(),
+        "buvid" to cookieJar.value("buvid3"),
+        "c_locale" to "zh_CN",
+        "channel" to CHANNEL,
+        "device" to "phone",
+        "device_id" to deviceId,
+        "device_name" to DEVICE_NAME,
+        "device_platform" to DEVICE_PLATFORM,
+        "disable_rcmd" to "0",
+        "dt" to biliRsaEncrypt(key.publicKey, biliRandomString(16)),
+        "from_pv" to "main.homepage.avatar-nologin.all.click",
+        "from_url" to "bilibili://pegasus/promo",
+        "local_id" to cookieJar.value("buvid3"),
+        "mobi_app" to HdClientIdentity.mobiApp,
+        "password" to biliRsaEncrypt(key.publicKey, key.hash + password),
+        "permission" to "ALL",
+        "platform" to "android",
+        "s_locale" to "zh_CN",
+        "username" to username,
+    )
+    params.putAll(geetestParams(geetest))
+    handleLoginResponse(loginPost("/x/passport-login/oauth2/login", params))
+}
+
+// --------------------------------------------------------------- 短信登录
+
+internal suspend fun BiliApiContext.smsSend(
+    cid: Int,
+    tel: String,
+    geetest: GeetestResult?,
+): CredentialsOutcome<SmsSendTicket> = credentialsOutcome {
+    val timestamp = System.currentTimeMillis()
+    val params = mutableMapOf(
+        "build" to HdClientIdentity.build.toString(),
+        "buvid" to cookieJar.value("buvid3"),
+        "c_locale" to "zh_CN",
+        "channel" to CHANNEL,
+        "cid" to cid.toString(),
+        "disable_rcmd" to "0",
+        "local_id" to cookieJar.value("buvid3"),
+        "login_session_id" to biliLoginSessionId(cookieJar.value("buvid3"), timestamp),
+        "mobi_app" to HdClientIdentity.mobiApp,
+        "platform" to "android",
+        "s_locale" to "zh_CN",
+        "tel" to tel,
+    )
+    params.putAll(geetestParams(geetest))
+    val root = loginPost("/x/passport-login/sms/send", params)
+    when {
+        root.optInt("code", -1) == 0 && root.optJSONObject("data")?.js("recaptcha_url").isNullOrBlank() -> {
+            val captchaKey = root.optJSONObject("data")?.js("captcha_key").orEmpty()
+            if (captchaKey.isBlank()) CredentialsOutcome.Failure("发送成功但未返回验证凭据")
+            else CredentialsOutcome.Success(SmsSendTicket(captchaKey))
+        }
+        // code=0 但带 recaptcha_url，或 -105：要求极验后重发
+        root.optInt("code", -1) == 0 || root.optInt("code", -1) == -105 ->
+            resolveGeetestChallenge(root)?.let { CredentialsOutcome.NeedGeetest(it) }
+                ?: CredentialsOutcome.Failure("获取人机验证参数失败，请改用扫码登录")
+        else -> CredentialsOutcome.Failure(root.optString("message").ifBlank { "发送验证码失败" })
+    }
+}
+
+internal suspend fun BiliApiContext.smsLogin(
+    cid: Int,
+    tel: String,
+    code: String,
+    captchaKey: String,
+): CredentialsOutcome<CredentialsLoginResult> = credentialsOutcome {
+    val key = loginWebKey()
+    val deviceId = biliRandomString(32)
+    val params = mutableMapOf(
+        "bili_local_id" to deviceId,
+        "build" to HdClientIdentity.build.toString(),
+        "buvid" to cookieJar.value("buvid3"),
+        "c_locale" to "zh_CN",
+        "captcha_key" to captchaKey,
+        "channel" to CHANNEL,
+        "cid" to cid.toString(),
+        "code" to code,
+        "device" to "phone",
+        "device_id" to deviceId,
+        "device_name" to DEVICE_NAME,
+        "device_platform" to DEVICE_PLATFORM,
+        "disable_rcmd" to "0",
+        "dt" to biliRsaEncrypt(key.publicKey, biliRandomString(16)),
+        "from_pv" to "main.my-information.my-login.0.click",
+        "from_url" to "bilibili://user_center/mine",
+        "local_id" to cookieJar.value("buvid3"),
+        "mobi_app" to HdClientIdentity.mobiApp,
+        "platform" to "android",
+        "s_locale" to "zh_CN",
+        "tel" to tel,
+    )
+    handleLoginResponse(loginPost("/x/passport-login/login/sms", params))
+}
+
+// --------------------------------------------------------------- 风控兑底链（密码登录 status=2/3）
+
+internal suspend fun BiliApiContext.riskSendSms(
+    info: RiskPhoneVerify,
+    geetest: GeetestResult?,
+): CredentialsOutcome<SmsSendTicket> = credentialsOutcome {
+    val params = mutableMapOf(
+        "disable_rcmd" to "0",
+        "sms_type" to "loginTelCheck",
+        "tmp_code" to info.tmpCode,
+    )
+    params.putAll(geetestParams(geetest))
+    val root = loginPost("/x/safecenter/common/sms/send", params)
+    if (root.optInt("code", -1) != 0) {
+        return@credentialsOutcome CredentialsOutcome.Failure(
+            "发送短信失败(${root.optInt("code", -1)}) ${root.optString("message")}",
+        )
+    }
+    val captchaKey = root.optJSONObject("data")?.js("captcha_key").orEmpty()
+    if (captchaKey.isBlank()) CredentialsOutcome.Failure("发送短信成功但未返回验证凭据")
+    else CredentialsOutcome.Success(SmsSendTicket(captchaKey))
+}
+
+internal suspend fun BiliApiContext.riskVerifyPhone(
+    info: RiskPhoneVerify,
+    code: String,
+): CredentialsOutcome<CredentialsLoginResult> = credentialsOutcome {
+    val verify = loginPost(
+        "/x/safecenter/user/sms/verify",
+        mutableMapOf(
+            "type" to "loginTelCheck",
+            "code" to code,
+            "tmp_code" to info.tmpCode,
+            "request_id" to info.requestId,
+            "source" to info.source,
+            "captcha_key" to riskCaptchaKey(info),
+        ),
+    )
+    if (verify.optInt("code", -1) != 0) {
+        return@credentialsOutcome CredentialsOutcome.Failure(
+            "短信验证失败(${verify.optInt("code", -1)}) ${verify.optString("message")}",
+        )
+    }
+    val oauthCode = verify.optJSONObject("data")?.js("code").orEmpty()
+    if (oauthCode.isBlank()) {
+        return@credentialsOutcome CredentialsOutcome.Failure("验证成功但未返回授权码")
+    }
+    val root = loginPost(
+        "/x/passport-login/oauth2/access_token",
+        mutableMapOf(
+            "build" to HdClientIdentity.build.toString(),
+            "buvid" to cookieJar.value("buvid3"),
+            "code" to oauthCode,
+            "disable_rcmd" to "0",
+            "grant_type" to "authorization_code",
+            "local_id" to cookieJar.value("buvid3"),
+            "mobi_app" to HdClientIdentity.mobiApp,
+            "platform" to "android",
+        ),
+    )
+    if (root.optInt("code", -1) != 0) {
+        return@credentialsOutcome CredentialsOutcome.Failure(
+            "登录失败(${root.optInt("code", -1)}) ${root.optString("message")}",
+        )
+    }
+    finishLogin(root.optJSONObject("data") ?: JSONObject())
+}
+
+/** verify 需要带上发送阶段的 captcha_key；由兑底流程暂存在临时字段里。 */
+private var lastRiskCaptchaKey = ""
+internal suspend fun BiliApiContext.riskCaptchaKey(info: RiskPhoneVerify): String = lastRiskCaptchaKey
+internal fun BiliApiContext.rememberRiskCaptchaKey(key: String) { lastRiskCaptchaKey = key }
+
+// --------------------------------------------------------------- 响应收口
+
+/** oauth2/login / login/sms 成功响应：0=直接成功；status=2/3=风控；-105=极验。 */
+private suspend fun BiliApiContext.handleLoginResponse(
+    root: JSONObject,
+): CredentialsOutcome<CredentialsLoginResult> {
+    val code = root.optInt("code", -1)
+    val data = root.optJSONObject("data")
+    return when {
+        code == -105 -> resolveGeetestChallenge(root)?.let { CredentialsOutcome.NeedGeetest(it) }
+            ?: CredentialsOutcome.Failure("需要人机验证但获取极验参数失败，请改用扫码登录")
+        code != 0 -> CredentialsOutcome.Failure(root.optString("message").ifBlank { "登录失败" })
+        data == null -> CredentialsOutcome.Failure("接口未返回数据：${root.optString("message")}")
+        data.optInt("status", 0) == 2 || data.optInt("status", 0) == 3 -> {
+            val url = data.js("url")
+            if (url.isBlank()) {
+                CredentialsOutcome.Failure(data.js("message").ifBlank { "登录环境存在风险，请改用扫码登录" })
+            } else {
+                riskVerifyInfo(url)?.let { CredentialsOutcome.RiskVerify(it) }
+                    ?: CredentialsOutcome.Failure("获取风控验证信息失败，请改用扫码登录")
+            }
+        }
+        data.optJSONObject("token_info") == null || data.optJSONObject("cookie_info") == null ->
+            CredentialsOutcome.Failure("登录异常，接口未返回身份信息，请改用扫码登录")
+        else -> {
+            saveTvLogin(data)
+            CredentialsOutcome.Success(CredentialsLoginResult.Success(nav()))
+        }
+    }
+}
+
+/** 从风控 URL 解出 tmp_token/request_id/source，并查脱敏手机号。 */
+private suspend fun BiliApiContext.riskVerifyInfo(url: String): RiskPhoneVerify? {
+    val parsed = url.toHttpUrlOrNull() ?: return null
+    val tmpCode = parsed.queryParameter("tmp_token") ?: return null
+    val info = loginPost("/x/safecenter/user/info", mutableMapOf("tmp_code" to tmpCode))
+    val accountInfo = info.optJSONObject("data")?.optJSONObject("account_info")
+    if (info.optInt("code", -1) != 0 || accountInfo == null) return null
+    if (!accountInfo.optBoolean("tel_verify", false)) return null
+    return RiskPhoneVerify(
+        tmpCode = tmpCode,
+        requestId = parsed.queryParameter("request_id").orEmpty(),
+        source = parsed.queryParameter("source").orEmpty(),
+        hideTel = accountInfo.js("hide_tel").ifBlank { null },
+        refererUrl = url,
+    )
+}
+
+private suspend fun BiliApiContext.finishLogin(data: JSONObject): CredentialsOutcome<CredentialsLoginResult> {
+    if (data.optJSONObject("token_info") == null || data.optJSONObject("cookie_info") == null) {
+        return CredentialsOutcome.Failure("登录异常，接口未返回身份信息，可能是因为账号风控")
+    }
+    saveTvLogin(data)
+    return CredentialsOutcome.Success(CredentialsLoginResult.Success(nav()))
+}
+
+/** 统一把仓储异常折叠为 Failure，CancellationException 原样抛出。 */
+private inline fun <T> credentialsOutcome(block: () -> CredentialsOutcome<T>): CredentialsOutcome<T> = try {
+    block()
+} catch (cancel: CancellationException) {
+    throw cancel
+} catch (failure: Exception) {
+    CredentialsOutcome.Failure(failure.message ?: "网络异常")
+}
+
+// --------------------------------------------------------------- 仓储实现
+
+internal class BiliPasswordLoginRepository(private val context: BiliApiContext) : PasswordLoginRepository {
+    override suspend fun login(username: String, password: String, geetest: GeetestResult?) =
+        with(context) { passwordLogin(username, password, geetest) }
+    override suspend fun sendRiskSms(info: RiskPhoneVerify, geetest: GeetestResult?) =
+        with(context) {
+            val outcome = riskSendSms(info, geetest)
+            (outcome as? CredentialsOutcome.Success)?.value?.captchaKey?.let { rememberRiskCaptchaKey(it) }
+            outcome
+        }
+    override suspend fun verifyRiskPhone(info: RiskPhoneVerify, code: String) =
+        with(context) { riskVerifyPhone(info, code) }
+}
+
+internal class BiliSmsLoginRepository(private val context: BiliApiContext) : SmsLoginRepository {
+    override suspend fun send(cid: Int, tel: String, geetest: GeetestResult?) =
+        with(context) { smsSend(cid, tel, geetest) }
+    override suspend fun login(cid: Int, tel: String, code: String, captchaKey: String) =
+        with(context) { smsLogin(cid, tel, code, captchaKey) }
+}

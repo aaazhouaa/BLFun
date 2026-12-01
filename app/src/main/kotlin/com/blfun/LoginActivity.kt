@@ -14,6 +14,8 @@ class LoginActivity : BLFunActivity() {
         enableEdgeToEdge()
         AppGraph.ensure(applicationContext)
         val login = AppGraph.createQrLogin()
+        val passwordLogin = AppGraph.createPasswordLogin()
+        val smsLogin = AppGraph.createSmsLogin()
         val settings = AppGraph.settings
         setContent {
             TeakActivityScaffold(
@@ -25,6 +27,8 @@ class LoginActivity : BLFunActivity() {
             ) {
                 LoginScreen(
                     controller = login,
+                    passwordController = passwordLogin,
+                    smsController = smsLogin,
                     onBack = { finish() },
                     onSuccess = { profile ->
                         // 登录态写进进程级单例，MainActivity 的 Compose 状态会立即刷新
