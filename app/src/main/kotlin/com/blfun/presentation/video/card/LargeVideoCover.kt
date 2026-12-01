@@ -58,13 +58,15 @@ internal fun LargeVideoCover(
     }
 }
 
-/** 自动播放时的静音开关：和动态卡一样点一下切换声音，不跳转视频。 */
+/** 自动播放时的静音开关：和动态卡一样点一下切换声音，不跳转视频。
+ *  原在右下角，现在右下角是发布时间，开关让位到右上角（充电徽章在 TopEnd，
+ *  但开关只在自动播放时显示，短暂重叠可接受；位置下移避开徽章高度）。 */
 @Composable
 private fun BoxScope.LargeCoverMuteButton(muted: Boolean, onToggleMute: () -> Unit) {
     Box(
         modifier = Modifier
-            .align(Alignment.BottomEnd)
-            .padding(end = 6.dp, bottom = 4.dp)
+            .align(Alignment.TopEnd)
+            .padding(end = 6.dp, top = 4.dp)
             .size(30.dp)
             .clip(CircleShape)
             .clickable(interactionSource = null, indication = null) { onToggleMute() },

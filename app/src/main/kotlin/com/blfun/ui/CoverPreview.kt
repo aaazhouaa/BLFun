@@ -43,6 +43,10 @@ import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Download
 
+
+/** B 站封面 CDN 的 URL 常带 `@xxxw_xxxh.jpg` 缩放后缀；去掉即原图，预览与保存都用它。 */
+internal fun highResCoverUrl(url: String): String = url.substringBefore("@")
+
 /**
  * 封面放大预览：居中圆角卡片浮层，宽度撑满（左右留 16dp）、高度按 16:9 自适应，
  * 图片下方居中一颗玻璃下载按钮；点击遮罩或返回键关闭。
@@ -100,7 +104,8 @@ internal fun VideoCoverPreviewDialog(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             ) {
                 AsyncImage(
-                    model = rememberImageRequest(coverUrl),
+                    // 去 CDN 缩放后缀拿高清原图，和下载保存的是同一份。
+                    model = rememberImageRequest(highResCoverUrl(coverUrl)),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
@@ -121,7 +126,7 @@ internal fun VideoCoverPreviewDialog(
                         if (saving) return@TeakGlass
                         saving = true
                         scope.launch {
-                            val (saved, total) = ImageSaver.save(context, listOf(coverUrl))
+                            val (saved, total) = ImageSaver.save(context, listOf(highResCoverUrl(coverUrl)))
                             context.showToast(
                                 if (saved == total) "封面已保存到相册" else "保存失败，请稍后重试",
                             )

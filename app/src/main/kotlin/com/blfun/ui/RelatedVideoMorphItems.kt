@@ -29,7 +29,6 @@ internal fun rememberRelatedVideoMorphItems(): (VideoItem) -> List<TeakMorphMenu
                     clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("BV 号", video.bvid))
                     toast(context, "已复制 BV 号")
                 },
-                TeakMorphMenuItem(text = "发布于 ${publishDate(video.pubdate)}") {},
                 TeakMorphMenuItem(text = "添加至稍后再看") {
                     scope.launch {
                         val result = AppGraph.videoActions.watchLater(video.aid)
@@ -59,15 +58,4 @@ internal fun rememberRelatedVideoMorphItems(): (VideoItem) -> List<TeakMorphMenu
 
 private fun toast(context: android.content.Context, message: String) {
     android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
-}
-
-/** 和首页一致的日期口径：只展示到天。 */
-private fun publishDate(seconds: Long): String {
-    if (seconds <= 0L) return "未知"
-    return runCatching {
-        java.time.Instant.ofEpochSecond(seconds)
-            .atZone(java.time.ZoneId.systemDefault())
-            .toLocalDate()
-            .toString()
-    }.getOrDefault("未知")
 }

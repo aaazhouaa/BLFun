@@ -115,11 +115,6 @@ private fun HomeVideoMenuContent(
     )
     // 作为正常菜单项出现，不是夹在中间的小字。
     GlassPopupItem(
-        text = "发布于 ${homePublishDate(video?.pubdate ?: 0L)}",
-        enabled = true,
-        onClick = { closeThen { } },
-    )
-    GlassPopupItem(
         text = "添加至稍后再看",
         enabled = !busy,
         onClick = { perform(HomeVideoAction.WatchLater) },
@@ -137,16 +132,5 @@ private fun HomeVideoMenuContent(
         contentColor = Color(0xFFE5484D),
         onClick = { perform(HomeVideoAction.BlockCreator) },
     )
-}
-
-/** 动态/首页的发布日期只展示到天，避免把时间戳原样丢给用户。 */
-private fun homePublishDate(seconds: Long): String {
-    if (seconds <= 0L) return "未知"
-    return runCatching {
-        java.time.Instant.ofEpochSecond(seconds)
-            .atZone(java.time.ZoneId.systemDefault())
-            .toLocalDate()
-            .toString()
-    }.getOrDefault("未知")
 }
 

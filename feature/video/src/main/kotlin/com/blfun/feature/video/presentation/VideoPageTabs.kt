@@ -101,8 +101,9 @@ private fun RowScope.VideoDanmakuActions(
 /**
  * Tab 上的评论标签文案。
  *
- * 数字口径跟播放量/弹幕数一致走 [com.blfun.core.common.formatCount]（≥1万转「万/亿」），
- * 但去掉单位前的空格和没意义的 `.0`：Tab 每格只有 80dp，13sp 的「1.2 万」容易折行，
+ * 数字口径跟播放量/弹幕数一致走 [com.blfun.core.common.formatCount]（≥1万转「万/亿」，
+ * 数字与单位间无空格），
+ * 但去掉没意义的 `.0`：Tab 每格只有 80dp，13sp 的「1.2万」容易折行，
  * 「10.0万」也不如「10万」干净。
  * [count] 为 0 或负数（详情未加载、接口没给 stat.reply）时只出「评论」，
  * 避免先闪一个「评论 0」再跳成真实值。
@@ -110,7 +111,6 @@ private fun RowScope.VideoDanmakuActions(
 fun videoCommentTabLabel(count: Long): String {
     if (count <= 0L) return "评论"
     val compact = com.blfun.core.common.formatCount(count)
-        .replace(" ", "")
         .replace(".0万", "万")
         .replace(".0亿", "亿")
     return "评论 $compact"
