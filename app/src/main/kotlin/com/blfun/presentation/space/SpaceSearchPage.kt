@@ -45,7 +45,11 @@ internal fun SpaceSearchOverlay(runtime: SpaceScreenRuntime, chrome: SpaceChrome
         if (!ui.dynamic) runtime.scope.launch { controller.search() }
         Unit
     }
-    BackHandler(enabled = ui.search) { ui.search = false }
+    BackHandler(enabled = ui.search) {
+        ui.search = false
+        ui.submitted = false
+        controller.query("")
+    }
     AnimatedVisibility(
         visible = ui.search,
         modifier = Modifier.fillMaxSize(),
