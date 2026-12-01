@@ -48,7 +48,7 @@ fun BoxScope.PlayerAlwaysProgress(
                     if (total <= 0L) return@drawBehind
                     drawRect(Color.White.copy(alpha = 0.12f))
                     val fraction = (ui.progressPositionMs.longValue.toFloat() / total).coerceIn(0f, 1f)
-                    drawRect(accentColor.copy(alpha = 0.5f), size = Size(size.width * fraction, size.height))
+                    drawRect(accentColor.copy(alpha = 0.69f), size = Size(size.width * fraction, size.height))
                 },
         )
     }

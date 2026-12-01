@@ -7,14 +7,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
- * 「上次浏览到这里」分割线：细线 — 文字 — 细线。
+ * 「上 次 浏 览 到 这 里」分割线：线 — 文字 — 线。
  *
  * 竖向间距不在这里加：网格本身 `verticalArrangement.spacedBy(12.dp)`，
  * 这里再叠一层 padding 会变成 24dp，和卡片间距对不上。
@@ -27,7 +26,7 @@ internal fun HomeRefreshDivider() {
     ) {
         DividerLine(Modifier.weight(1f))
         Text(
-            text = "上次浏览到这里",
+            text = "上 次 浏 览 到 这 里",
             color = MiuixTheme.colorScheme.primary,
             fontSize = 11.sp,
             modifier = Modifier.padding(horizontal = 10.dp),
@@ -36,12 +35,12 @@ internal fun HomeRefreshDivider() {
     }
 }
 
-/** 用 Hairline 而不是 0.5dp：低密度屏上 0.5dp 会被取整成 0px，线直接消失。 */
+/** 1.5dp 加粗；Hairline 在低密度屏上太细甚至取整消失。 */
 @Composable
 private fun DividerLine(modifier: Modifier) {
     HorizontalDivider(
         modifier = modifier,
-        thickness = Dp.Hairline,
+        thickness = 1.5.dp,
         color = MiuixTheme.colorScheme.dividerLine,
     )
 }
