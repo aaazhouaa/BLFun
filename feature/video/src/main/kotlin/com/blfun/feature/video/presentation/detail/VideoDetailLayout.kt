@@ -58,6 +58,7 @@ fun VideoDetailLayout(
             statusTop = statusTop,
             accentColor = slots.accentColor,
             playIcon = slots.playIcon,
+            hidesPicture = inlineLayout.hidesPictureOnCollapse,
             onRestorePlay = {
                 collapseState.restore()
                 if (!playing) slots.togglePlayback()

@@ -24,13 +24,16 @@ data class VideoInlineLayout(
     val collapseConnection: NestedScrollConnection,
     val animatedPlayerHeight: Float,
     val playerBlockHeight: androidx.compose.ui.unit.Dp,
+    /** 竖屏视频收缩到 16:9 最小态时画面仍全宽可见；横屏视频收起时仍隐藏画面。 */
+    val hidesPictureOnCollapse: Boolean,
 )
 
 /**
  * 半屏播放器窗口的高度（dp）。
  *
- * 横屏视频/读不到宽高比时沿用 16:9；竖屏视频在 16:9 窗口里只能缩成中间一条，
- * 改成 3:4 让画面明显变大，再用窗口高度 60% 兜底，避免把小屏视频顶成整页。
+ * 横屏视频/读不到宽高比时沿用 16:9；竖屏视频用 PiliPlus 公式
+ * max(窗口最长边 × 0.65, 最短边)（lib/pages/video/view.dart:475），
+ * 保证初始窗口既有足够的画面高度，也不会超过整页。
  * 横屏分栏不经过这里（分栏直接铺满整列），所以横屏尺寸不受影响。
  */
 fun resolveInlineVideoHeightDp(
@@ -40,9 +43,8 @@ fun resolveInlineVideoHeightDp(
 ): Float {
     val portrait = videoAspectRatio != null && videoAspectRatio in 0.05f..0.999f
     if (!portrait) return widthDp * 9f / 16f
-    val tallBlock = widthDp * 4f / 3f
-    val heightCap = windowHeightDp * 0.60f
-    return if (heightCap > 0f) minOf(tallBlock, heightCap) else tallBlock
+    if (windowHeightDp <= 0f) return widthDp * 4f / 3f
+    return maxOf(windowHeightDp * 0.65f, widthDp)
 }
 
 @Composable
@@ -61,12 +63,22 @@ fun rememberVideoInlineLayout(
         windowHeightDp = paneLayout.heightDp,
         videoAspectRatio = videoAspectRatio,
     ).dp
+    // 竖↔横视频切换（对齐 PiliPlus controller._setVideoHeight）：expanded 高度跳变时
+    // 用 220ms 补间过渡，避免闪变；收起态由 reconcileLayout 按新范围校正位移。
+    val animatedAspectHeight by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = videoAspectHeight.value,
+        animationSpec = androidx.compose.animation.core.tween(
+            durationMillis = 220,
+            easing = androidx.compose.animation.core.FastOutSlowInEasing,
+        ),
+        label = "inline_player_expanded_height",
+    )
     val collapseState = rememberInlinePlayerCollapseState(activeBvid)
-    // 「上滑收起播放器」设置已删除，固定按原来的「关闭」模式运行。
-    val collapseMode = com.blfun.core.model.video.PlayerCollapseMode.OFF
-    // BLFun 的视频详情页原本固定 16:9 横屏画面；现在只在读出竖屏宽高比时换比例，
-    // 播放器收起策略仍按横屏详情页处理，避免顺手改动收起行为。
-    val isVerticalVideo = false
+    // 「上滑收起播放器」设置已删除，改为固定启用收缩：竖屏视频走 INTRO_ONLY
+    // （简介/评论两页都收，enablesComment 对非 OFF 恒为真），横屏视频不参与收缩。
+    val collapseMode = com.blfun.core.model.video.PlayerCollapseMode.INTRO_ONLY
+    // 竖屏收缩只对真实竖屏宽高比开放；读不到比例时仍按横屏处理，保持保守。
+    val isVerticalVideo = videoAspectRatio != null && videoAspectRatio in 0.05f..0.999f
     val pausedForInlineLayout = !playing
     val commentThreadVisible = host.commentThreadVisible()
     val hidePausedPlayerForComments = shouldHidePausedInlinePlayerForComments(
@@ -83,20 +95,26 @@ fun rememberVideoInlineLayout(
     )
     // 整块播放器区域（含状态栏）在展开时的下边界。
     val expandedTopInset = if (immersiveStatusBar) 0.dp else statusBarTop
-    val expandedPlayerHeight = videoAspectHeight + expandedTopInset
-    // 最小时保留「状态栏 + 56dp 立即播放条」。
-    val collapsedViewportHeightDp = resolveInlinePlayerCollapsedViewportHeightDp(
-        standardCollapsedHeightDp = 56f,
-        hidePausedPlayerForComments = hidePausedPlayerForComments,
-        retainPlayToolbar = true,
-    ).dp
+    val expandedPlayerHeight = animatedAspectHeight.dp + expandedTopInset
+    // 最小高度：竖屏视频 = 屏宽/16:9（PiliPlus view.dart:474），最小态画面仍全宽显示；
+    // 横屏视频不收缩，保留「状态栏 + 56dp 工具条」的暂停语义。
+    val collapsedViewportHeightDp = if (isVerticalVideo) {
+        paneLayout.widthDp * 9f / 16f
+    } else {
+        resolveInlinePlayerCollapsedViewportHeightDp(
+            standardCollapsedHeightDp = 56f,
+            hidePausedPlayerForComments = hidePausedPlayerForComments,
+            retainPlayToolbar = true,
+        )
+    }.dp
     val collapsedPlayerHeight = statusBarTop + collapsedViewportHeightDp
     val collapseRangePx = with(collapseDensity) {
         (expandedPlayerHeight - collapsedPlayerHeight).coerceAtLeast(0.dp).toPx()
     }
     ReconcileVideoCollapse(activeBvid, playing, collapseEnabled, collapseRangePx, collapseState, host)
     val collapseConnection = rememberVideoCollapseConnection(collapseEnabled, collapseRangePx, collapseState, host)
-    // 高度只由共享位移推导：跟手拖动 snap，恢复展开/范围校正用 220ms 补间。
+    // 高度只由共享位移推导：跟手拖动 snap。竖↔横切换的 expanded 跳变已由
+    // 上方 animatedAspectHeight 的 220ms 补间平滑掉，这里 snap 跟随即可，不再补间。
     val targetPlayerHeight = (
         expandedPlayerHeight + with(collapseDensity) { collapseState.offsetPx.toDp() }
         ).coerceIn(collapsedPlayerHeight, expandedPlayerHeight)
@@ -114,7 +132,7 @@ fun rememberVideoInlineLayout(
     )
     val playerBlockHeight = animatedPlayerHeight.dp
     return VideoInlineLayout(collapseState, expandedTopInset, expandedPlayerHeight, collapsedPlayerHeight,
-        collapseConnection, animatedPlayerHeight, playerBlockHeight)
+        collapseConnection, animatedPlayerHeight, playerBlockHeight, hidesPictureOnCollapse = !isVerticalVideo)
 }
 
 private class CollapsePauseStateHolder { var paused by mutableStateOf(false) }
