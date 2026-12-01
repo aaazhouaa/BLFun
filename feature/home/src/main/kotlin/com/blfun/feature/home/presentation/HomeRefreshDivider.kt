@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
@@ -28,7 +29,9 @@ internal fun HomeRefreshDivider() {
         Text(
             text = "上 次 浏 览 到 这 里",
             color = MiuixTheme.colorScheme.primary,
-            fontSize = 11.sp,
+            fontSize = 13.5.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.Normal,
             modifier = Modifier.padding(horizontal = 10.dp),
         )
         DividerLine(Modifier.weight(1f))
@@ -41,6 +44,6 @@ private fun DividerLine(modifier: Modifier) {
     HorizontalDivider(
         modifier = modifier,
         thickness = 1.5.dp,
-        color = MiuixTheme.colorScheme.dividerLine,
+        color = MiuixTheme.colorScheme.primary,
     )
 }
