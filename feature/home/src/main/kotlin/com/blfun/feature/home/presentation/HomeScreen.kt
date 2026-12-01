@@ -30,7 +30,7 @@ fun HomeScreen(
     val ui = remember { HomePresentationStateHolder() }
     val pullHaptic = rememberPullRefreshHaptic()
     val pull = PullRefreshSession(
-        thresholdPx = with(density) { 88.dp.toPx() },
+        thresholdPx = with(density) { 50.dp.toPx() },
         maxPullPx = with(density) { 260.dp.toPx() },
         density = density,
         onThreshold = pullHaptic,
