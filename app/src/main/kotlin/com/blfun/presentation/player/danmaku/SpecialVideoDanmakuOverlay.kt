@@ -6,7 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -77,11 +76,7 @@ internal fun SpecialVideoDanmakuOverlay(
         onDispose { ui.danmakuHit.captureSpecial = null }
     }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
-    val opacity = if (top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.luminance() < 0.5f) {
-        0.9f
-    } else {
-        page.settings.danmakuOpacity.coerceIn(0f, 1f)
-    }
+    val opacity = page.settings.danmakuOpacity.coerceIn(0f, 1f)
     if (program.advanced.isEmpty() && program.bas.isEmpty()) return
     val advancedWindow = remember(program) {
         TimedDanmakuWindow(program.advanced, { it.startTimeMs }, { it.startTimeMs + it.durationMs })

@@ -53,7 +53,10 @@ fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
     }
 
     // 粉色遮罩快盖满时，在顶部 56dp 里显示播放入口（接近到顶才出现）。
-    val collapsedPlayAlpha = ((collapseProgress - 0.85f) / 0.15f).coerceIn(0f, 1f)
+    // 深色模式下整条（立即播放 + 返回/首页）固定降为 69% 不透明度。
+    val darkTheme = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.luminance() < 0.5f
+    val collapsedPlayAlpha = (((collapseProgress - 0.85f) / 0.15f).coerceIn(0f, 1f)) *
+        (if (darkTheme) 0.69f else 1f)
     if (!fullscreen && collapsedPlayAlpha > 0.01f) {
         CollapsedChromeBar(statusTop, collapsedPlayAlpha, playIcon, onRestorePlay, onBack, onHome)
     }

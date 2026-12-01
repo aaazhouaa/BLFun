@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -30,8 +31,13 @@ internal fun ActionStat(
     val state = remember { VideoActionPressStateHolder() }
     VideoActionPressDecay(state, kind)
     val colorTarget = if (active || state.isPressing || state.press > 0.01f) accentColor else colors.onBackgroundVariant
+    // 深色模式下选中/按压态降为 69% 不透明度，浅色保持原样。
+    val darkTheme = colors.background.luminance() < 0.5f
+    val effectiveTarget = if (darkTheme && (active || state.isPressing || state.press > 0.01f)) {
+        colorTarget.copy(alpha = colorTarget.alpha * 0.69f)
+    } else colorTarget
     val animatedTint by androidx.compose.animation.animateColorAsState(
-        targetValue = colorTarget,
+        targetValue = effectiveTarget,
         animationSpec = androidx.compose.animation.core.tween(
             durationMillis = 240,
             easing = androidx.compose.animation.core.FastOutSlowInEasing,

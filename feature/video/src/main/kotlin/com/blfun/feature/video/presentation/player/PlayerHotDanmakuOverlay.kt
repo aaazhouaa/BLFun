@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -50,12 +49,7 @@ internal fun BoxScope.PlayerHotDanmakuOverlay(
     val strokePx = with(density) { picture.hotDanmakuStrokeDp.dp.toPx() }
     val textStyle = hotStyle(DANMAKU_TEXT_SIZE_SP * picture.hotDanmakuTextScale * 1.1f, strokePx)
     val baseOpacity = picture.danmakuOpacity.coerceIn(0f, 1f)
-    // 中间档位略提高不透明度，同时保留全透明与全不透明的端点。
-    val opacity = if (top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.luminance() < 0.5f) {
-        0.8f
-    } else {
-        baseOpacity + (1f - baseOpacity) * (baseOpacity * 0.2f)
-    }
+    val opacity = baseOpacity
     val measurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
     var pending by remember(hit.sendSame) { mutableStateOf<String?>(null) }
