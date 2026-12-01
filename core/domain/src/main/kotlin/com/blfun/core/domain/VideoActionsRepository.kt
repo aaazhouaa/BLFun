@@ -15,4 +15,6 @@ interface VideoActionsRepository {
     suspend fun folderIds(aid: Long): Outcome<Set<Long>>
     suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean): Outcome<Boolean>
     suspend fun removeFavorites(aid: Long, folderIds: Set<Long>): Outcome<Unit>
+    /** 新建收藏夹：返回 media_id；privacy 0 公开 / 1 私有。 */
+    suspend fun createFolder(title: String, privacy: Int): Outcome<Long>
 }

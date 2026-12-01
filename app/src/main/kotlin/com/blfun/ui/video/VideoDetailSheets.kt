@@ -38,6 +38,21 @@ internal fun VideoDetailSheets(
     LaunchedEffect(ui.favSheet.value) {
         if (ui.favSheet.value) stagedFolders = interaction.folderIds
     }
+    // 新建收藏夹：创建成功后勾选新夹，用户直接点「完成」就能收进新夹。
+    var createFolderBusy by remember { mutableStateOf(false) }
+    com.blfun.feature.library.presentation.CreateFolderDialog(
+        show = ui.favCreateSheet.value,
+        busy = createFolderBusy,
+        onDismiss = { ui.favCreateSheet.value = false },
+        onCreate = { title, _, privacy ->
+            createFolderBusy = true
+            actions.createAndSelectFolder(title, privacy) { folderId ->
+                createFolderBusy = false
+                ui.favCreateSheet.value = false
+                stagedFolders = stagedFolders + folderId
+            }
+        },
+    )
     com.blfun.feature.library.presentation.FavoriteFolderSheet(
         show = ui.favSheet.value,
         state = com.blfun.feature.library.presentation.FavoriteFolderSheetUiState(
@@ -57,6 +72,7 @@ internal fun VideoDetailSheets(
             }
         },
         onConfirm = { actions.applyFolders(stagedFolders) },
+        onCreateFolder = { ui.favCreateSheet.value = true },
         maxBodyHeight = sheetMaxHeight,
     )
 

@@ -10,11 +10,15 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.dp
 import com.blfun.feature.library.application.*
+import kotlinx.coroutines.launch
+import android.content.Context
+import com.blfun.ui.showToast
 
 @Composable
 internal fun LibraryScreen(
@@ -80,6 +84,8 @@ internal fun LibraryPagerPage(
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalVideoCardMorphMenu provides morphMenu) {
+    var showCreateFolder by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var createBusy by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     LibraryModePage(
         content = libraryModeContent(runtime.interaction, data, interaction, mode),
         layout = LibraryModeLayout(mode, runtime.request.title, runtime.request.fixedMode == null,
@@ -92,7 +98,22 @@ internal fun LibraryPagerPage(
                 runtime.dependencies.playbackQueue.set(items, bvid, title)
                 runtime.dependencies.localCollection.set(bvid, items, title)
             },
+            onCreateFolder = if (mode == 0) {{ showCreateFolder = true }} else null,
         ),
+    )
+    com.blfun.feature.library.presentation.CreateFolderDialog(
+        show = showCreateFolder,
+        busy = createBusy,
+        onDismiss = { showCreateFolder = false },
+        onCreate = { title, _, privacy ->
+            createBusy = true
+            runtime.scope.launch {
+                val message = runtime.data.createFolder(title, privacy)
+                createBusy = false
+                showCreateFolder = false
+                runtime.context.showToast(message ?: "已创建「${title.trim()}」")
+            }
+        },
     )
     }
 }

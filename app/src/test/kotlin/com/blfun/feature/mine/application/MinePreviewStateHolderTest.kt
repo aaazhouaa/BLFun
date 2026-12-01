@@ -33,6 +33,9 @@ class MinePreviewStateHolderTest {
         override suspend fun addFavorite(aid: Long, folderId: Long): Outcome<Boolean> = error("unused")
         override suspend fun deleteHistory(aid: Long): Outcome<Boolean> = error("unused")
         override suspend fun deleteWatchLater(aid: Long): Outcome<Boolean> = error("unused")
+        override suspend fun createFolder(title: String, privacy: Int): Outcome<Long> {
+            calls += "createFolder"; return Outcome.Success(99L)
+        }
     }
     @Test fun collapsedSectionsDoNotRequest() = runBlocking {
         val fake = Fake(); val holder = MinePreviewStateHolder(fake) { true }

@@ -12,6 +12,8 @@ interface LibraryRepository {
     suspend fun watchLater(): Outcome<List<HistoryItem>>
     suspend fun removeFavorite(aid: Long, folderId: Long): Outcome<Boolean>
     suspend fun addFavorite(aid: Long, folderId: Long): Outcome<Boolean>
+    /** 新建收藏夹：返回 media_id；privacy 0 公开 / 1 私有。 */
+    suspend fun createFolder(title: String, privacy: Int): Outcome<Long>
     suspend fun deleteHistory(aid: Long): Outcome<Boolean>
     suspend fun deleteWatchLater(aid: Long): Outcome<Boolean>
 }

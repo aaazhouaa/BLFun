@@ -1,5 +1,6 @@
 package com.blfun.ui
 
+import com.blfun.core.common.messageOr
 import com.blfun.core.domain.VideoStreamRequest
 import com.blfun.core.model.video.Quality
 import com.blfun.core.model.video.VideoDetail
@@ -113,6 +114,27 @@ class VideoDetailViewActions(
             if (message != null) host.showToast(message)
             // 全部成功或部分成功都收起面板，失败信息已经在 toast 里；保持面板只会让用户重复点。
             if (message != null) favSheet = false
+        }
+    }
+
+    /**
+     * 收藏面板里的「新建收藏夹」：创建成功后回调 media_id，调用方把新夹勾进暂存；
+     * 失败时 toast 原因，面板保持打开。
+     */
+    fun createAndSelectFolder(title: String, privacy: Int, onCreated: (Long) -> Unit) {
+        if (!ensureLogin()) return
+        scope.launch {
+            val repository = interactionController.createFolder(title, privacy)
+            when (repository) {
+                is com.blfun.core.common.Outcome.Success -> {
+                    host.showToast("已创建「${title.trim()}」")
+                    onCreated(repository.value)
+                    // 新夹要出现在面板列表里，重新拉一次收藏夹。
+                    interactionController.refreshFolders()
+                }
+                is com.blfun.core.common.Outcome.Failure ->
+                    host.showToast(repository.error.messageOr("创建收藏夹失败"))
+            }
         }
     }
 

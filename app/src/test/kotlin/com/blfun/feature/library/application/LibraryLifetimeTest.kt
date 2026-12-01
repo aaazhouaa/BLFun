@@ -24,6 +24,7 @@ class LibraryLifetimeTest {
         override suspend fun removeFavorite(aid:Long,folderId:Long):Outcome<Boolean> { hit("remove"); return Outcome.Success(true) }
         override suspend fun deleteHistory(aid:Long):Outcome<Boolean> { hit("deleteHistory"); return Outcome.Success(true) }
         override suspend fun deleteWatchLater(aid:Long):Outcome<Boolean> { hit("deleteLater"); return Outcome.Success(true) }
+        override suspend fun createFolder(title:String,privacy:Int):Outcome<Long> { hit("createFolder"); return Outcome.Success(99L) }
     }
     @Test fun closedControllerCannotStartAnyFutureRequest() = runBlocking {
         val fake=Fake(); val h=LibraryStateHolder(fake); h.close(); val closed=h.state.value

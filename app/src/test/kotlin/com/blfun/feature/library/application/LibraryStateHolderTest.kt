@@ -38,6 +38,11 @@ class LibraryStateHolderTest {
         }
         override suspend fun deleteHistory(aid: Long) = Outcome.Success(success)
         override suspend fun deleteWatchLater(aid: Long) = Outcome.Success(success)
+        var createdFolder: Long? = null
+        override suspend fun createFolder(title: String, privacy: Int): Outcome<Long> {
+            createdFolder?.let { return Outcome.Success(it) }
+            return Outcome.Failure(AppError.Network("offline"))
+        }
     }
 
     @Test fun failedDeletesStayVisibleAcrossAllThreeTabs() = runBlocking {

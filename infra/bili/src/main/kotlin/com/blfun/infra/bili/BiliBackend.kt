@@ -107,6 +107,8 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun favoriteFolderIds(aid: Long) = api.favoriteFolderIds(aid)
     suspend fun setFavorite(aid: Long, folderId: Long, add: Boolean) = api.setFavorite(aid, folderId, add)
     suspend fun removeFavoriteAll(aid: Long, folderIds: Collection<Long>) = api.removeFavoriteAll(aid, folderIds)
+    suspend fun createFavoriteFolder(title: String, privacy: Int, intro: String = "") =
+        api.createFavoriteFolder(title, privacy, intro)
     suspend fun addWatchLater(aid: Long) = api.addWatchLater(aid)
     suspend fun deleteHistory(aid: Long) = api.deleteHistory(aid)
     suspend fun deleteWatchLater(aid: Long) = api.deleteWatchLater(aid)

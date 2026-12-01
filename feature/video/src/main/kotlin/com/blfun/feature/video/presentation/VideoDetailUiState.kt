@@ -9,6 +9,8 @@ class VideoDetailUiStateHolder {
     val metaReady = mutableStateOf(false)
     val coinSheet = mutableStateOf(false)
     val favSheet = mutableStateOf(false)
+    /** 收藏面板里的「新建收藏夹」对话框。 */
+    val favCreateSheet = mutableStateOf(false)
     /** 互动栏「下载」弹出的缓存画质面板。 */
     val cacheSheet = mutableStateOf(false)
 }

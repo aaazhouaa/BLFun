@@ -175,6 +175,29 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
         } else if (add) "添加稍后再看失败" else "移除稍后再看失败"
     }
 
+    /** 新建收藏夹：成功后把新夹补进本地列表，返回 media_id 供调用方直接勾选。 */
+    suspend fun createFolder(title: String, privacy: Int): Outcome<Long> {
+        val result = repository.createFolder(title.trim(), privacy)
+        if (result is Outcome.Success) {
+            mutableState.update { it.copy(
+                favorites = it.favorites.copy(
+                    folders = it.folders + FavoriteFolder(result.value, title.trim(), 0, ""),
+                    favoritesLoaded = true,
+                ),
+            ) }
+        }
+        return result
+    }
+
+    /** 重新拉取收藏夹列表（新建后服务端返回可能与本地补齐的不一致）。 */
+    suspend fun refreshFolders() {
+        if (mutableState.value.detail == null || !mutableState.value.favoritesLoaded) return
+        val folders = repository.folders()
+        if (folders is Outcome.Success) mutableState.update { it.copy(
+            favorites = it.favorites.copy(folders = folders.value, favoritesLoaded = true),
+        ) }
+    }
+
     suspend fun toggleFolder(folderId: Long): String? = perform { before, version ->
         val contains = folderId in before.folderIds
         mutableState.update { it.copy(

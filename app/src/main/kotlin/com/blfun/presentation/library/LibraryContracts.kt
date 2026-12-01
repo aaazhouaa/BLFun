@@ -37,6 +37,8 @@ internal class LibraryModeActions(
     val onPrepareCollection: (List<VideoItem>, String, String) -> Unit,
     /** 长按视频：弹出和首页同款的锚定下拉菜单（选项取批量管理的功能）。 */
     val onLongPressVideo: (VideoItem) -> Unit = {},
+    /** 收藏 tab：点「新建」打开新建收藏夹对话框；空表示不可创建。 */
+    val onCreateFolder: (() -> Unit)? = null,
     /** 省略号与长按共用同一菜单；坐标用于锚定。 */
     val onVideoMenu: (VideoItem, androidx.compose.ui.geometry.Rect) -> Unit = { _, _ -> },
 )

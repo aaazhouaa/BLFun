@@ -11,6 +11,8 @@ class BiliLibraryRepository(private val backend: BiliBackend) : LibraryRepositor
     override suspend fun watchLater() = biliOutcome { backend.watchLater() }
     override suspend fun removeFavorite(aid: Long, folderId: Long) = biliOutcome { backend.removeFavoriteAll(aid, listOf(folderId)) }
     override suspend fun addFavorite(aid: Long, folderId: Long) = biliOutcome { backend.setFavorite(aid, folderId, true) }
+    override suspend fun createFolder(title: String, privacy: Int) =
+        biliOutcome { backend.createFavoriteFolder(title, privacy) }
     override suspend fun deleteHistory(aid: Long) = biliOutcome { backend.deleteHistory(aid) }
     override suspend fun deleteWatchLater(aid: Long) = biliOutcome { backend.deleteWatchLater(aid) }
 }

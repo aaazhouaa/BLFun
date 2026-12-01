@@ -64,6 +64,8 @@ internal fun FavoriteFolderSheet(
     /** 非 null 时「完成」只提交一次；视频页收藏用它做“选完再保存”。 */
     onConfirm: (() -> Unit)? = null,
     maxBodyHeight: androidx.compose.ui.unit.Dp? = null,
+    /** 非 null 时标题栏旁显示「新建」，点开新建收藏夹对话框。 */
+    onCreateFolder: (() -> Unit)? = null,
 ) {
     val holder = remember { FavoriteSheetStateHolder(state) }
     SideEffect { holder.update(show, state) }
@@ -74,6 +76,16 @@ internal fun FavoriteFolderSheet(
         maxBodyHeight = maxBodyHeight,
         startAction = {
             IconButton(onClick = onDismiss, enabled = !busy) { Icon(MiuixIcons.Close, "关闭") }
+        },
+        endAction = onCreateFolder?.let { create ->
+            {
+                androidx.compose.material3.TextButton(
+                    onClick = create,
+                    enabled = !busy,
+                ) {
+                    Text("+ 新建", color = MiuixTheme.colorScheme.primary, fontSize = 13.sp)
+                }
+            }
         },
         bottomBar = {
             Button(onClick = onConfirm ?: onDismiss, enabled = !busy,

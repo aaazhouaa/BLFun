@@ -64,6 +64,8 @@ class VideoInteractionStateHolderTest {
             return favoriteAction()
         }
         override suspend fun removeFavorites(aid: Long, folderIds: Set<Long>): Outcome<Unit> = Outcome.Failure(AppError.Network("offline"))
+        var createFolderAction: suspend (String, Int) -> Outcome<Long> = { title, _ -> Outcome.Success(42L) }
+        override suspend fun createFolder(title: String, privacy: Int) = createFolderAction(title, privacy)
     }
     private fun holder(fake: Fake = Fake()) = VideoInteractionStateHolder(fake).apply { bind(detail) }
 

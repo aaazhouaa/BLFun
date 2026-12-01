@@ -76,6 +76,27 @@ internal suspend fun BiliApiContext.favoriteFolderIds(aid: Long): Set<Long> = wi
 
 /** 添加到收藏夹 / 从收藏夹移除。 */
 
+/**
+ * 新建收藏夹：B 站 /x/v3/fav/folder/add，privacy 0 公开 / 1 私有。
+ * 返回新收藏夹的 media_id，创建后可以直接选中它。
+ */
+internal suspend fun BiliApiContext.createFavoriteFolder(
+    title: String, privacy: Int, intro: String = "",
+): Long = withContext(Dispatchers.IO) {
+    val data = postRequest(
+        "/x/v3/fav/folder/add",
+        mapOf(
+            "title" to title,
+            "intro" to intro,
+            "privacy" to privacy.toString(),
+            "cover" to "",
+            "csrf" to csrf,
+            "platform" to "web",
+        ),
+    )
+    data.optLong("id").takeIf { it > 0 } ?: data.optLong("media_id")
+}
+
 internal suspend fun BiliApiContext.setFavorite(aid: Long, folderId: Long, add: Boolean): Boolean =
     withContext(Dispatchers.IO) {
         postRequest(

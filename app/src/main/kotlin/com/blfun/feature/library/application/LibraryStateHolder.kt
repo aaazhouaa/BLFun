@@ -233,6 +233,36 @@ internal class LibraryStateHolder(
         } finally { mutable.update { it.copy(busy = false) } }
     }
 
+    /**
+     * 新建收藏夹：成功后把新夹插到列表尾部并选中它（列表来自 list-all 接口，
+     * 服务端顺序不保证立刻包含新夹，先本地补齐再由 refreshFolderCounts 校准）。
+     * 返回 null 表示成功，其它为提示文案。
+     */
+    suspend fun createFolder(title: String, privacy: Int): String? {
+        val trimmed = title.trim()
+        if (!isActive || trimmed.isEmpty() || mutable.value.busy) return "名称不能为空"
+        mutable.update { it.copy(busy = true) }
+        try {
+            when (val result = request { repository.createFolder(trimmed, privacy) }) {
+                is Outcome.Success -> {
+                    val newId = result.value
+                    mutable.update { state ->
+                        val current = state.favorites
+                        if (current.folders.any { it.id == newId }) state else state.copy(
+                            favorites = current.copy(
+                                folders = current.folders + FavoriteFolder(newId, trimmed, 0, ""),
+                                index = current.folders.size,
+                            ),
+                        )
+                    }
+                    refreshFolderCounts()
+                    return null
+                }
+                is Outcome.Failure -> return result.error.messageOr("创建收藏夹失败")
+            }
+        } finally { mutable.update { it.copy(busy = false) } }
+    }
+
     suspend fun transferSelected(moving: Boolean, target: FavoriteFolder, ids: Set<String>): String? {
         if (!isActive || ids.isEmpty() || mutable.value.busy || mutable.value.loading[0] == true) return null
         val snapshot = mutable.value.favorites
