@@ -36,6 +36,19 @@ private val dateTimeFormatter = ThreadLocal.withInitial {
     SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA)
 }
 
+/** 秒级时间戳 → 评论区日期：今年显示 MM-dd，非今年显示 yyyy-MM-dd。 */
+fun formatCommentDate(epochSeconds: Long): String {
+    val calendar = java.util.Calendar.getInstance()
+    calendar.timeInMillis = epochSeconds * 1000
+    val isCurrentYear = calendar.get(java.util.Calendar.YEAR) == java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+    val formatter = if (isCurrentYear) {
+        SimpleDateFormat("MM-dd", Locale.CHINA)
+    } else {
+        SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+    }
+    return formatter.format(Date(epochSeconds * 1000))
+}
+
 /** 秒级时间戳 → yyyy-MM-dd。 */
 fun formatDate(epochSeconds: Long): String =
     dateFormatter.get()!!.format(Date(epochSeconds * 1000))

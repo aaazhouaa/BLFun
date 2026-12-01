@@ -17,9 +17,7 @@ internal fun CommentRowFooter(
     menuState: TeakMorphMenuState,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        CommentRowMetadata(item, actions.onReply)
         Spacer(Modifier.weight(1f))
-        Spacer(Modifier.width(12.dp))
         // UP 赞过：放在赞图标左侧（主题色，深色模式自动 69% 不透明度）。
         if (item.upLiked) {
             UpActionBadge("UP赞过")
