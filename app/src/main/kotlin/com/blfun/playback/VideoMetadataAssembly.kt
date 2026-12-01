@@ -23,7 +23,9 @@ internal fun rememberVideoMetadataAssembly(): VideoMetadataAssembly {
                 if (disliked) R.drawable.comment_dislike_filled else R.drawable.comment_dislike
             },
             coin = TeakIcon.Coin,
-            favorite = { favorited -> if (favorited) TeakIcon.Star else R.drawable.act_star_outline },
+            // 未收藏改用全屏播放器顶栏同款图标（fs_star），风格与互动栏其余项一致；
+            // 已收藏保持实心 act_star，激活态区分不变。
+            favorite = { favorited -> if (favorited) TeakIcon.Star else TeakIcon.PlayerStar },
             share = TeakIcon.Share,
             // 「下载」「稍后再看」从播放器「更多」面板搬到互动栏，沿用同语义的现成矢量资源。
             download = com.aritxonly.teak.common.icons.LucideIcons.ArrowDownToLine,
