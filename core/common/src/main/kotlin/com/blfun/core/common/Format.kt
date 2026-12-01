@@ -36,17 +36,33 @@ private val dateTimeFormatter = ThreadLocal.withInitial {
     SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA)
 }
 
-/** 秒级时间戳 → 评论区日期：今年显示 MM-dd，非今年显示 yyyy-MM-dd。 */
+/** 秒级时间戳 → 评论区日期：参考 PiliPlus DateFormatUtils.dateFormat 的相对时间规则。
+ *  <1分钟 刚刚；<60分钟 N分钟前；<24小时 N小时前；昨天 昨天 HH:mm；
+ *  <4天 N天前；今年 MM-dd；跨年 yyyy-MM-dd。 */
 fun formatCommentDate(epochSeconds: Long): String {
-    val calendar = java.util.Calendar.getInstance()
-    calendar.timeInMillis = epochSeconds * 1000
-    val isCurrentYear = calendar.get(java.util.Calendar.YEAR) == java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+    val now = java.util.Calendar.getInstance()
+    val date = (java.util.Calendar.getInstance()).apply { timeInMillis = epochSeconds * 1000 }
+    val diffMinutes = (now.timeInMillis - date.timeInMillis) / 60_000
+    if (diffMinutes < 1) return "刚刚"
+    if (diffMinutes < 60) return "${diffMinutes}分钟前"
+    val diffHours = (now.timeInMillis - date.timeInMillis) / 3_600_000
+    if (diffHours < 24) return "${diffHours}小时前"
+    val today = java.util.Calendar.getInstance().apply {
+        clear(); set(now.get(java.util.Calendar.YEAR), now.get(java.util.Calendar.MONTH), now.get(java.util.Calendar.DAY_OF_MONTH))
+    }
+    val dateDay = java.util.Calendar.getInstance().apply {
+        clear(); set(date.get(java.util.Calendar.YEAR), date.get(java.util.Calendar.MONTH), date.get(java.util.Calendar.DAY_OF_MONTH))
+    }
+    val dayDiff = ((today.timeInMillis - dateDay.timeInMillis) / 86_400_000).toInt()
+    if (dayDiff == 1) return "昨天 ${twoDigits(date.get(java.util.Calendar.HOUR_OF_DAY))}:${twoDigits(date.get(java.util.Calendar.MINUTE))}"
+    if (dayDiff in 2..3) return "${dayDiff}天前"
+    val isCurrentYear = date.get(java.util.Calendar.YEAR) == now.get(java.util.Calendar.YEAR)
     val formatter = if (isCurrentYear) {
         SimpleDateFormat("MM-dd", Locale.CHINA)
     } else {
         SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
     }
-    return formatter.format(Date(epochSeconds * 1000))
+    return formatter.format(date.time)
 }
 
 /** 秒级时间戳 → yyyy-MM-dd。 */
