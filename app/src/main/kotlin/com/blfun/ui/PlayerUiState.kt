@@ -3,6 +3,7 @@ package com.blfun.ui
 import androidx.compose.runtime.*
 import com.blfun.core.application.VideoPageStateHolder
 import com.blfun.core.application.PlaybackPauseRegistry
+import com.blfun.core.domain.shouldExecutePendingResume
 import kotlinx.coroutines.*
 
 internal val LocalVideoPageState = staticCompositionLocalOf<VideoPagePresentationState> {
@@ -210,6 +211,9 @@ internal class VideoPagePresentationState(
     override fun resumeIfPending() {
         val action = pendingResume ?: return
         pendingResume = null
+        // 登记之后视频可能已在后台播完：这时执行 play() 会命中「回到起点重看」分支，
+        // 打开 App 就从头自动重播。Ended 时撤销续播，停在播完的状态。
+        if (!shouldExecutePendingResume(dependencies.background.playbackSnapshot.ended)) return
         runCatching { action() }
     }
 
