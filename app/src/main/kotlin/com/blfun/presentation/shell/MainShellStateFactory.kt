@@ -96,13 +96,12 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     }
 
     val wideNavigation = isWideFoldTopBar() && LocalConfiguration.current.screenWidthDp >= 600
-    val bottom = remember { BottomSearchShellStateHolder(ui, appScope, { searchChrome.reset() }) { AppGraph.settings.animationsEnabled } }
     return MainShellState(
         ui, MainShellNavigation(tabPagerState, destinations, tabItems, appScope),
         MainShellChrome(homeChrome, liveChrome, bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, searchChrome, mineChrome, mineList),
         MainShellFeeds(session, homeFeed, dynamicFeed, unreadMessageCount),
         MainShellBackdrops(backdrop, searchBackdrop, wideNavigation), searchReveal,
-        bottom, { AppGraph.searchStateHolder() },
+        { AppGraph.searchStateHolder() },
     )
 }
 

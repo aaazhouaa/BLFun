@@ -22,7 +22,8 @@ internal fun IndexedSettingComponent(entry: Setting, value: SettingValue?, runti
                 updateIndexedSetting(controller, runtime, entry.prefName, SettingValue.Flag(it xor entry.inverted))
             }
         }
-        "dropdown", "select" -> IndexedDropdown(entry, value ?: entry.default, runtime, controller)
+        "dropdown", "select" -> if (entry.prefName == "color_style") IndexedColorStyle(entry, runtime, controller)
+            else IndexedDropdown(entry, value ?: entry.default, runtime, controller)
         "cdn_dropdown" -> CdnIndexedDropdown(entry, runtime)
         "font_scale" -> GlobalFontScaleRow(runtime.settings.fontScale, { runtime.settings.fontScale = it }, entry.title)
         "extension" -> runtime.extensions[entry.prefName]?.invoke(entry)
@@ -31,6 +32,29 @@ internal fun IndexedSettingComponent(entry: Setting, value: SettingValue?, runti
         "mine_switch" -> MineIndexedSwitch(entry, runtime)
         else -> IndexedActionComponent(entry, runtime)
     }
+}
+
+/**
+ * 「色彩风格」只有自定义一档：不再弹下拉选项，点整行直接开取色盘；
+ * 行尾展示当前自定义色块，确认/取消都关闭。
+ */
+@Composable
+private fun IndexedColorStyle(entry: Setting, runtime: SettingsPageRuntime,
+    controller: IndexedSettingsStateHolder) {
+    var showPicker by remember { mutableStateOf(false) }
+    val current = Color(runtime.settings.customColor)
+    if (showPicker) {
+        CustomColorPicker(
+            initialColor = current,
+            onDismiss = { showPicker = false },
+            onConfirm = { picked ->
+                runtime.settings.customColor = picked.toArgb()
+                updateIndexedSetting(controller, runtime, entry.prefName, SettingValue.Number(2))
+                showPicker = false
+            },
+        )
+    }
+    TeakSettingsActionRow(title = entry.title, trailing = entry.subtitle.orEmpty(), onClick = { showPicker = true })
 }
 
 @Composable

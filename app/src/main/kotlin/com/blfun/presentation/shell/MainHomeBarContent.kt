@@ -1,6 +1,5 @@
 package com.blfun
 
-import com.aritxonly.teak.common.theme.TeakStyle
 
 import com.blfun.navigateToMessages
 import com.blfun.navigateToLogin
@@ -16,13 +15,13 @@ import com.blfun.ui.rememberTeakHaptics
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellState, bottomSearch: Boolean = false, tabsCollapseProgress: () -> Float = { 0f }, resultActions: (@Composable () -> Unit)? = null) {
+internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellState, tabsCollapseProgress: () -> Float = { 0f }, resultActions: (@Composable () -> Unit)? = null) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val ui = shell.ui
     val channels = com.blfun.core.domain.HomeChannelPolicy.ordered(settings.homeChannels, settings.homeChannelOrder)
     val channelIndex = channels.indexOfFirst { it.ordinal == ui.homeSection }.coerceAtLeast(0)
-    val input = shell.searchInput(bottomSearch)
+    val input = shell.searchInput()
     val session = shell.feeds.session
     val tabPagerState = shell.navigation.pager
     val appScope = shell.navigation.scope
@@ -30,7 +29,7 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
     val haptics = rememberTeakHaptics()
     val tabs = homeBarTabs(
         settings = settings, channels = channels, channelIndex = channelIndex,
-        position = ui.homeSectionPosition, bottomSearch = bottomSearch,
+        position = ui.homeSectionPosition,
     ) { haptics.tap(); ui.homeSection = channels[it].ordinal }
     // 搜索框里贴视频链接时直接跳视频；普通关键词才进入搜索结果。
     val submitWord = rememberSearchLinkSubmitter(context) { word ->
@@ -95,23 +94,17 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
 }
 
 /**
- * 三种界面风格的顶栏分段：
+ * 两种界面风格的顶栏分段：
  * - 官方（0）：单行，频道平铺在搜索图标左侧，不再单独占一行；
- * - 经典（1）：搜索框保留，分段跟在它下面一行；
- * - HyperOS 4（2）：搜索在底栏，顶栏中间就是分段条。
+ * - 经典（1）：搜索框保留，分段跟在它下面一行。
  */
 private fun homeBarTabs(
     settings: SettingsBindings,
     channels: List<com.blfun.core.model.home.HomeChannel>,
     channelIndex: Int,
     position: androidx.compose.runtime.State<Float>,
-    bottomSearch: Boolean,
     onSelect: (Int) -> Unit,
 ): HomeTopBarTabs? = when {
-    bottomSearch -> null
-    TeakStyle.fromStoredValue(settings.interfaceStyle).layout.hasBottomSearch -> HomeTopBarTabs(
-        options = channels.map { it.title }, selected = channelIndex, position = position, onSelect = onSelect,
-    )
     // 哔哩哔哩（官方）布局：与搜索图标同处一行，所以不再走 belowSearch；
     // 也不绑 pager 连续位置，交给控件用和底栏同款的弹簧追选中项，切换时才有弹性。
     settings.interfaceStyle == 0 -> HomeTopBarTabs(

@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 internal data class CommentRowActions(
     val onLike: () -> Unit, val onDislike: () -> Unit, val onReply: () -> Unit,
     val onLongPress: (androidx.compose.ui.geometry.Rect, TeakMorphMenuState) -> Unit,
-    val onMore: (androidx.compose.ui.geometry.Rect, TeakMorphMenuState) -> Unit,
     val onOpenReplies: () -> Unit, val onReplyToReply: (CommentItem) -> Unit,
     val onLongPressReply: (CommentItem, androidx.compose.ui.geometry.Rect, TeakMorphMenuState) -> Unit,
     val onPreviewLike: (CommentItem) -> Unit,

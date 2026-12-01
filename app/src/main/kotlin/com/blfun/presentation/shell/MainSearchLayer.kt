@@ -19,10 +19,10 @@ import com.blfun.ui.SearchOverlay
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 @Composable
-internal fun MainSearchLayer(settings: SettingsBindings, shell: MainShellState, bottomSearch: Boolean = false) {
+internal fun MainSearchLayer(settings: SettingsBindings, shell: MainShellState, resultActions: (@Composable () -> Unit)? = null) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    val input = shell.searchInput(bottomSearch)
+    val input = shell.searchInput()
     val searchChrome = shell.chrome.search
     val searchBackdrop = shell.backdrops.search
     val searchReveal = input.reveal
@@ -55,7 +55,7 @@ internal fun MainSearchLayer(settings: SettingsBindings, shell: MainShellState, 
                 SearchOverlay(
                     settings = settings,
                     wideResultsBar = if (com.blfun.ui.useSingleRowSearchResults()) {
-                        { trailing -> MainHomeBarContent(settings, shell, bottomSearch, resultActions = trailing) }
+                        { trailing -> MainHomeBarContent(settings, shell, resultActions = trailing) }
                     } else null,
                     controllerFactory = shell.searchFactory,
                     submitted = input.submitted,

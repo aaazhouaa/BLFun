@@ -129,9 +129,6 @@ internal fun CommentCardRow(item: CommentItem, disliked: Boolean, actions: Comme
                                 onLongPress = { bounds, state ->
                                     actions.onMenu(item, state, androidx.compose.ui.geometry.Offset(bounds.left, bounds.top))
                                 },
-                                onMore = { _, state ->
-                                    actions.onMenu(item, state, null)
-                                },
                                 onOpenReplies = { actions.onOpenReplies(item, 0L) },
                                 // 点折叠回复：不弹回复框，直接展开回复页并定位、闪灰。
                                 onReplyToReply = { reply -> actions.onOpenReplies(item, reply.rpid) },

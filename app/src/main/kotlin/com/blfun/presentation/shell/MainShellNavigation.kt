@@ -1,6 +1,5 @@
 package com.blfun
 
-import com.aritxonly.teak.common.theme.TeakStyle
 
 import com.blfun.navigateToVideo
 import androidx.compose.runtime.Composable
@@ -44,15 +43,12 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
         settings, dark, wideNavigation, ui.showSearch, tabItems, destinations[selected].key,
         onBarItem = onBarItem,
         onSearch = {
-            if (TeakStyle.fromStoredValue(settings.interfaceStyle).layout.hasBottomSearch) shell.bottom.open() else {
             appScope.launch { tabPagerState.scrollToPage(0) }
             searchChrome.reset()
             ui.showSearch = true
             ui.searchQuery = ""
             ui.searchSubmitted = null
-            }
         },
-        onBottomSearch = { shell.bottom.open() },
         onOpenVideo = { navigateToVideo(context, it) },
     )
 

@@ -8,7 +8,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 
 data class VideoActionIcons(
-    val like: Int, val dislike: Int, val coin: Int, val favorite: Int, val share: Int,
+    /** 点赞/点踩/收藏同时提供空心与实心两套：未操作时空心，激活后换实心。 */
+    val like: (Boolean) -> Int, val dislike: (Boolean) -> Int,
+    val coin: Int, val favorite: (Boolean) -> Int, val share: Int,
     /** 下载（缓存）与稍后再看从播放器「更多」面板搬到互动栏，图标由装配层提供。 */
     val download: Int, val watchLater: Int,
 )

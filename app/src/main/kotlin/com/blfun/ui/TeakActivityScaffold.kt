@@ -126,7 +126,7 @@ private fun androidx.compose.foundation.layout.BoxScope.BackgroundDiscOverlay(
         !settings.showDiscAfterVideo || !BackgroundPlayback.active
     ) return
     val context = LocalContext.current
-    val discPlacement = rememberDiscPlacement(settings, stackedInSearch = false)
+    val discPlacement = rememberDiscPlacement(settings)
     val endPadding = discEndPadding ?: discPlacement.endPadding
     // 页面上有底部控件、唱片必须抬升时，若「回到顶部」也占了右侧，就把唱片镜像到左侧。
     val mirrorToStart = discLift > 0.dp && showScrollTop &&

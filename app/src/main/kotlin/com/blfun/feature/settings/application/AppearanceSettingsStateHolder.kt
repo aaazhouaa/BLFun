@@ -28,7 +28,7 @@ internal class AppearanceSettingsStateHolder(
     private val colorStyleState = stateCell("colorStyleState", prefs.getInt("color_style", 2))
     /** 自定义主题色（ARGB）；默认用青绿占位。 */
     private val customColorState = stateCell("customColorState", prefs.getInt("custom_color", 0xFF0D9488.toInt()))
-    /** 界面风格：0 官方（哔哩哔哩），1 经典，2 HyperOS 4（底部搜索）；默认官方。 */
+    /** 界面风格：0 官方（哔哩哔哩），1 经典；默认官方。 */
 
     private val interfaceStyleState = stateCell("interfaceStyleState", prefs.getInt("interface_style", 0))
     /** 首页卡片样式：0 = 双排小卡，1 = 大卡（动态页视频卡同款）。 */
@@ -219,7 +219,7 @@ internal class AppearanceSettingsStateHolder(
     override var interfaceStyle: Int
         get() = interfaceStyleState.value
         set(value) {
-            interfaceStyleState.value = value.coerceIn(0, 2)
+            interfaceStyleState.value = value.coerceIn(0, 1)
             prefs.edit().putInt("interface_style", interfaceStyleState.value).apply()
         }
 

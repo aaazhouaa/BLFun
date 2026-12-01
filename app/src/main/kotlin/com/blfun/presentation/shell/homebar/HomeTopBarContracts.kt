@@ -14,7 +14,7 @@ internal data class HomeTopBarSearch(val active: Boolean = false, val query: Str
     val placeholder: String = "搜索视频、UP 主")
 
 /**
- * HyperOS 4 风格下顶栏中间的分段控件。
+ * 官方风格下顶栏中间的分段控件。
  * 和动态页顶部的 TeakSegmentedBar 用同一套尺寸与材质参数，保证两页观感一致。
  */
 @androidx.compose.runtime.Immutable

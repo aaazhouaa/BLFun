@@ -66,6 +66,5 @@ internal data class MainShellBackdrops(
 internal data class MainShellState(
     val ui: MainShellUiStateHolder, val navigation: MainShellNavigation, val chrome: MainShellChrome,
     val feeds: MainShellFeeds, val backdrops: MainShellBackdrops, val searchReveal: Float,
-    val bottom: BottomSearchShellStateHolder,
     val searchFactory: () -> com.blfun.feature.search.application.SearchStateHolder,
 )

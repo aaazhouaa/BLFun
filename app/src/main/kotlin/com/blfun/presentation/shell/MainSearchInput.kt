@@ -5,10 +5,6 @@ internal data class MainSearchInput(
     val active: Boolean, val query: String, val submitted: String?, val reveal: Float,
     val changeQuery: (String) -> Unit, val changeSubmitted: (String?) -> Unit, val close: () -> Unit,
 )
-internal fun MainShellState.searchInput(bottomSearch: Boolean): MainSearchInput = if (bottomSearch) {
-    MainSearchInput(bottom.showBottomSearch, bottom.bottomQuery, bottom.bottomSubmitted, 1f,
-        { bottom.bottomQuery = it }, { bottom.bottomSubmitted = it }, { bottom.close() })
-} else {
+internal fun MainShellState.searchInput(): MainSearchInput =
     MainSearchInput(ui.showSearch, ui.searchQuery, ui.searchSubmitted, searchReveal,
         { ui.searchQuery = it }, { ui.searchSubmitted = it }, { ui.closeSearch() })
-}

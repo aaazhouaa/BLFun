@@ -15,6 +15,8 @@ data class VideoInteractionState(
     val coined: Boolean = false, val coinCount: Long = 0,
     val favorited: Boolean = false, val favoriteCount: Long = 0, val shareCount: Long = 0,
     val followed: Boolean = false,
+    /** 本会话内稍后再看是否已添加；详情接口不带该状态，点添加置位、点移除清零。 */
+    val inWatchLater: Boolean = false,
     val favorites: VideoFavoriteState = VideoFavoriteState(), val busy: Boolean = false,
 ) {
     val folders get() = favorites.folders
@@ -164,9 +166,13 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
         if (result is Outcome.Success) "投币成功" else "投币失败"
     }
 
-    suspend fun watchLater(): String? = perform { before, _ ->
-        val result = repository.watchLater(before.detail!!.aid)
-        if (result is Outcome.Success && result.value) "已添加到稍后再看" else "添加稍后再看失败"
+    suspend fun watchLater(): String? = perform { before, version ->
+        val add = !before.inWatchLater
+        val result = repository.watchLater(before.detail!!.aid, add)
+        if (result is Outcome.Success && result.value) {
+            if (version == revision) mutableState.update { it.copy(inWatchLater = add) }
+            if (add) "已添加到稍后再看" else "已从稍后再看移除"
+        } else if (add) "添加稍后再看失败" else "移除稍后再看失败"
     }
 
     suspend fun toggleFolder(folderId: Long): String? = perform { before, version ->

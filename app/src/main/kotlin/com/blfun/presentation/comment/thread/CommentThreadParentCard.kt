@@ -35,9 +35,6 @@ internal fun CommentThreadParentCard(
             onLongPress = { bounds, state ->
                 runtime.menu.open(comment, state, Offset(bounds.left, bounds.top))
             },
-            onMore = { _, state ->
-                runtime.menu.open(comment, state, null)
-            },
             onOpenReplies = {},
             onReplyToReply = { reply -> replyToThread(page, threadRoot.rpid, reply) },
             onLongPressReply = { reply, bounds, state ->

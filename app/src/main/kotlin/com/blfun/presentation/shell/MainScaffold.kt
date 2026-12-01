@@ -38,23 +38,18 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
             .fillMaxSize()
             .background(background),
     ) {
-        val underlay = Modifier.mainSearchUnderlay(shell)
         Box(Modifier.fillMaxSize()) {
             // 录制正文已经上移和模糊后的画面，顶栏和屏幕正文使用同一份变换。
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(backdrop)
-                    .then(underlay),
+                    .layerBackdrop(backdrop),
             ) {
                 // 三个 tab：横向相连的 pager（可拖拽，切换是同一套非线性动画）
                 // 外面包一层更大的触摸阈值，手指轻抖不会误翻页。
-                // 分段只在 HyperOS 4 风格下可见；切回官方/经典时强制回到推荐，
-                // 否则会停在一个没有入口可以离开的空页面上。
                 MainTabPager(tabPagerState, homeFeed, shell.feeds.session, settings, ui.dynamicRefreshTick,
                     shell.chrome.mineList,
-                    // 三种界面风格都保留首页的推荐/直播/番剧分段。
-                    homeSection = ui.homeSection,
+                        homeSection = ui.homeSection,
                     homeInteractive = !ui.showSearch,
                     onHomeSectionChange = { ui.homeSection = it },
                     onHomeSectionPositionChange = { ui.homeSectionPosition.floatValue = it },
@@ -69,10 +64,10 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
 
             }
 
-            Box(Modifier.fillMaxSize().then(underlay)) {
+            Box(Modifier.fillMaxSize()) {
                 ScrollTopButton(
                     settings,
-                    bottomObstruction = if (ui.showSearch || shell.bottom.showBottomSearch) 0.dp else
+                    bottomObstruction = if (ui.showSearch) 0.dp else
                     TeakFloatingTabBarDefaults.CurrentHeight + when {
                         wideNavigation -> MainWideNavigationEdgePadding
                         settings.bottomBarRaise -> floatingBottomSpacing + TeakChromeDefaults.RaisedBottomBarExtra
@@ -85,27 +80,12 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
         }
         // 点顶栏回顶：常开。画在顶栏之前（下面），搜索框 / 分段 / 图标照常优先拿到点击。
         MainStatusBarScrollToTop(shell)
-        // 两个顶栏都挂在采集层之外：底栏搜索的一镜到底会把内容整体上移并模糊，
-        // 顶栏只跟着缩放和淡出，不应该再跟着上下位移一次，否则会双重运动。
         MainPagerChrome(settings, shell)
 
-        Box(Modifier.fillMaxSize().graphicsLayer {
-                val progress = shell.bottom.bottomTabBarProgress.value
-                translationY = 96.dp.toPx() * progress
-                scaleX = 1f - 0.4f * progress
-                scaleY = scaleX
-                alpha = 1f - progress
-        }) { MainShellNavigation(settings, shell, dark) }
-        MainBottomSearchLayer(settings, shell)
+        MainShellNavigation(settings, shell, dark)
     }
 }
 
-@Composable
-private fun Modifier.mainSearchUnderlay(shell: MainShellState): Modifier = teakSearchUnderlay(
-    progress = { shell.bottom.bottomSearchProgress.value },
-    alpha = { shell.bottom.bottomUnderlayAlpha.value },
-    blurProgress = { shell.bottom.bottomBlurProgress.value },
-)
 
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.MainPagerChrome(

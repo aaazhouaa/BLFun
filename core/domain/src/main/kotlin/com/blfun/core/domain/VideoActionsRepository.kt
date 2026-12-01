@@ -9,7 +9,8 @@ interface VideoActionsRepository {
     /** 投币；[alsoLike] 对应 B 站 `select_like`，投币时同时点赞。 */
     suspend fun coin(aid: Long, count: Int, alsoLike: Boolean = false): Outcome<Unit>
     suspend fun follow(mid: Long, enabled: Boolean): Outcome<Unit>
-    suspend fun watchLater(aid: Long): Outcome<Boolean>
+    /** [enabled] = true 添加，false 从稍后再看移除。 */
+    suspend fun watchLater(aid: Long, enabled: Boolean = true): Outcome<Boolean>
     suspend fun folders(): Outcome<List<FavoriteFolder>>
     suspend fun folderIds(aid: Long): Outcome<Set<Long>>
     suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean): Outcome<Boolean>

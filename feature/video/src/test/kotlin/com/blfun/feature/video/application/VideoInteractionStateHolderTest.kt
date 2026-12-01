@@ -55,7 +55,8 @@ class VideoInteractionStateHolderTest {
         override suspend fun dislike(aid: Long, enabled: Boolean) = likeAction()
         override suspend fun coin(aid: Long, count: Int, alsoLike: Boolean) = coinResult
         override suspend fun follow(mid: Long, enabled: Boolean) = likeAction()
-        override suspend fun watchLater(aid: Long): Outcome<Boolean> = Outcome.Success(false)
+        var watchLaterAction: suspend (Long, Boolean) -> Outcome<Boolean> = { _, _ -> Outcome.Success(true) }
+        override suspend fun watchLater(aid: Long, enabled: Boolean) = watchLaterAction(aid, enabled)
         override suspend fun folders() = foldersAction()
         override suspend fun folderIds(aid: Long): Outcome<Set<Long>> = Outcome.Success(setOf(1))
         override suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean): Outcome<Boolean> {
@@ -182,7 +183,18 @@ class VideoInteractionStateHolderTest {
     }
 
     @Test fun declinedWatchLaterDoesNotReportSuccess() = runBlocking {
-        assertEquals("添加稍后再看失败", holder().watchLater())
+        val fake = Fake()
+        fake.watchLaterAction = { _, _ -> Outcome.Success(false) }
+        assertEquals("添加稍后再看失败", holder(fake).watchLater())
+    }
+
+    @Test fun secondWatchLaterClickRemoves() = runBlocking {
+        val fake = Fake()
+        val h = holder(fake)
+        assertEquals("已添加到稍后再看", h.watchLater())
+        assertTrue(h.state.value.inWatchLater)
+        assertEquals("已从稍后再看移除", h.watchLater())
+        assertFalse(h.state.value.inWatchLater)
     }
 
     @Test fun coinWithAlsoLikeMarksLikedAndBumpsCountOnce() = runBlocking {

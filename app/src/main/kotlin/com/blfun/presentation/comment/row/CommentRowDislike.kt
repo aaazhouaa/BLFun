@@ -2,7 +2,6 @@ package com.blfun.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,7 +16,6 @@ internal fun CommentRowDislike(disliked: Boolean, onDislike: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .offset(y = 1.5.dp)
             .clickable(
                 interactionSource = null,
                 indication = null,

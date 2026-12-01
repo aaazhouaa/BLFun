@@ -8,7 +8,8 @@ class BiliVideoActionsRepository(private val backend: BiliBackend) : VideoAction
     override suspend fun coin(aid: Long, count: Int, alsoLike: Boolean) =
         biliOutcome { backend.coinVideo(aid, count, alsoLike); Unit }
     override suspend fun follow(mid: Long, enabled: Boolean) = biliOutcome { backend.followUser(mid, enabled); Unit }
-    override suspend fun watchLater(aid: Long) = biliOutcome { backend.addWatchLater(aid) }
+    override suspend fun watchLater(aid: Long, enabled: Boolean) =
+        biliOutcome { if (enabled) backend.addWatchLater(aid) else backend.deleteWatchLater(aid) }
     override suspend fun folders() = biliOutcome { backend.favoriteFolders() }
     override suspend fun folderIds(aid: Long) = biliOutcome { backend.favoriteFolderIds(aid) }
     override suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean) =

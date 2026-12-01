@@ -33,9 +33,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
     onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
 ) {
     // B 站布局：唱片直接占右下角搜索键的位置，底部不再有搜索键（搜索走顶部搜索框）。
-    // HyperOS 4：搜索键保留，唱片压在它上面。
     val discReplacesSearch = visual.discWide && settings.interfaceStyle == 0
-    val discAboveSearch = visual.discWide && settings.interfaceStyle == 2
     Row(
         modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             .padding(MainWideNavigationEdgePadding)
@@ -64,17 +62,11 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
                     modifier = Modifier.size(TeakFloatingTabBarDefaults.DetachedIconSize))
             }
             if (visual.discWide) {
-                val liftAboveSearch = if (discAboveSearch) {
-                    TeakFloatingTabBarDefaults.Height + 8.dp
-                } else {
-                    0.dp
-                }
                 BackgroundPlayDisc(
                     settings = settings, dependencies = AppGraph.discDependencies,
                     modifier = Modifier.graphicsLayer {
                         alpha = visual.discSlot
                         translationX = (1f - visual.discSlot) * 70.dp.toPx()
-                        translationY = -liftAboveSearch.toPx()
                     },
                     size = TeakFloatingTabBarDefaults.Height,
                 ) { onOpenVideo(it) }

@@ -51,7 +51,6 @@ internal fun BoxScope.MainTopBarChrome(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val ui = shell.ui
-    val bottom = shell.bottom
     val visible by remember(pageFloat, pageIndex) {
         androidx.compose.runtime.derivedStateOf { 1f - abs(pageFloat() - pageIndex) > 0.01f }
     }
@@ -85,7 +84,7 @@ internal fun BoxScope.MainTopBarChrome(
                     val searchFade = if (fadesWhenSearchOpens && ui.showSearch) {
                         (1f - shell.searchReveal).coerceIn(0f, 1f)
                     } else 1f
-                    alpha = pageAlpha * (1f - bottom.bottomTopBarAlpha.value) * searchFade *
+                    alpha = pageAlpha * searchFade *
                         extraAlpha().coerceIn(0f, 1f)
                 },
         ) {
@@ -96,9 +95,8 @@ internal fun BoxScope.MainTopBarChrome(
             ) {
                 Box(
                     modifier = Modifier.graphicsLayer {
-                        val searchScale = 1f - 0.1f * bottom.bottomSearchProgress.value
-                        scaleX = searchScale
-                        scaleY = searchScale
+                        scaleX = 1f
+                        scaleY = 1f
                         translationX = -(pageFloat() - pageIndex) * size.width * 0.92f
                     },
                 ) {

@@ -30,17 +30,17 @@ internal fun VideoMetadataInteractions(
 ) {
     val icons = appearance.icons
     val items = listOf(
-        InteractionItem("点赞", interaction.likeCount, ActionKind.ThumbUp, icons.like, interaction.liked,
+        InteractionItem("点赞", interaction.likeCount, ActionKind.ThumbUp, icons.like(interaction.liked), interaction.liked,
             { actions.toggleLike() }, { actions.tripleAction() }),
-        InteractionItem("点踩", 0, ActionKind.ThumbDown, icons.dislike, interaction.disliked,
+        InteractionItem("点踩", 0, ActionKind.ThumbDown, icons.dislike(interaction.disliked), interaction.disliked,
             { actions.toggleDislike() }),
         InteractionItem("投币", interaction.coinCount, ActionKind.Coin, icons.coin, interaction.coined,
             { actions.giveCoin() }),
-        InteractionItem("收藏", interaction.favoriteCount, ActionKind.Star, icons.favorite, interaction.favorited,
+        InteractionItem("收藏", interaction.favoriteCount, ActionKind.Star, icons.favorite(interaction.favorited), interaction.favorited,
             { actions.toggleFavorite() }),
         InteractionItem("下载", 0, ActionKind.Download, icons.download, false,
             { actions.download() }),
-        InteractionItem("稍后再看", 0, ActionKind.WatchLater, icons.watchLater, false,
+        InteractionItem("稍后再看", 0, ActionKind.WatchLater, icons.watchLater, interaction.inWatchLater,
             { actions.addWatchLater() }),
         InteractionItem("分享", interaction.shareCount, ActionKind.Share, icons.share, false,
             { actions.shareVideo() }),

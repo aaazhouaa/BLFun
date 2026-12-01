@@ -23,16 +23,9 @@ internal fun CommentRowFooter(
             UpActionBadge("UP赞过")
             Spacer(Modifier.width(4.dp))
         }
-        // 点赞：整体略上移
+        // 点赞：删除更多菜单后赞/踩对齐同一水平线，不再各自上/下偏移。
         CommentRowLike(liked, like, actions.onLike)
-        Spacer(Modifier.width(10.dp))
-        // 点踩：整体略下移
+        Spacer(Modifier.width(18.dp))
         CommentRowDislike(disliked, actions.onDislike)
-        Spacer(Modifier.width(10.dp))
-        // 省略号：和视频卡片同一套形变菜单，从图标位置展开。
-        CommentRowMore(
-            onMore = { actions.onMore(bounds.value, menuState) },
-            morphState = menuState,
-        )
     }
 }

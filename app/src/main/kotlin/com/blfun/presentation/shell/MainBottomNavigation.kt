@@ -19,7 +19,6 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainBottomNavigation(
     settings: SettingsBindings, dark: Boolean, wideNavigation: Boolean, searchVisible: Boolean,
     tabItems: List<TeakFloatingTabItem>, selectedKey: String,
     onBarItem: (TeakFloatingTabItem) -> Unit, onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
-    onBottomSearch: () -> Unit,
 ) {
     val visual = rememberMainBottomNavigationVisual(settings, dark, wideNavigation, searchVisible, tabItems.size)
     if (visual.tabBarAlpha > 0.01f) {
@@ -58,12 +57,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainBottomNavigation(
                     .blockTouches(visual.tabBarCovered),
             )
         } else {
-            MainFloatingNavigation(settings, tabItems, selectedKey, onBarItem, visual, onBottomSearch, onOpenVideo)
+            MainFloatingNavigation(settings, tabItems, selectedKey, onBarItem, visual, onOpenVideo)
         }
-        // HyperOS 4 窄屏把唱片叠进搜索键，不再额外占 bottom-end 的位置。
-        // 宽屏的唱片由 MainWideNavigation 画在搜索键里/上面。
-        val discStackedInSearch = settings.interfaceStyle == 2 && !wideNavigation && !TeakUiStyle.isClassic
-        if (!visual.discWide && !discStackedInSearch && visual.discSlot > 0.01f) {
+        if (!visual.discWide && visual.discSlot > 0.01f) {
             MainNavigationDisc(settings, visual, onOpenVideo)
         }
     }

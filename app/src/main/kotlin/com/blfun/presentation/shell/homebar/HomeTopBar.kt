@@ -35,7 +35,7 @@ val HomeTopBarHeight: Dp = 64.dp
 val HomeTopBarTabsHeight: Dp = 40.dp
 val HomeTopBarHeightWithTabs: Dp = HomeTopBarHeight + HomeTopBarTabsHeight
 
-/** 各页统一的顶栏高度：只有经典风格多一行分段条，官方与 HyperOS 4 都是单行。 */
+/** 各页统一的顶栏高度：只有经典风格多一行分段条，官方是单行。 */
 @Composable
 fun homeTopBarHeight(interfaceStyle: Int): Dp =
     if (interfaceStyle == 1) HomeTopBarHeightWithTabs else HomeTopBarHeight
@@ -136,7 +136,7 @@ private fun HomeTopBarOfficialRow(
     }
 }
 
-/** HyperOS 4 横屏：分段条相对整行真正居中，不再被左右图标宽度带偏。 */
+/** 官方风格横屏：分段条相对整行真正居中，不再被左右图标宽度带偏。 */
 @Composable
 private fun HomeTopBarWideTabsRow(
     content: HomeTopBarContent, search: HomeTopBarSearch, actions: HomeTopBarActions,
@@ -180,7 +180,7 @@ private fun HomeTopBarMainRow(
         HomeTopBarLeft(content, search, actions)
         Spacer(Modifier.width(10.dp))
         if (tabs != null && !tabsBelowSearch) {
-            // HyperOS 4：首页不再有顶部搜索框，中间位置让给和动态页同款的分段控件。
+            // 官方风格：首页搜索框跟随手指收起，中间位置让给和动态页同款的分段控件。
             // 用居中容器而不是 weight，避免左右图标宽度变化时 tab 跟着抖。
             Box(
                 modifier = Modifier.weight(1f),
