@@ -75,9 +75,8 @@ fun DanmakuLayer(items: List<BiliDanmakuItem>, positionMs: () -> Long, playing: 
     }
     LaunchedEffect(hit, filtered) { hit.filteredSnapshot.value = filtered }
     DisposableEffect(hit) { onDispose { hit.filteredSnapshot.value = emptyList() } }
-    val likeAction = rememberScrollingDanmakuLike(hit, page.cid)
     PrefetchScrollingDanmakuVotes(filtered, page.cid, positionMs, hit)
-    val window = rememberDanmakuEngineWindow(filtered, likeAction)
+    val window = rememberDanmakuEngineWindow(filtered)
     // 只把本机发送的条目补进渲染器；服务端弹幕仍走正常时间线。
     val selfItems = remember(merged) { merged.filter { it.self } }
     val config = danmakuEngineConfig(options.drawing, ui.viewSize, playbackSpeed)

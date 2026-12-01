@@ -1,36 +1,14 @@
 package com.blfun.ui
 
-import android.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
-import androidx.core.graphics.drawable.toBitmap
-import com.android.purebilibili.danmaku.engine.DanmakuTrailingAction
 import com.blfun.core.domain.isHighLikeScrollingDanmaku
 import com.blfun.core.model.video.DanmakuItem
 import kotlinx.coroutines.delay
 
 private const val VOTE_WINDOW_MS = 5_000L
-
-@Composable
-internal fun rememberScrollingDanmakuLike(hit: PlayerDanmakuHit, cid: Long): DanmakuTrailingAction {
-    val resources = LocalResources.current
-    val configuration = LocalConfiguration.current
-    val page = LocalVideoPageState.current
-    val icon = remember(resources, configuration) {
-        resources.getDrawable(TeakIcon.like(true), null).toBitmap(64, 64)
-    }
-    return remember(icon, hit, page, cid) {
-        DanmakuTrailingAction(
-            icon, Color.WHITE, 0xFFFFC98D.toInt(),
-            isActive = { id -> hit.votes.value[id]?.liked == true },
-            onClick = { id -> if (page.cid == cid) hit.like?.invoke(id) },
-        )
-    }
-}
 
 @Composable
 internal fun PrefetchScrollingDanmakuVotes(

@@ -2,11 +2,7 @@ package com.blfun.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,9 +12,6 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -31,9 +24,6 @@ import androidx.compose.ui.unit.sp
 import com.blfun.core.domain.DanmakuVote
 import com.blfun.core.domain.fittingHotDanmakuIndices
 import com.blfun.core.model.video.DanmakuItem
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
-import kotlinx.coroutines.launch
 import kotlin.math.roundToLong
 
 data class HotDanmakuPresentation(val heightPx: Int = 0, val reservedTopPx: Int = 0)
@@ -51,9 +41,6 @@ internal fun BoxScope.PlayerHotDanmakuOverlay(
     val baseOpacity = picture.danmakuOpacity.coerceIn(0f, 1f)
     val opacity = baseOpacity
     val measurer = rememberTextMeasurer()
-    val scope = rememberCoroutineScope()
-    var pending by remember(hit.sendSame) { mutableStateOf<String?>(null) }
-    var sending by remember { mutableStateOf(false) }
     DisposableEffect(hit) { onDispose { hit.hotPresentation.value = HotDanmakuPresentation() } }
     BoxWithConstraints(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
         val window by ui.hotDanmaku
@@ -75,46 +62,27 @@ internal fun BoxScope.PlayerHotDanmakuOverlay(
                 reservedTopPx = maxOf(visibleHeight, measuredReserve),
             )
         }
-        LaunchedEffect(ids, hit.loadVotes) { if (ids.isNotEmpty()) hit.loadVotes?.invoke(ids) }
         if (widths.isNotEmpty()) Row(
             Modifier.fillMaxWidth().onSizeChanged { height = it.height }.padding(top = topPadding)
                 .graphicsLayer { alpha = opacity },
             horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
         ) {
-            widths.forEach { (item, countWidth, rowStyle, actionSize) ->
+            widths.forEach { (item, countWidth, rowStyle) ->
                 key(item.id) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(item.text, color = Color.White, style = rowStyle, maxLines = 1, softWrap = false)
                         AnimatedDanmakuCount(votes[item.id]?.likes ?: item.likeCount, rowStyle, Modifier.width(countWidth))
-                        HotAction("发一条同款弹幕", LucideIcons.SendHorizontalFilled, Color.White, actionSize) { pending = item.text }
                     }
                 }
             }
         }
     }
-    pending?.let { message ->
-        AlertDialog(onDismissRequest = { if (!sending) pending = null }, title = { Text("发一条同款弹幕") },
-            text = { Text(message) }, confirmButton = {
-                TextButton(enabled = !sending, onClick = {
-                    val sender = hit.sendSame ?: return@TextButton
-                    sending = true
-                    scope.launch {
-                        try { if (sender(message)) pending = null }
-                        finally { sending = false }
-                    }
-                }) { Text("发送") }
-            }, dismissButton = { TextButton(enabled = !sending, onClick = { pending = null }) { Text("取消") } })
-    }
 }
 
 private data class HotDanmakuRowMeasurement(
     val item: DanmakuItem, val countWidth: Dp, val textStyle: TextStyle,
-    val actionSize: HotDanmakuActionSize, val widthPx: Float, val heightPx: Int,
+    val widthPx: Float, val heightPx: Int,
 )
-
-private data class HotDanmakuActionSize(val glyph: Dp) {
-    val target: Dp = maxOf(24.dp, glyph + 4.dp)
-}
 
 private data class HotDanmakuMeasurements(
     val visible: List<HotDanmakuRowMeasurement>, val reservedContentHeightPx: Int,
@@ -143,10 +111,8 @@ private class HotDanmakuMeasurement(
         val count = measurer.measure("×${vote?.likes ?: item.likeCount}", rowStyle).size
         val text = measurer.measure(item.text, rowStyle).size
         val countWidth = (count.width * 1.15f).toDp()
-        val actionSize = HotDanmakuActionSize(rowStyle.fontSize.toDp())
-        val actionsWidth = actionSize.target.toPx()
-        HotDanmakuRowMeasurement(item, countWidth, rowStyle, actionSize, text.width + countWidth.toPx() + actionsWidth,
-            maxOf(text.height, count.height, actionSize.target.roundToPx()))
+        HotDanmakuRowMeasurement(item, countWidth, rowStyle, text.width + countWidth.toPx(),
+            maxOf(text.height, count.height))
     }
 }
 
@@ -166,11 +132,3 @@ private fun hotStyle(size: Float, strokePx: Float) = TextStyle(
     fontSize = size.sp, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold,
     shadow = if (strokePx > 0f) Shadow(Color.Black.copy(alpha = 0.9f), Offset.Zero, strokePx) else null,
 )
-
-@Composable
-private fun HotAction(label: String, icon: Int, tint: Color, size: HotDanmakuActionSize, action: () -> Unit) {
-    Box(Modifier.size(size.target).semantics { contentDescription = label }.clickable(role = Role.Button, onClick = action),
-        contentAlignment = Alignment.Center) {
-        AppGlyph(icon, tint, size = size.glyph)
-    }
-}

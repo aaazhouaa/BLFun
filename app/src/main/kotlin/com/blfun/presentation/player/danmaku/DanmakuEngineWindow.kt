@@ -6,16 +6,14 @@ import com.android.purebilibili.danmaku.engine.DANMAKU_LAYER_BOTTOM
 import com.android.purebilibili.danmaku.engine.DANMAKU_LAYER_SCROLL
 import com.android.purebilibili.danmaku.engine.DANMAKU_LAYER_TOP
 import com.android.purebilibili.danmaku.engine.DanmakuItem
-import com.android.purebilibili.danmaku.engine.DanmakuTrailingAction
 import com.android.purebilibili.danmaku.engine.DanmakuWindow
-import com.blfun.core.domain.isHighLikeScrollingDanmaku
 import com.blfun.core.model.video.DanmakuItem as BiliDanmakuItem
 
 
 @Composable
-internal fun rememberDanmakuEngineWindow(filtered: List<BiliDanmakuItem>, likeAction: DanmakuTrailingAction): DanmakuWindow {
-    val engineItems = remember(filtered, likeAction) {
-        filtered.map { item -> engineDanmakuItem(item, likeAction) }
+internal fun rememberDanmakuEngineWindow(filtered: List<BiliDanmakuItem>): DanmakuWindow {
+    val engineItems = remember(filtered) {
+        filtered.map { item -> engineDanmakuItem(item) }
     }
     return remember(engineItems) {
         DanmakuWindow(anchorSegment = 0, segmentIndices = emptyList(), items = engineItems)
@@ -25,7 +23,7 @@ internal fun rememberDanmakuEngineWindow(filtered: List<BiliDanmakuItem>, likeAc
 
 /** 业务弹幕 → 渲染引擎弹幕；自己发送的那条也靠 isSelf 画出圆角底。 */
 internal fun engineDanmakuItem(
-    item: BiliDanmakuItem, likeAction: DanmakuTrailingAction? = null,
+    item: BiliDanmakuItem,
 ): DanmakuItem = DanmakuItem().apply {
     // 与 BiliPai 一致：服务端合并过的重复弹幕在正文后显示 xN。
     text = if (item.count > 1) "${item.text} x${item.count}" else item.text
@@ -45,6 +43,5 @@ internal fun engineDanmakuItem(
     mergedOriginalText = item.text
     if (item.id > 0L) danmakuId = item.id
     likeCount = item.likeCount
-    if (likeAction != null && isHighLikeScrollingDanmaku(item)) trailingAction = likeAction
     duplicateCount = item.count
 }
