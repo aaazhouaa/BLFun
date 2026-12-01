@@ -39,7 +39,6 @@ import com.blfun.presentation.live.LivePageStateHolder
 import com.blfun.presentation.common.discover.DiscoverErrorState
 import com.blfun.presentation.common.discover.DiscoverSectionTitle
 import com.blfun.navigateToLogin
-import com.blfun.ui.AnchorBadge
 import com.blfun.ui.ContinuousCornerShape
 import com.blfun.ui.FeedCardShape
 import com.blfun.ui.LiveAvatar
@@ -221,18 +220,13 @@ internal fun LiveGridCard(live: LiveCard, modifier: Modifier = Modifier, onClick
                 modifier = Modifier.heightIn(min = 36.dp),
             )
             Spacer(Modifier.height(5.dp))
-            // 主播名前缀「主播」：和首页卡片的「UP」标签同一个组件，只换文字。
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AnchorBadge()
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = live.uname,
-                    color = colors.onBackgroundVariant,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = live.uname,
+                color = colors.onBackgroundVariant,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

@@ -254,17 +254,13 @@ private fun SearchResultInfo(
                 maxLines = 1,
             )
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                UpBadge()
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    text = video.ownerName,
-                    color = colors.onBackgroundVariant,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = video.ownerName,
+                color = colors.onBackgroundVariant,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

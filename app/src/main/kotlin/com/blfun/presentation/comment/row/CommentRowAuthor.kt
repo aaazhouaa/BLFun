@@ -26,6 +26,10 @@ internal fun CommentRowAuthor(item: CommentItem) {
     val colors = MiuixTheme.colorScheme
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (item.isUp) {
+            UpBadge()
+            Spacer(Modifier.width(4.dp))
+        }
         Text(
             text = item.uname,
             color = if (item.isVip) colors.primary else colors.onBackgroundVariant,
@@ -40,10 +44,6 @@ internal fun CommentRowAuthor(item: CommentItem) {
                 }
             },
         )
-        if (item.isUp) {
-            Spacer(Modifier.width(4.dp))
-            UpBadge()
-        }
         Spacer(Modifier.width(4.dp))
         Image(
             painter = androidx.compose.ui.res.painterResource(

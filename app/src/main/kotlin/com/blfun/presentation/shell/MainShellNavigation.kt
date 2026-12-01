@@ -34,12 +34,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
         if (index == tabPagerState.currentPage) {
             handleMainTabReselect(index, ui, shell, settings, appScope)
         } else {
-            // 主 tab 不能左右滑；点底栏切换仍保留横向滑动，但用先快后慢的缓动。
+            // 点底栏直接切换，无动画。
             appScope.launch {
-                tabPagerState.animateScrollToPage(
-                    index,
-                    animationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec(),
-                )
+                tabPagerState.scrollToPage(index)
             }
         }
     }
