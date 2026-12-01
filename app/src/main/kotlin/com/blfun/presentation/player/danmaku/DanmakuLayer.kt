@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import com.blfun.core.domain.hotDanmakuReservationLeadMs
 import com.blfun.core.domain.DanmakuRuleMatcher
 import com.blfun.feature.video.application.DanmakuModerationState
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -25,6 +26,7 @@ fun DanmakuLayer(items: List<BiliDanmakuItem>, positionMs: () -> Long, playing: 
     playbackSpeed: Float, modifier: Modifier = Modifier, fullscreen: Boolean = false,
     hotPresentation: HotDanmakuPresentation, hit: PlayerDanmakuHit, ownedCid: Long = 0L) {
     if (items.isEmpty()) return
+    val dark = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.luminance() < 0.5f
     val context = LocalContext.current
     val renderView = remember { DanmakuRenderView(context).apply { setRendererTouchable(false) } }
     DisposableEffect(renderView) { onDispose { renderView.releaseRenderer() } }
@@ -90,7 +92,7 @@ fun DanmakuLayer(items: List<BiliDanmakuItem>, positionMs: () -> Long, playing: 
     SideEffect { hit.hotReservationLeadMs.longValue = leadMs }
     AndroidView(factory = { renderView }, modifier = modifier.then(clickCoordinates)
         .onSizeChanged { ui.viewSize = it },
-        update = { view -> view.alpha = options.drawing.opacity.coerceIn(0f, 1f) })
+        update = { view -> view.alpha = if (dark) 0.9f else options.drawing.opacity.coerceIn(0f, 1f) })
     BindDanmakuEngineEffects(renderView, window, masks, config, playing, positionMs, options.drawing.lowRefresh,
         hotPresentation.reservedTopPx.toFloat(), selfItems, cid)
 }

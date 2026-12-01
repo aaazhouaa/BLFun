@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,6 +31,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun VideoMetadataAuthor(content: VideoMetadataContent, interaction: com.blfun.feature.video.application.VideoInteractionState, actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots) {
     val colors = MiuixTheme.colorScheme
+    val dark = colors.background.luminance() < 0.5f
     val detail = content.detail
     val video = content.video
     val upFollowers = content.upFollowers
@@ -87,17 +89,26 @@ internal fun VideoMetadataAuthor(content: VideoMetadataContent, interaction: com
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             modifier = Modifier
                 .clip(Capsule())
-                .background(if (followed) colors.surfaceContainerHigh else appearance.accentColor)
+                .background(
+                    if (dark) colors.onBackground.copy(alpha = 0.075f)
+                    else if (followed) colors.surfaceContainerHigh else appearance.accentColor,
+                )
                 .clickable(interactionSource = null, indication = null) {
                     actions.toggleFollow()
                 }
                 .padding(horizontal = 14.dp, vertical = 5.dp),
         ) {
-            // 关注按钮底色是主题色（accentColor），白字应走色板 onPrimary：深色下自动 69%，压在纯粉底上不再刺眼。
-            if (!followed) AppGlyph(MiuixIcons.Add, colors.onPrimary, size = 12.dp)
+            // 深色下关注按钮底色改为与 Tab 选中指示器一致（onBackground 7.5%），
+            // 未关注时文字/加号走 69% 主题色，已关注走 69% 亮色文字。
+            if (!followed) AppGlyph(MiuixIcons.Add, if (dark) colors.primary else colors.onPrimary, size = 12.dp)
             Text(
                 text = if (followed) "已关注" else "关注",
-                color = if (followed) colors.onBackgroundVariant else colors.onPrimary,
+                color = when {
+                    dark && !followed -> colors.primary
+                    dark -> colors.onBackground
+                    followed -> colors.onBackgroundVariant
+                    else -> colors.onPrimary
+                },
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal,
             )

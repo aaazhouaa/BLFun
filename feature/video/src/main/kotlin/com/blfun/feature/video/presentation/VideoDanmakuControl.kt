@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +37,7 @@ internal fun VideoDanmakuControl(
     compact: Boolean, enabled: Boolean, onOpenInput: () -> Unit, onToggle: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    val dark = colors.background.luminance() < 0.5f
     val material = LocalTeakMaterialSpec.current
     val hostedAlpha = if (LocalProgressiveTopBarMaterialHosted.current) {
         LocalTopBarButtonMaterialProgress.current
@@ -60,7 +62,7 @@ internal fun VideoDanmakuControl(
                     .padding(start = if (compact) 12.dp else 14.dp, end = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("点我发弹幕", color = colors.onBackground.copy(alpha = 0.88f),
+                Text("点我发弹幕", color = if (dark) colors.onBackground else colors.onBackground.copy(alpha = 0.88f),
                     fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             }
             DanmakuInlineToggle(enabled, onToggle)
@@ -71,6 +73,7 @@ internal fun VideoDanmakuControl(
 @Composable
 private fun DanmakuInlineToggle(enabled: Boolean, onToggle: () -> Unit) {
     val colors = MiuixTheme.colorScheme
+    val dark = colors.background.luminance() < 0.5f
     Box(
         modifier = Modifier.width(40.dp).fillMaxHeight()
             .semantics {
@@ -81,11 +84,16 @@ private fun DanmakuInlineToggle(enabled: Boolean, onToggle: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(32.dp).background(
-            if (enabled) colors.primary.copy(alpha = 0.92f) else colors.onBackground.copy(alpha = 0.075f),
+            if (dark) colors.onBackground.copy(alpha = 0.075f)
+            else if (enabled) colors.primary.copy(alpha = 0.92f) else colors.onBackground.copy(alpha = 0.075f),
             Capsule(),
         ), contentAlignment = Alignment.Center) {
-            Text("弹", color = if (enabled) colors.onPrimary else colors.onBackground,
-                fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text("弹", color = when {
+                dark && enabled -> colors.primary
+                dark -> colors.onBackground
+                enabled -> colors.onPrimary
+                else -> colors.onBackground
+            }, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
     }
 }

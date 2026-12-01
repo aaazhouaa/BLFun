@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -165,7 +166,7 @@ fun TeakPagerTabs(
                         Text(
                             text = label,
                             color = if (active) colors.primary else if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
-                                colors.onBackground.copy(alpha = 0.88f)
+                                if (colors.background.luminance() < 0.5f) colors.onBackground else colors.onBackground.copy(alpha = 0.88f)
                             } else colors.onBackgroundVariant,
                             fontSize = TeakPagerTabDefaults.LabelFontSize,
                             fontWeight = if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {

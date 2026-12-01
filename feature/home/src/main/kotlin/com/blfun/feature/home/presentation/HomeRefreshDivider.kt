@@ -28,7 +28,7 @@ internal fun HomeRefreshDivider() {
         DividerLine(Modifier.weight(1f))
         Text(
             text = "上次浏览到这里",
-            color = MiuixTheme.colorScheme.onBackgroundVariant,
+            color = MiuixTheme.colorScheme.primary,
             fontSize = 11.sp,
             modifier = Modifier.padding(horizontal = 10.dp),
         )

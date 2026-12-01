@@ -12,6 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,7 +57,9 @@ internal fun CommentRowAuthor(item: CommentItem) {
                 },
             ),
             contentDescription = null,
-            modifier = Modifier.size(width = 22.dp, height = 10.dp),
+            modifier = Modifier
+                .size(width = 22.dp, height = 10.dp)
+                .then(if (colors.background.luminance() < 0.5f) Modifier.alpha(0.5f) else Modifier),
         )
     }
 }
