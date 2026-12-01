@@ -32,6 +32,8 @@ internal val BrandPinkDeep: Color get() = AppGraph.themePalette?.brandDeep ?: Fa
 
 /** 深色模式下亮色文字统一降到 69%：纯白在 OLED 黑底上过亮，长时间阅读刺眼。 */
 private const val DarkBrightAlpha = 0.69f
+/** 深色模式字体不透明度（仅文字槽位；primary 兼作按钮背景，保持 69%）。 */
+private const val DarkFontAlpha = 0.8f
 
 /** 深色模式下 onBackground（正文类文字）单独放到 80%，比其它亮色文字更高一档。 */
 private const val DarkContentAlpha = 0.8f
@@ -66,27 +68,27 @@ internal fun hyperLightColors() = miuixLightColorScheme(
 internal fun hyperDarkColors() = miuixDarkColorScheme(
     // primary 同时承担「主题色文字」与「主题色按钮背景」两种用途，统一按亮色处理
     primary = BrandPink.copy(alpha = DarkBrightAlpha),
-    onPrimary = Color.White.copy(alpha = DarkBrightAlpha),
+    onPrimary = Color.White.copy(alpha = DarkFontAlpha),
     primaryVariant = BrandPinkDeep,
-    onPrimaryVariant = Color(0xFFFFD9E3).copy(alpha = DarkBrightAlpha),
+    onPrimaryVariant = Color(0xFFFFD9E3).copy(alpha = DarkFontAlpha),
     secondaryVariant = BrandPinkDeep,
-    onSecondaryVariant = Color.White.copy(alpha = DarkBrightAlpha),
+    onSecondaryVariant = Color.White.copy(alpha = DarkFontAlpha),
     background = Color(0xFF000000),
     onBackground = Color(0xFFF2F2F2).copy(alpha = DarkContentAlpha),
     onBackgroundVariant = Color(0xFFA6A6A6),
     surface = Color(0xFF000000),
-    onSurface = Color(0xFFF2F2F2).copy(alpha = DarkBrightAlpha),
+    onSurface = Color(0xFFF2F2F2).copy(alpha = DarkFontAlpha),
     surfaceVariant = Color(0xFF333333),
     onSurfaceSecondary = Color(0xFFF2F2F2).copy(alpha = 0.8f),
     onSurfaceVariantSummary = Color(0xFFA6A6A6),
     disabledOnSurface = Color(0xFFA6A6A6).copy(alpha = 0.5f),
     surfaceContainer = Color(0xFF242424),
-    onSurfaceContainer = Color(0xFFF2F2F2).copy(alpha = DarkBrightAlpha),
+    onSurfaceContainer = Color(0xFFF2F2F2).copy(alpha = DarkFontAlpha),
     onSurfaceContainerVariant = Color(0xFFA6A6A6),
     surfaceContainerHigh = Color(0xFF242424),
-    onSurfaceContainerHigh = Color(0xFFF2F2F2).copy(alpha = DarkBrightAlpha),
+    onSurfaceContainerHigh = Color(0xFFF2F2F2).copy(alpha = DarkFontAlpha),
     surfaceContainerHighest = Color(0xFF2D2D2D),
-    onSurfaceContainerHighest = Color(0xFFF2F2F2).copy(alpha = DarkBrightAlpha),
+    onSurfaceContainerHighest = Color(0xFFF2F2F2).copy(alpha = DarkFontAlpha),
     outline = Color(0xFF404040),
     dividerLine = Color(0xFF393939),
 )
