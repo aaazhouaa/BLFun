@@ -180,7 +180,7 @@ private fun FeedTabPage(
             EmptyHint(
                 title = "动态",
                 subtitle = "登录后可查看关注 UP 主的动态",
-                action = "扫码登录",
+                action = "登录",
                 onAction = onNeedLogin,
             )
         } else {

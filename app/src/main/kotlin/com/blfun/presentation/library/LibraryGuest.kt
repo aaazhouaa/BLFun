@@ -47,7 +47,7 @@ internal fun LibraryGuest(onNeedLogin: () -> Unit) {
                 .padding(horizontal = 26.dp, vertical = 11.dp),
         ) {
             Text(
-                text = "扫码登录",
+                text = "登录",
                 color = colors.onPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Normal,

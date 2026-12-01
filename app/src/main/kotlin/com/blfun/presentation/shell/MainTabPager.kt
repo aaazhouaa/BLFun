@@ -72,7 +72,8 @@ internal fun MainTabPager(
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 0,
+            // 保留相邻页组合状态，切 tab 时不重建整屏列表（卡顿主因）。
+            beyondViewportPageCount = 1,
             // 主 tab（首页/动态/我的）只由底栏点击切换；左右滑动留给首页内部的
             // 推荐/直播/番剧分段，避免一次横划同时牵动两套分页。
             userScrollEnabled = false,
@@ -176,7 +177,8 @@ private fun HomeSectionPager(
     HorizontalPager(
         state = sectionPager,
         modifier = Modifier.fillMaxSize(),
-        beyondViewportPageCount = 0,
+        // 相邻分段保活，切换分段不重建列表。
+        beyondViewportPageCount = 1,
         overscrollEffect = null,
     ) { page ->
         val section = channels[page].ordinal

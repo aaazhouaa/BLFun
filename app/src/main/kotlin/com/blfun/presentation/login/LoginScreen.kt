@@ -56,6 +56,15 @@ internal fun LoginScreen(
     }
     val scope = rememberCoroutineScope()
     DisposableEffect(controller) { onDispose { controller.close() } }
+    val smsState by smsController.state.collectAsState()
+    val passwordState by passwordController.state.collectAsState()
+    // 密码 / 短信登录成功后这里统一跳转；扫码登录在轮询回调里跳。
+    // profile 可能为 null（服务端未返回用户信息），done 即登录成功。
+    LaunchedEffect(passwordState.done, smsState.done) {
+        if (passwordState.done || smsState.done) {
+            onSuccess(passwordState.profile ?: smsState.profile)
+        }
+    }
     BackHandler(onBack = onBack)
     // 登录方式切换：0 扫码 / 1 密码 / 2 短信；只有扫码页需要轮询。
     var mode by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
