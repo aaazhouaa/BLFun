@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blfun.core.model.video.VideoItem
+import com.blfun.core.common.formatDate
 import com.aritxonly.teak.common.icons.AppGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Undo
@@ -68,14 +69,22 @@ internal fun LargeVideoContent(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.heightIn(min = 38.dp),
                 )
-                Spacer(Modifier.height(5.dp))
+                // 发布时间暂不显示
+                // if (video.pubdate > 0) {
+                //     Text(
+                //         text = formatDate(video.pubdate),
+                //         color = colors.onBackground,
+                //         fontSize = 11.5.sp,
+                //         maxLines = 1,
+                //     )
+                //     Spacer(Modifier.height(3.dp))
+                // }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    UpBadge()
                     if (video.isFollowed) {
                         Spacer(Modifier.width(4.dp))
                         FollowedBadge()
+                        Spacer(Modifier.width(5.dp))
                     }
-                    Spacer(Modifier.width(5.dp))
                     Text(
                         text = video.ownerName,
                         color = colors.onBackgroundVariant,

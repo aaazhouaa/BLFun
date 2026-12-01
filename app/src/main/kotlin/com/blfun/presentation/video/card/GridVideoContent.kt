@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blfun.core.model.video.VideoItem
+import com.blfun.core.common.formatDate
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -79,7 +80,17 @@ internal fun GridVideoContent(
 
                 if (showOwner) {
                     Spacer(Modifier.height(5.dp))
-                    GridVideoOwnerRow(video, onMoreClick, moreMorphState, onMoreMorphTrigger)
+                    // 发布时间暂不显示
+                // if (video.pubdate > 0) {
+                //     Text(
+                //         text = formatDate(video.pubdate),
+                //         color = colors.onBackground,
+                //         fontSize = 11.sp,
+                //         maxLines = 1,
+                //     )
+                //     Spacer(Modifier.height(3.dp))
+                // }
+                GridVideoOwnerRow(video, onMoreClick, moreMorphState, onMoreMorphTrigger)
                 }
             }
             // 撤销层始终保留并在 0/1 之间淡入淡出；只有撤销态才接管点击。
@@ -140,12 +151,11 @@ private fun GridVideoOwnerRow(
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                UpBadge()
                 if (video.isFollowed) {
                     Spacer(Modifier.width(4.dp))
                     FollowedBadge()
+                    Spacer(Modifier.width(5.dp))
                 }
-                Spacer(Modifier.width(5.dp))
                 Text(
                     text = video.ownerName,
                     color = colors.onBackgroundVariant,

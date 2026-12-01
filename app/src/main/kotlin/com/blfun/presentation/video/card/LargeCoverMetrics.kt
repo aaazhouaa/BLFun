@@ -22,18 +22,7 @@ import com.blfun.core.model.video.VideoItem
 
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.LargeCoverMetrics(video: VideoItem) {
-    // 发布时间：左上角（yyyy-MM-dd），时长移到右下角。静音开关在右上角，见 LargeVideoCover。
-    if (video.pubdate > 0) {
-        Text(
-            text = formatDate(video.pubdate),
-            color = Color.White,
-            fontSize = 10.sp,
-            lineHeight = 11.sp,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 10.dp, top = 7.dp),
-        )
-    }
+    // 时长：右下角（发布时间已移到卡片文字区域）。静音开关在右上角，见 LargeVideoCover。
     // 时长：右下角（与发布时间换位）
     if (video.duration > 0) {
         Text(
