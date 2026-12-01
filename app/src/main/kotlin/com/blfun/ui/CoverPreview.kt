@@ -1,8 +1,6 @@
 package com.blfun.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,18 +79,9 @@ internal fun VideoCoverPreviewDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.72f))
-                .pointerInput(Unit) {
-                    // 只吃触摸，不调 onDismiss：onDismissRequest 由返回键触发，
-                    // 点遮罩关闭走下面这一份，避免双路径时序差。
-                    awaitEachGesture {
-                        awaitFirstDown(pass = PointerEventPass.Initial)
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            event.changes.forEach { it.consume() }
-                            if (event.changes.none { it.pressed }) break
-                        }
-                    }
-                }
+                // 点遮罩关闭；子节点（图片/按钮）各自消费自己的点击，
+                // 不会误触发这里。不再在这里吞 Initial pass 事件——
+                // 那会让覆盖在遮罩之上的按钮 clickable 收不到事件（下载失灵）。
                 .pointerInput(onDismiss) {
                     detectTapGestures { onDismiss() }
                 }
@@ -103,14 +92,23 @@ internal fun VideoCoverPreviewDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             ) {
+                // 高度随图片真实宽高比自适应（先加载再取尺寸，再按屏宽等比缩放）。
+                var imageAspectRatio by remember { mutableStateOf<Float?>(null) }
                 AsyncImage(
                     // 去 CDN 缩放后缀拿高清原图，和下载保存的是同一份。
                     model = rememberImageRequest(highResCoverUrl(coverUrl)),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
+                    onSuccess = { state ->
+                        val size = state.painter.intrinsicSize
+                        imageAspectRatio = if (size.width > 0 && size.height > 0) {
+                            size.width / size.height
+                        } else null
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
+                        // 尺寸未知前先占 16:9，加载完按原图宽高比收缩高度，不裁切。
+                        .aspectRatio(imageAspectRatio ?: 16f / 9f)
                         .clip(ContinuousCornerShape(20.dp))
                         // 吃掉点击，点图片不触发遮罩关闭。
                         .pointerInput(Unit) {
