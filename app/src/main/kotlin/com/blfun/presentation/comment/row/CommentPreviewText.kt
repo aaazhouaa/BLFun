@@ -51,9 +51,9 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
         },
         ),
         style = EmoteTextStyle(
-            // 楼中楼预览的两条评论不跟随正文 80%，深色下仍固定 69%；浅色不变。
+            // 楼中楼预览的两条评论不跟随正文 80%，深色下固定 69%；浅色不变。
             color = if (colors.background.luminance() < 0.5f)
-                colors.onBackground.copy(alpha = 0.69f / 0.8f) else colors.onBackground,
+                colors.onBackground.copy(alpha = 0.69f) else colors.onBackground,
             // 折叠预览的用户名：与是否大会员无关，统一主题色（深色模式 primary 自身已降到 69%）。
             prefixColor = colors.primary,
             fontSize = CommentTypography.previewBodySize,
