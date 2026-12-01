@@ -38,8 +38,27 @@ internal fun SettingsCategorySearchButton(onSearch: () -> Unit) {
 }
 
 @Composable
-internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession) {
+internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession, topBarMode: Boolean = false) {
     val searching = session.navigation.searching
+    if (searching) {
+        // 搜索态仍需要输入框，但不再占底部整条栏：浮在底部作为输入框。
+        Row(Modifier.align(Alignment.BottomStart).fillMaxWidth()
+            .imePadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            TeakGlassSurface(modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(MiuixIcons.Search, null, tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+                    SettingsSearchInput(session)
+                }
+            }
+        }
+        return
+    }
+    if (topBarMode) {
+        // 非搜索态索引页不画底部搜索框；搜索入口由顶栏右上角的图标承担。
+        return
+    }
     // 经典样式：底部搜索作为贴边栏，整条走 Miuix 玻璃模糊。
     if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
         val colors = MiuixTheme.colorScheme

@@ -9,39 +9,35 @@ import org.junit.Test
 
 class AppThemePaletteTest {
     @Test fun separateContainersReadTheirOwnSettingsWithoutCopyingGlobalStyle() {
-        var firstStyle = 0
         var firstCustom = 0xFF00AA55.toInt()
-        val first = AppThemePalette({ firstStyle }, { firstCustom })
-        val second = AppThemePalette({ 1 }, { 0 })
-        assertEquals(Color(0xFFFB7299), first.brand)
-        assertEquals(Color(0xFF3482FF), second.brand)
-        firstStyle = 1
+        val first = AppThemePalette({ firstCustom })
+        val second = AppThemePalette({ 0xFF0D9488.toInt() })
+        assertEquals(Color(0xFF00AA55), first.brand)
+        assertEquals(Color(0xFF0D9488), second.brand)
+        firstCustom = 0xFF0D9488.toInt()
         assertEquals(second.brand, first.brand)
-        firstStyle = 0
-        assertEquals(Color(0xFFE45C82), first.brandDeep)
-        assertEquals(Color(0xFF1D63D8), second.brandDeep)
+        assertEquals(second.brandDeep, first.brandDeep)
     }
 
-    @Test fun customStyleReadsCustomColorAndDerivesDeeperDarkVariant() {
+    @Test fun customColorDerivesDeeperDarkVariant() {
         val custom = 0xFF00AA55.toInt()
-        val palette = AppThemePalette({ 2 }, { custom })
+        val palette = AppThemePalette({ custom })
         assertEquals(Color(0xFF00AA55), palette.brand)
         assertEquals(Color(0xFF007A3D), palette.brandDeep)
     }
 
     @Test fun settingsChangeInvalidatesComposeReaderWithoutWritingAnotherStyleState() {
-        val style = mutableIntStateOf(0)
         val custom = mutableIntStateOf(0xFF00AA55.toInt())
-        val palette = AppThemePalette({ style.intValue }, { custom.intValue })
+        val palette = AppThemePalette({ custom.intValue })
         var invalidations = 0
         val observer = SnapshotStateObserver { it() }
         observer.start()
         try {
-            observer.observeReads(Unit, { invalidations++ }) { assertEquals(Color(0xFFFB7299), palette.brand) }
-            style.intValue = 1
+            observer.observeReads(Unit, { invalidations++ }) { assertEquals(Color(0xFF00AA55), palette.brand) }
+            custom.intValue = 0xFF0D9488.toInt()
             Snapshot.sendApplyNotifications()
             assertEquals(1, invalidations)
-            assertEquals(Color(0xFF3482FF), palette.brand)
+            assertEquals(Color(0xFF0D9488), palette.brand)
         } finally { observer.stop(); observer.clear() }
     }
 }

@@ -30,7 +30,7 @@ import top.yukonga.miuix.kmp.icon.extended.Recent
 import top.yukonga.miuix.kmp.icon.extended.SearchDevice
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-internal val MineBlue = Color(0xFF3C9BD9)
+internal val MineBlue = Color(0xFF0D9488)
 
 @Composable
 internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, navigation: MineNavigation) {
@@ -44,16 +44,16 @@ internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, nav
         verticalAlignment = Alignment.CenterVertically,
     ) {
         QuickAction("离线缓存", Modifier.weight(1f), onClick = navigation.onOpenCache) {
-            androidx.compose.material3.Icon(MiuixIcons.Download, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(MiuixIcons.Download, null, Modifier.size(26.dp), tint = colors.primary)
         }
         QuickAction("历史记录", Modifier.weight(1f), onClick = navigation.onOpenHistory) {
-            androidx.compose.material3.Icon(MiuixIcons.Recent, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(MiuixIcons.Recent, null, Modifier.size(26.dp), tint = colors.primary)
         }
         QuickAction("我的收藏", Modifier.weight(1f), onClick = navigation.onOpenLibrary) {
-            ResourceGlyph(res = TeakIcon.Star, tint = MineBlue, size = 26.dp)
+            ResourceGlyph(res = TeakIcon.Star, tint = colors.primary, size = 26.dp)
         }
         QuickAction("稍后再看", Modifier.weight(1f), onClick = navigation.onOpenWatchLater) {
-            androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(26.dp), tint = colors.primary)
         }
     }
 }

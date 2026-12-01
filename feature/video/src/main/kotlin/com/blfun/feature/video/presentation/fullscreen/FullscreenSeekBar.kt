@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.kyant.shapes.Capsule
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -152,7 +153,7 @@ private fun FullscreenSeekTrack(
     thick: Boolean, dragLook: Float, externalLook: Float,
 ) {
     val thickness = if (thick) 4.dp else 2.5.dp
-    val seekPink = Color(0xFFFB7299)
+    val seekAccent = MiuixTheme.colorScheme.primary
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -177,7 +178,7 @@ private fun FullscreenSeekTrack(
             .width(w * shown)
             .height(thickness)
             .clip(Capsule())
-            .background(seekPink),
+            .background(seekAccent),
     )
     val thumbSize = 17.6.dp
     val activeLook = if (kotlin.math.abs(dragLook) > 0.01f) dragLook else externalLook

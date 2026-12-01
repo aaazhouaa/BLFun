@@ -55,7 +55,7 @@ private val PickerSwatches = listOf(
     Color(0xFF2563EB),
     Color(0xFF7C3AED),
     Color(0xFFDB2777),
-    Color(0xFFDC2626),
+    Color(0xFFFB7299),
     Color(0xFFEA580C),
     Color(0xFF16A34A),
     Color(0xFF475569),

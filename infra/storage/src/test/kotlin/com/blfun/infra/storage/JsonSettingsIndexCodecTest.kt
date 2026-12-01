@@ -87,7 +87,8 @@ class JsonSettingsIndexCodecTest {
         // 同日随后移除「信息流帧率」一项，总数 81。
         // 2026-11-30：默认清晰度一项拆成无线/移动两项（+1），总数 82。
         // 同日新增「全屏显示快捷按钮」（+1），总数 83。
-        assertEquals(83, index.settings.size)
+        // 2026-12-01：新增「自定义主题色」设置项（+1），总数 84。
+        assertEquals(84, index.settings.size)
         assertEquals("switch", index.settings.getValue("adaptive_buffering").type)
     }
 }

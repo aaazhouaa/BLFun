@@ -7,15 +7,11 @@ import androidx.compose.ui.graphics.Color
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
-/** HyperOS 色板：B 站主色 + Miuix 表面层级。 */
-private val AcPink = Color(0xFFFB7299)
-private val AcPinkDeep = Color(0xFFE45C82)
-private val HyperBlue = Color(0xFF3482FF)
-private val HyperBlueDeep = Color(0xFF1D63D8)
+/** HyperOS 色板：自定义主色 + Miuix 表面层级。 */
+private val FallbackBrand = Color(0xFF0D9488)
 
 /**
- * 把自定义色压深成深色档，对齐 [AcPink]/[AcPinkDeep] 与 [HyperBlue]/[HyperBlueDeep]
- * 的「浅色档 + 深色档」成对用法：深色底上按钮/徽章底色更深，文字（primary）另按
+ * 把自定义色压深成深色档：深色底上按钮/徽章底色更深，文字（primary）另按
  * [DarkBrightAlpha] 单独压低，不再依赖提亮自定义色。
  */
 private fun Color.deepened(): Color {
@@ -25,23 +21,14 @@ private fun Color.deepened(): Color {
 
 /** 色板不再复制一份全局style；读取本容器的设置，Compose观察同一个来源。 */
 internal class AppThemePalette(
-    private val currentStyle: () -> Int,
     private val currentCustomColor: () -> Int,
 ) {
-    val brand: Color get() = when (currentStyle()) {
-        1 -> HyperBlue
-        2 -> Color(currentCustomColor())
-        else -> AcPink
-    }
-    val brandDeep: Color get() = when (currentStyle()) {
-        1 -> HyperBlueDeep
-        2 -> brand.deepened()
-        else -> AcPinkDeep
-    }
+    val brand: Color get() = Color(currentCustomColor())
+    val brandDeep: Color get() = brand.deepened()
 }
 
-internal val BrandPink: Color get() = AppGraph.themePalette?.brand ?: AcPink
-internal val BrandPinkDeep: Color get() = AppGraph.themePalette?.brandDeep ?: AcPinkDeep
+internal val BrandPink: Color get() = AppGraph.themePalette?.brand ?: FallbackBrand
+internal val BrandPinkDeep: Color get() = AppGraph.themePalette?.brandDeep ?: FallbackBrand.deepened()
 
 /** 深色模式下亮色文字统一降到 69%：纯白在 OLED 黑底上过亮，长时间阅读刺眼。 */
 private const val DarkBrightAlpha = 0.69f

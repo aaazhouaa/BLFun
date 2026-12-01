@@ -30,16 +30,8 @@
             "pref_name": "color_style",
             "type": "dropdown",
             "title": "色彩风格",
-            "default": 1,
+            "default": 2,
             "options": [
-              {
-                "title": "AC 粉",
-                "value": 0
-              },
-              {
-                "title": "Hyper 蓝",
-                "value": 1
-              },
               {
                 "title": "自定义",
                 "value": 2

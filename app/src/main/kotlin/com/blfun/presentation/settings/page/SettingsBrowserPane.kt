@@ -74,7 +74,8 @@ internal fun SettingsBrowserPane(session: SettingsBrowserSession, values: Map<St
                 runtime.onPickWallpaper, runtime.mineLayout, runtime.extensions)
             SettingsPaneScaffold(runtime, pane, title, back, detail != null,
                 fullWidth = session.selected?.layout == "about",
-                search = if (!session.wide && detail == null && !categories && !searching && session.selected != null) ({ session.browser.search(session.selected.route) }) else null,
+                search = if (!session.wide && detail == null && !searching &&
+                    (categories || session.selected != null)) ({ session.browser.search(session.selected?.route) }) else null,
                 // 搜索页不出现唱片；设置一级页的唱片与动态详情同一位置（右下、抬到搜索框上方）。
                 disc = ActivityDiscOptions(
                     showBackgroundDisc = !searching,
@@ -180,7 +181,7 @@ private fun SettingsPaneBody(session: SettingsBrowserSession, values: Map<String
                         } else Box(Modifier.fillMaxSize())
                     }
                 }
-                if (categories || session.navigation.searching) SettingsSearchDock(session)
+                if (categories || session.navigation.searching) SettingsSearchDock(session, topBarMode = categories)
             }
         }
     }
