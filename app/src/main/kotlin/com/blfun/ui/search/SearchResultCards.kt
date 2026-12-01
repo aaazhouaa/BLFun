@@ -19,7 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +31,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.state.ToggleableState
@@ -126,11 +129,17 @@ internal fun SearchResultRow(
     val morph = rememberSearchRowMorph(video, morphState, onMorphOpen, onLongPressRect)
     // 指针位置每帧都会变，用普通数组记录；菜单锚点同时换算到屏幕坐标。
     val pressPosition = remember { FloatArray(2) }
+    // 长按封面弹放大预览，长按文本区仍是操作菜单：长按时按按压点是否落在封面矩形内分流。
+    var coverPreview by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val hasRowLongPress = morph.longPress != null || onLongClick != null
+    // 封面宽度（含一点余量）的像素值：长按回调里没有 Density 作用域，组合期先换算好。
+    val density = LocalDensity.current
+    val coverWidthPx = remember(coverWidth, density) { with(density) { (coverWidth + 4.dp).toPx() } }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .onPlaced(bounds::attach)
-            .then(if (morph.longPress == null) Modifier else Modifier.pointerInput(video.bvid) {
+            .then(if (morph.longPress == null && !hasRowLongPress) Modifier else Modifier.pointerInput(video.bvid) {
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -140,7 +149,12 @@ internal fun SearchResultRow(
                     }
                 }
             })
-            .searchRowClicks(onClick, onLongClick, morph.longPress, bounds, pressPosition)
+            .searchRowClicks(onClick, onLongClick, morph.longPress, bounds, pressPosition) {
+            // 按压点在本行内的 x 坐标落在封面宽度内 → 封面长按，弹预览；否则返回 false 走菜单。
+            val inCover = it.x <= coverWidthPx
+            if (inCover) coverPreview = true
+            inCover
+        }
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -170,6 +184,11 @@ internal fun SearchResultRow(
             )
         }
     }
+    VideoCoverPreviewDialog(
+        visible = coverPreview,
+        coverUrl = video.cover,
+        onDismiss = { coverPreview = false },
+    )
 }
 
 /** 标题 + 播放/弹幕 + UP：右列高度不低于封面，标题与数据贴顶、UP 贴底。 */
@@ -306,6 +325,8 @@ private fun Modifier.searchRowClicks(
     longPress: ((Rect) -> Unit)?,
     bounds: CardBoundsHolder,
     press: FloatArray,
+    /** 整行长按时先问封面：返回 true 表示长按落在封面上，已由预览处理，不再弹菜单。 */
+    onLongPressInCover: ((Offset) -> Boolean)? = null,
 ): Modifier = if (onLongClick == null && longPress == null) {
     clickable(interactionSource = null, indication = null, onClick = onClick)
 } else {
@@ -317,7 +338,9 @@ private fun Modifier.searchRowClicks(
             if (longPress != null) {
                 val point = bounds.value.topLeft + Offset(press[0], press[1])
                 longPress(Rect(point, point))
-            } else onLongClick?.invoke()
+            } else if (onLongPressInCover == null || !onLongPressInCover(Offset(press[0], press[1]))) {
+                onLongClick?.invoke()
+            }
         },
     )
 }
