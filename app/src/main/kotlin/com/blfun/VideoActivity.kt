@@ -30,6 +30,8 @@ class VideoActivity : OneTakeExitActivity() {
     private var splitSystemBars = false
     private val windowState = com.blfun.ui.VideoActivityWindowStateHolder()
     private var pipMode by windowState.pipMode
+    /** 进入小窗前播放器是否处于全屏态：展开小窗时按它恢复原状态。 */
+    private var pipOriginFullscreen = false
 
     private fun syncVideoSystemBars(split: Boolean = splitSystemBars) {
         splitSystemBars = split
@@ -227,9 +229,13 @@ class VideoActivity : OneTakeExitActivity() {
         pipMode = isInPictureInPictureMode
         val pages = AppGraph.pictureInPicturePages
         if (isInPictureInPictureMode) {
+            // 记住从小窗进入时的播放器状态：手动入口与自动 PiP（onUserLeaveHint）都汇聚到这里。
+            pipOriginFullscreen = PlayerUiState.fullscreen
             pages.enter(this) { closePictureInPicturePage(removeTask = false) }
             return
         }
+        // 展开小窗（页面仍 STARTED，区别于点关闭时的 CREATED）：恢复进入前的半屏/全屏状态。
+        PlayerUiState.fullscreen = pipOriginFullscreen
         pages.exit(this)
         // 离开画中画时页面已 stop：用户点了小窗的关闭（展开回全屏时页面仍是 STARTED）。
         // 关闭小窗应当停止播放并移除小窗所在的独立任务，而不是让它在后台继续响。

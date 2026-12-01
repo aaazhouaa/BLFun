@@ -41,6 +41,8 @@ fun PlayerSurface(
     var playerViewRef by ui.playerViewRef
     val fullscreen = presentation.fullscreen
     val danmaku = media.danmaku
+    // 小窗只留纯画面：普通弹幕、高赞弹幕、常显进度条都不进画中画。
+    val surfaceOverlaysVisible = danmakuVisible && !presentation.pictureInPicture
     val boosting by ui.boosting
     val boostSpeed by ui.boostSpeed
     val speed by ui.speed
@@ -67,7 +69,7 @@ fun PlayerSurface(
             )
         }
 
-        if (danmakuVisible) {
+        if (surfaceOverlaysVisible) {
             val hot = if (picture.hotDanmakuEnabled && !ui.fsAudioOnly.value) ui.danmakuHit.hotPresentation.value
                 else HotDanmakuPresentation()
             slots.danmaku(danmaku, { ui.frameMs.longValue - btLatencyMs }, playing,
@@ -76,7 +78,7 @@ fun PlayerSurface(
         }
 
         PlayerAlwaysProgress(ui, fullscreen, picture.progressBarMode, picture.accentColor)
-        PlayerHotDanmakuOverlay(ui, fullscreen, picture, danmakuVisible)
+        PlayerHotDanmakuOverlay(ui, fullscreen, picture, surfaceOverlaysVisible)
         if (sponsor != null) {
             PlayerSponsorOverlay(sponsor, fullscreen, picture.accentColor) { segment ->
                 onSkip(segment)
