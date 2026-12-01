@@ -8,6 +8,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.blfun.core.model.comment.CommentItem
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -67,7 +73,14 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
             null
         },
             trailingContent = {
-            CommentPreviewLike(liked, likeCount) { actions.onPreviewLike(reply) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // UP 赞过：放在赞图标左侧（主题色，深色模式自动 69% 不透明度）。
+                if (reply.upLiked) {
+                    UpActionBadge("UP赞过", Modifier.offset(y = (-1).dp))
+                    Spacer(Modifier.width(3.dp))
+                }
+                CommentPreviewLike(liked, likeCount) { actions.onPreviewLike(reply) }
+            }
         },
             // 折叠预览里作者名也是入口：点名字直接进主页，和主评论行一致。
             onPrefixClick = if (reply.mid > 0L) {

@@ -37,6 +37,8 @@ internal fun parseComment(
             isVip = m.optJSONObject("vip")?.optInt("vipStatus", 0) == 1,
         )
     }.orEmpty()
+    val upAction = reply.optJSONObject("up_action")
+    val replyControl = reply.optJSONObject("reply_control")
     return CommentItem(
         rpid = reply.l("rpid"),
         uname = member?.s("uname").orEmpty(),
@@ -55,7 +57,12 @@ internal fun parseComment(
             root = reply.l("root"),
             parent = reply.l("parent"),
             emotes = emotes,
-            ipLocation = reply.optJSONObject("reply_control")?.s("location").orEmpty(),
+            ipLocation = replyControl?.s("location").orEmpty(),
+            // UP 主操作标记：老接口在 up_action，新版在 reply_control.up_like / up_reply。
+            upLiked = upAction?.optBoolean("like", false) == true ||
+                replyControl?.optBoolean("up_like", false) == true,
+            upReplied = upAction?.optBoolean("reply", false) == true ||
+                replyControl?.optBoolean("up_reply", false) == true,
             isVip = member?.optJSONObject("vip")?.optInt("vipStatus", 0) == 1,
             pictures = pictures,
             mentions = mentions,

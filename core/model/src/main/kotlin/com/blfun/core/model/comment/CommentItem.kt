@@ -24,6 +24,8 @@ data class CommentItem(
     val isVip get() = extras.isVip
     val pictures get() = extras.pictures
     val mentions get() = extras.mentions
+    val upLiked get() = extras.upLiked
+    val upReplied get() = extras.upReplied
 }
 
 data class CommentExtras(
@@ -43,4 +45,8 @@ data class CommentExtras(
     val pictures: List<String> = emptyList(),
     /** 评论里 @ 到的人（content.members），用来染色并跳到对方主页。 */
     val mentions: List<CommentMention> = emptyList(),
+    /** UP 主赞过这条评论（up_action.like）。 */
+    val upLiked: Boolean = false,
+    /** UP 主回复过这条评论 / 楼主（up_action.reply）。 */
+    val upReplied: Boolean = false,
 )

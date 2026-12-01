@@ -102,6 +102,22 @@ class CommentMapperTest {
         assertEquals("", parseComment(JSONObject(), 0, false).message)
     }
 
+    @Test fun upActionFlagsAreParsedFromBothFieldSources() {
+        val legacy = parseComment(
+            JSONObject("""{"rpid":1,"up_action":{"like":true,"reply":true},"member":{}}"""), 0, false,
+        )
+        assertTrue(legacy.upLiked)
+        assertTrue(legacy.upReplied)
+        val modern = parseComment(
+            JSONObject("""{"rpid":2,"reply_control":{"up_like":true,"up_reply":false},"member":{}}"""), 0, false,
+        )
+        assertTrue(modern.upLiked)
+        assertFalse(modern.upReplied)
+        val none = parseComment(JSONObject("""{"rpid":3,"member":{}}"""), 0, false)
+        assertFalse(none.upLiked)
+        assertFalse(none.upReplied)
+    }
+
     @Test fun panelEmotesNormalizeLabelsAndDropMissingTextOrImage() {
         val data = JSONObject("""{"packages":[{"emote":[
             {"text":"[ doge ]","url":"https://example.com/doge.png"},

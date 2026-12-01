@@ -68,6 +68,6 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
                 }
             }
         }
-        CommentPreviewLinks(item.replyCount, actions) { progress.value }
+        CommentPreviewLinks(item.replyCount, item.upReplied, actions) { progress.value }
     }
 }

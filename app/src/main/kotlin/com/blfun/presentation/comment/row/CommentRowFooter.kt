@@ -20,6 +20,11 @@ internal fun CommentRowFooter(
         CommentRowMetadata(item, actions.onReply)
         Spacer(Modifier.weight(1f))
         Spacer(Modifier.width(12.dp))
+        // UP 赞过：放在赞图标左侧（主题色，深色模式自动 69% 不透明度）。
+        if (item.upLiked) {
+            UpActionBadge("UP赞过")
+            Spacer(Modifier.width(4.dp))
+        }
         // 点赞：整体略上移
         CommentRowLike(liked, like, actions.onLike)
         Spacer(Modifier.width(10.dp))

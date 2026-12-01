@@ -21,7 +21,7 @@ import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun CommentPreviewLinks(replyCount: Int, actions: CommentPreviewActions, expandedProgress: () -> Float) {
+internal fun CommentPreviewLinks(replyCount: Int, upReplied: Boolean, actions: CommentPreviewActions, expandedProgress: () -> Float) {
     val tint = MiuixTheme.colorScheme.onBackgroundVariant
     Row(
         modifier = Modifier
@@ -38,6 +38,11 @@ internal fun CommentPreviewLinks(replyCount: Int, actions: CommentPreviewActions
             Text("共 $replyCount 条回复", color = tint, fontSize = 12.sp)
             Spacer(Modifier.width(2.dp))
             AppGlyph(MiuixIcons.Basic.ArrowRight, size = 11.dp, tint = tint)
+        }
+        // UP 回复过该评论 / 楼主：放在「共 x 条回复〉」右侧（主题色，深色模式自动 69%）。
+        if (upReplied) {
+            Spacer(Modifier.width(6.dp))
+            UpActionBadge("UP回复过")
         }
         Spacer(Modifier.weight(1f))
         Row(Modifier.commentPreviewLink(actions.onToggleReplies), verticalAlignment = Alignment.CenterVertically) {
