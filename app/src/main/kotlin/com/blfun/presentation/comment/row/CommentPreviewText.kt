@@ -4,6 +4,7 @@ import com.blfun.navigateToSpace
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -50,17 +51,18 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
         },
         ),
         style = EmoteTextStyle(
-            color = colors.onBackground,
-            // 折叠回复的用户名：大会员保持主题色，普通用户和主评论区用户名同一个灰色。
-            prefixColor = if (reply.isVip) colors.primary else colors.onBackgroundVariant,
+            // 楼中楼预览的两条评论不跟随正文 80%，深色下仍固定 69%；浅色不变。
+            color = if (colors.background.luminance() < 0.5f)
+                colors.onBackground.copy(alpha = 0.69f / 0.8f) else colors.onBackground,
+            // 折叠预览的用户名：与是否大会员无关，统一主题色（深色模式 primary 自身已降到 69%）。
+            prefixColor = colors.primary,
             fontSize = CommentTypography.previewBodySize,
             lineHeight = CommentTypography.previewLineHeight,
             prefixFontSize = CommentTypography.previewNameSize,
             fontWeight = FontWeight.Normal,
-            // 评论区不再用「我的」页那支蓝：普通 @ 跟随用户名灰，大会员 @ 用主题色。
-            mentionColor = colors.onBackgroundVariant,
-            // 只有正文确实是「 回复 @某人 :」时，开头的 @ 才是引用目标；直接回复楼主的正文不算。
-            replyTargetMentionColor = if (replyPrefix) colors.onBackgroundVariant else null,
+            // 预览里的 @（含“回复 @某人”）也统一主题色。
+            mentionColor = colors.primary,
+            replyTargetMentionColor = if (replyPrefix) colors.primary else null,
             vipMentionColor = colors.primary,
             trailingWidth = 26.sp,
         ),

@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -74,16 +76,37 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (draft.isEmpty()) {
-                        Text(
-                            text = content.replyName?.let { "回复 @$it：" }
-                                ?: "发一条友善的评论",
-                            color = if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
+                        val placeholderColor =
+                            if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
                                 colors.onBackground.copy(alpha = 0.78f)
-                            } else colors.onBackgroundVariant,
-                            // 和输入态使用同一套字体度量，避免一输入文字就像换了个更细的输入框。
-                            style = ComposerTextStyle,
-                            maxLines = 1,
-                        )
+                            } else colors.onBackgroundVariant
+                        val replyName = content.replyName
+                        if (replyName == null) {
+                            Text(
+                                text = "发一条友善的评论",
+                                color = placeholderColor,
+                                // 和输入态使用同一套字体度量，避免一输入文字就像换了个更细的输入框。
+                                style = ComposerTextStyle,
+                                maxLines = 1,
+                            )
+                        } else {
+                            // 「回复 @某人：」里的用户名用主题色（深色模式 primary 自身已降到 69%）。
+                            Text(
+                                text = androidx.compose.ui.text.buildAnnotatedString {
+                                    withStyle(androidx.compose.ui.text.SpanStyle(color = placeholderColor)) {
+                                        append("回复 @")
+                                    }
+                                    withStyle(androidx.compose.ui.text.SpanStyle(color = colors.primary)) {
+                                        append(replyName)
+                                    }
+                                    withStyle(androidx.compose.ui.text.SpanStyle(color = placeholderColor)) {
+                                        append("：")
+                                    }
+                                },
+                                style = ComposerTextStyle,
+                                maxLines = 1,
+                            )
+                        }
                     }
                     inner()
                 }

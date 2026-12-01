@@ -33,6 +33,9 @@ internal val BrandPinkDeep: Color get() = AppGraph.themePalette?.brandDeep ?: Fa
 /** 深色模式下亮色文字统一降到 69%：纯白在 OLED 黑底上过亮，长时间阅读刺眼。 */
 private const val DarkBrightAlpha = 0.69f
 
+/** 深色模式下 onBackground（正文类文字）单独放到 80%，比其它亮色文字更高一档。 */
+private const val DarkContentAlpha = 0.8f
+
 internal fun hyperLightColors() = miuixLightColorScheme(
     primary = BrandPink,
     onPrimary = Color.White,
@@ -69,7 +72,7 @@ internal fun hyperDarkColors() = miuixDarkColorScheme(
     secondaryVariant = BrandPinkDeep,
     onSecondaryVariant = Color.White.copy(alpha = DarkBrightAlpha),
     background = Color(0xFF000000),
-    onBackground = Color(0xFFF2F2F2).copy(alpha = DarkBrightAlpha),
+    onBackground = Color(0xFFF2F2F2).copy(alpha = DarkContentAlpha),
     onBackgroundVariant = Color(0xFFA6A6A6),
     surface = Color(0xFF000000),
     onSurface = Color(0xFFF2F2F2).copy(alpha = DarkBrightAlpha),
