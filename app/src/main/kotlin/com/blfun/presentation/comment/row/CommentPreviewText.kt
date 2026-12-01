@@ -62,7 +62,7 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
             // 只有正文确实是「 回复 @某人 :」时，开头的 @ 才是引用目标；直接回复楼主的正文不算。
             replyTargetMentionColor = if (replyPrefix) colors.onBackgroundVariant else null,
             vipMentionColor = colors.primary,
-            trailingWidth = if (likeCount > 0) 56.sp else 26.sp,
+            trailingWidth = 26.sp,
         ),
         modifier = Modifier.weight(1f),
         decorations = EmoteTextDecorations(
@@ -74,12 +74,10 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
         },
             trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // UP 赞过：放在赞图标左侧（主题色，深色模式自动 69% 不透明度）。
+                // UP 赞过：放在正文右侧（主题色，深色模式自动 69% 不透明度）。
                 if (reply.upLiked) {
                     UpActionBadge("UP赞过", Modifier.offset(y = (-1).dp))
-                    Spacer(Modifier.width(3.dp))
                 }
-                CommentPreviewLike(liked, likeCount) { actions.onPreviewLike(reply) }
             }
         },
             // 折叠预览里作者名也是入口：点名字直接进主页，和主评论行一致。
