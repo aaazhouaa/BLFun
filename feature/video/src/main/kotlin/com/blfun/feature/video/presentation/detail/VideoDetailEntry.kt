@@ -1,7 +1,7 @@
-package com.aritxonly.bdfun.ui
+package com.blfun.ui
 
 import androidx.compose.foundation.pager.PagerState
-import com.aritxonly.bdfun.feature.video.presentation.observeVideoFeatureState
+import com.blfun.feature.video.presentation.observeVideoFeatureState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue

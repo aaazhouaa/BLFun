@@ -108,13 +108,16 @@ internal class PlaybackSettingsStateHolder(
     private val showFullscreenActionsState =
         stateCell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", true))
 
+    private val showFullscreenQuickActionsState =
+        stateCell("showFullscreenQuickActionsState", prefs.getBoolean("show_fullscreen_quick_actions", true))
+
     private val showCommentCountState =
         stateCell("showCommentCountState", prefs.getBoolean("show_comment_count", true))
     /** 进度条常显模式：0=关闭，1=仅半屏，2=仅全屏，3=永久。 */
 
-    private val progressBarModeState = stateCell("progressBarModeState", prefs.getInt("progress_bar_mode", 0))
+    private val progressBarModeState = stateCell("progressBarModeState", prefs.getInt("progress_bar_mode", 3))
 
-    private val sponsorSkipModeState = stateCell("sponsorSkipModeState", prefs.getInt("sponsor_skip_mode", 1))
+    private val sponsorSkipModeState = stateCell("sponsorSkipModeState", prefs.getInt("sponsor_skip_mode", 2))
 
     private val btLatencyMsState = stateCell("btLatencyMsState", prefs.getInt("bt_latency_ms", 100))
 
@@ -330,6 +333,14 @@ internal class PlaybackSettingsStateHolder(
         set(value) {
             showFullscreenActionsState.value = value
             prefs.edit().putBoolean("show_fullscreen_actions", value).apply()
+        }
+
+    /** 全屏快捷按钮独立开关（BLFun 定制）。 */
+    override var showFullscreenQuickActions: Boolean
+        get() = showFullscreenQuickActionsState.value
+        set(value) {
+            showFullscreenQuickActionsState.value = value
+            prefs.edit().putBoolean("show_fullscreen_quick_actions", value).apply()
         }
 
     /** 详情页「评论」标签是否附带评论数；关闭后只显示「评论」。 */

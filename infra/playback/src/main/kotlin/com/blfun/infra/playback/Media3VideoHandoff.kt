@@ -1,12 +1,12 @@
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 
-package com.aritxonly.bdfun.infra.playback
+package com.blfun.infra.playback
 
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import com.aritxonly.bdfun.core.application.PlaybackVideoOutputMode
-import com.aritxonly.bdfun.core.application.PlaybackVideoTarget
+import com.blfun.core.application.PlaybackVideoOutputMode
+import com.blfun.core.application.PlaybackVideoTarget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 

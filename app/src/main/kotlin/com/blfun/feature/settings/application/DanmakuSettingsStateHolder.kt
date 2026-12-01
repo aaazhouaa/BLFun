@@ -38,9 +38,9 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmPortraitGuardState = stateCell("dmPortraitGuardState", prefs.getBoolean("dm_portrait_guard", false))
 
-    private val dmDedupeState = stateCell("dmDedupeState", prefs.getBoolean("dm_dedupe", true, false))
+    private val dmDedupeState = stateCell("dmDedupeState", prefs.getBoolean("dm_dedupe", true))
 
-    private val dmSubtitleGuardState = stateCell("dmSubtitleGuardState", prefs.getBoolean("dm_subtitle_guard", true, false))
+    private val dmSubtitleGuardState = stateCell("dmSubtitleGuardState", prefs.getBoolean("dm_subtitle_guard", true))
 
     private val dmBlockScrollState = stateCell("dmBlockScrollState", prefs.getBoolean("dm_block_scroll", false))
 
@@ -52,15 +52,15 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmBlockCountState = stateCell("dmBlockCountState", prefs.getBoolean("dm_block_count", false))
 
-    private val dmKeywordFilterState = stateCell("dmKeywordFilterState", prefs.getBoolean("dm_keyword_filter", true, false))
+    private val dmKeywordFilterState = stateCell("dmKeywordFilterState", prefs.getBoolean("dm_keyword_filter", true))
 
     private val dmKeywordsState = stateCell("dmKeywordsState",
         prefs.getStringSet("dm_keywords", emptySet()).orEmpty().toSet(),
     )
 
-    private val hotDanmakuState = stateCell("hotDanmakuState", prefs.getBoolean("hot_danmaku", false, true))
+    private val hotDanmakuState = stateCell("hotDanmakuState", prefs.getBoolean("hot_danmaku", false))
     private val videoInteractionState = stateCell(
-        "videoInteractionState", prefs.getBoolean("video_interaction", false, true),
+        "videoInteractionState", prefs.getBoolean("video_interaction", false),
     )
 
     override var danmakuEnabled: Boolean
