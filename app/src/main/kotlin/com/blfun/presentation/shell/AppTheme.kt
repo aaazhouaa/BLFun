@@ -30,12 +30,12 @@ internal class AppThemePalette(
 internal val BrandPink: Color get() = AppGraph.themePalette?.brand ?: FallbackBrand
 internal val BrandPinkDeep: Color get() = AppGraph.themePalette?.brandDeep ?: FallbackBrand.deepened()
 
-/** 深色模式下亮色文字统一降到 69%：纯白在 OLED 黑底上过亮，长时间阅读刺眼。 */
-private const val DarkBrightAlpha = 0.69f
-/** 深色模式字体不透明度（仅文字槽位；primary 兼作按钮背景，保持 69%）。 */
+/** 深色模式下亮色文字统一降到 80%：纯白在 OLED 黑底上过亮，长时间阅读刺眼。 */
+private const val DarkBrightAlpha = 0.8f
+/** 深色模式字体不透明度（仅文字槽位；primary 兼作按钮背景，同样 80%）。 */
 private const val DarkFontAlpha = 0.8f
 
-/** 深色模式下 onBackground（正文类文字）单独放到 80%，比其它亮色文字更高一档。 */
+/** 深色模式下 onBackground（正文类文字）不透明度。 */
 private const val DarkContentAlpha = 0.8f
 
 internal fun hyperLightColors() = miuixLightColorScheme(

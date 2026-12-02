@@ -90,7 +90,7 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
                                 maxLines = 1,
                             )
                         } else {
-                            // 「回复 @某人：」里的用户名用主题色（深色模式 primary 自身已降到 69%）。
+                            // 「回复 @某人：」里的用户名用主题色（深色模式 primary 自身已降到 80%）。
                             Text(
                                 text = androidx.compose.ui.text.buildAnnotatedString {
                                     withStyle(androidx.compose.ui.text.SpanStyle(color = placeholderColor)) {

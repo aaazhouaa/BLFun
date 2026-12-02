@@ -37,7 +37,7 @@ internal fun CommentRowMessage(item: CommentItem, onSeek: ((Int) -> Unit)? = nul
             lineHeight = CommentTypography.bodyLineHeight,
             fontWeight = FontWeight.Normal,
             // 正文里的 @（含「回复 @某人」）统一主题色，不再区分大会员；
-            // 深色模式下 primary 自身已降到 69%。
+            // 深色模式下 primary 自身已降到 80%。
             mentionColor = colors.primary,
             replyTargetMentionColor = colors.primary,
             vipMentionColor = colors.primary,

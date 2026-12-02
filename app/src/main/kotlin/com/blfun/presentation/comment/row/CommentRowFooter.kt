@@ -18,7 +18,7 @@ internal fun CommentRowFooter(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Spacer(Modifier.weight(1f))
-        // UP 赞过：放在赞图标左侧（主题色，深色模式自动 69% 不透明度）。
+        // UP 赞过：放在赞图标左侧（主题色，深色模式自动 80% 不透明度）。
         if (item.upLiked) {
             UpActionBadge("UP赞过")
             Spacer(Modifier.width(4.dp))

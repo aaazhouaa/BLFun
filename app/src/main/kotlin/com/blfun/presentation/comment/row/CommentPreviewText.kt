@@ -51,10 +51,10 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
         },
         ),
         style = EmoteTextStyle(
-            // 楼中楼预览的两条评论不跟随正文 80%，深色下固定 69%；浅色不变。
+            // 楼中楼预览的两条评论深色下固定 80%；浅色不变。
             color = if (colors.background.luminance() < 0.5f)
-                colors.onBackground.copy(alpha = 0.69f) else colors.onBackground,
-            // 折叠预览的用户名：与是否大会员无关，统一主题色（深色模式 primary 自身已降到 69%）。
+                colors.onBackground.copy(alpha = 0.8f) else colors.onBackground,
+            // 折叠预览的用户名：与是否大会员无关，统一主题色（深色模式 primary 自身已降到 80%）。
             prefixColor = colors.primary,
             fontSize = CommentTypography.previewBodySize,
             lineHeight = CommentTypography.previewLineHeight,
@@ -76,7 +76,7 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
         },
             trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // UP 赞过：放在正文右侧（主题色，深色模式自动 69% 不透明度）。
+                // UP 赞过：放在正文右侧（主题色，深色模式自动 80% 不透明度）。
                 if (reply.upLiked) {
                     UpActionBadge("UP赞过", Modifier.offset(y = (-1).dp))
                 }

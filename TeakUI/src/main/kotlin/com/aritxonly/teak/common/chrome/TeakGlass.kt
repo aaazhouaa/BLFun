@@ -107,7 +107,7 @@ fun TeakGlass(
 /**
  * 玻璃控件里的图标色：浅色近黑、深色近白，与底栏图标同源。
  *
- * 深色直接用主题的 onSurface：它已被统一降到 69%，硬编码纯白会在 OLED 黑底上过亮。
+ * 深色直接用主题的 onSurface：它已被统一降到 80%，硬编码纯白会在 OLED 黑底上过亮。
  */
 @Composable
 fun teakGlassGlyphColor(): Color {

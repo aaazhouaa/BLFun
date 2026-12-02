@@ -99,7 +99,7 @@ internal fun VideoMetadataAuthor(content: VideoMetadataContent, interaction: com
                 .padding(horizontal = 14.dp, vertical = 5.dp),
         ) {
             // 深色下关注按钮底色改为与 Tab 选中指示器一致（onBackground 7.5%），
-            // 未关注时文字/加号走 69% 主题色，已关注走 69% 亮色文字。
+            // 未关注时文字/加号走 80% 主题色，已关注走 80% 亮色文字。
             if (!followed) AppGlyph(MiuixIcons.Add, if (dark) colors.primary else colors.onPrimary, size = 12.dp)
             Text(
                 text = if (followed) "已关注" else "关注",

@@ -32,9 +32,9 @@ internal fun rememberMainBottomNavigationVisual(
         if (tabBarCovered) 0f else 1f,
         UiSwapDurationMs,
     )
-    // 品牌色分支走色板 primary：浅色下与 BrandPink 等价，深色下自动应用 69% 不透明度。
+    // 品牌色分支走色板 primary：浅色下与 BrandPink 等价，深色下自动应用 80% 不透明度。
     val barSelectedColor = if (settings.colorStyle == 1) {
-        // 深色下跟随主题的亮色文字槽位（已统一降到 69%），纯白在 OLED 上过亮。
+        // 深色下跟随主题的亮色文字槽位（已统一降到 80%），纯白在 OLED 上过亮。
         if (dark) MiuixTheme.colorScheme.onSurfaceContainer else Color(0xFF1B1C1F)
     } else {
         MiuixTheme.colorScheme.primary

@@ -22,7 +22,7 @@ internal fun HomeTopBarRight(content: HomeTopBarContent, search: HomeTopBarSearc
     val recipe = material.recipe
     val backdrop = material.backdrop
     val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
-    // 主题色图标走色板 primary：深色下会自动应用 69% 不透明度。
+    // 主题色图标走色板 primary：深色下会自动应用 80% 不透明度。
     val messageTint = MiuixTheme.colorScheme.primary
     if (searchActive) return
     if (classic) {

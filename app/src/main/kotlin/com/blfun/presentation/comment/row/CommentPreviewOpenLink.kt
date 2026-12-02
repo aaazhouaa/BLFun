@@ -39,7 +39,7 @@ internal fun CommentPreviewLinks(replyCount: Int, upReplied: Boolean, actions: C
             Spacer(Modifier.width(2.dp))
             AppGlyph(MiuixIcons.Basic.ArrowRight, size = 11.dp, tint = tint)
         }
-        // UP 回复过该评论 / 楼主：放在「共 x 条回复〉」右侧（主题色，深色模式自动 69%）。
+        // UP 回复过该评论 / 楼主：放在「共 x 条回复〉」右侧（主题色，深色模式自动 80%）。
         if (upReplied) {
             Spacer(Modifier.width(6.dp))
             UpActionBadge("UP回复过")

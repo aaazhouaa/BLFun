@@ -8,7 +8,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 「UP赞过」/「UP回复过」标记：主题色文字。
- * 深色模式下色板 primary 已自动降到 69% 不透明度（AppTheme 的 DarkBrightAlpha）。
+ * 深色模式下色板 primary 已自动降到 80% 不透明度（AppTheme 的 DarkBrightAlpha）。
  */
 @Composable
 internal fun UpActionBadge(text: String, modifier: Modifier = Modifier) {
