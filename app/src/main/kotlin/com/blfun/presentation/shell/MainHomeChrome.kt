@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.blfun.feature.home.presentation.pullRefreshReveal
 import com.blfun.feature.settings.presentation.SettingsBindings
 import com.blfun.ui.HomePullIndicator
 import com.blfun.ui.HomeTopBarHeight
@@ -53,11 +54,12 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainHomeChrome(
     val cinemaState = if (ui.homeSection == 4) AppGraph.cinemaPageState else null
     val pullRefreshing = liveState?.refreshing ?: popularState?.refreshing
         ?: bangumiState?.refreshing ?: cinemaState?.refreshing ?: homeFeed.refreshing
-    // 下滑位移只在绘制阶段读：拖动期间不再让整块顶栏逐帧重组。
-    val pullOffsetDp = remember(liveState, popularState, bangumiState, cinemaState, homeFeed) {
+    // 淡入按各自页面的下拉进度归一化：各段阈值不同，过阈值时才显满。
+    // 只在绘制阶段读：拖动期间不再让整块顶栏逐帧重组。
+    val pullFraction = remember(liveState, popularState, bangumiState, cinemaState, homeFeed) {
         androidx.compose.runtime.derivedStateOf {
-            liveState?.pullOffsetDp ?: popularState?.pullOffsetDp
-                ?: bangumiState?.pullOffsetDp ?: cinemaState?.pullOffsetDp ?: homeFeed.pullOffsetDp
+            liveState?.pullFraction ?: popularState?.pullFraction
+                ?: bangumiState?.pullFraction ?: cinemaState?.pullFraction ?: homeFeed.pullFraction
         }
     }
 
@@ -93,18 +95,15 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainHomeChrome(
     }
     if (showHomeIndicator) {
         // 下拉刷新指示器：独立覆盖层，挂在 App 层，探出顶栏也不会被裁掉。
-        // 透明度直接由下拉位移决定：位移 58dp 开始淡入、84dp 全显；
-        // 卡片在位移 <46dp 时才会撞到小电视，因此永远追不上。
-        // 显隐只在越过阈值的那一刻重组一次，淡入与位移仍在绘制阶段按帧读取。
-        val indicatorVisible by androidx.compose.runtime.remember(pullOffsetDp) {
-            androidx.compose.runtime.derivedStateOf {
-                ((pullOffsetDp.value - 58f) / 26f) > 0.005f
-            }
+        // 透明度由下拉进度决定（前 55% 不出现、过阈值全显）：以进度而不是绝对 dp 计算，
+        // 各段阈值不同也不会错位。显隐只在越过阈值的那一刻重组一次，淡入仍在绘制阶段按帧读取。
+        val indicatorVisible by androidx.compose.runtime.remember(pullFraction) {
+            androidx.compose.runtime.derivedStateOf { pullRefreshReveal(pullFraction.value) > 0.005f }
         }
         if (pullRefreshing || indicatorVisible) {
             HomePullIndicator(
                 reveal = {
-                    if (pullRefreshing) 1f else ((pullOffsetDp.value - 58f) / 26f).coerceIn(0f, 1f)
+                    if (pullRefreshing) 1f else pullRefreshReveal(pullFraction.value)
                 },
                 animated = pullRefreshing,
                 modifier = Modifier

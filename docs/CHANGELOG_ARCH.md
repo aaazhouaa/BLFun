@@ -4,6 +4,16 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-02 下拉小电视显隐跟随阈值 + 「上次浏览到这里」样式调整
+
+- **下拉小电视（小电视 GIF 指示器）显隐改为按进度归一化**：
+  - 新增 `pullRefreshReveal(fraction)`（`feature/home/.../PullRefresh.kt`）：下拉前 55% 不出，之后线性淡入到阈值处全显。
+  - 调用点（`MainHomeChrome`、`FeedIndicators`、`HomePullRefreshBox`）不再用写死的 `(dp - 58) / 26`，改为读各页已按自身阈值归一化的 `pullFraction`，与 `thresholdPx` 联动。
+  - 背景：推荐页阈值由 88dp 改为 50dp（`c1c7ef6e`）后，淡入区间仍是旧的 58→84dp，拖动过程中小电视永远显不出来，只有松手进入 refreshing 才靠 1f 硬显。
+  - 顺带清掉因此无人读取的 `pullOffsetDp`（`HomeFeedState`、`FeedState`、`LivePageStateHolder`、`PopularPageStateHolder`、`BangumiPageStateHolder`）与对应 `onPull` 赋值。
+- **「上次浏览到这里」分割线文字**：13.5sp/常规 → 12.5sp/加粗斜体；Row 加 `padding(vertical = 4.dp)`，与网格 12dp 间距叠成上下各 16dp。
+- 验证：静态自查 + `rg` 确认无残留 `58f / 26f` 与 `pullOffsetDp` 引用；未做构建与装机验证。
+
 ## 2026-12-02 修复深色模式下应用内跳转的首帧闪白
 
 - **根因**：`android:windowBackground` 只跟随系统深浅色，而 App 内可以强制深色 / 浅色（`settings.darkMode`）。两者不一致时，新开的 Activity 在 Compose 画出第一帧之前会先露一帧系统底色。此前只有 `MainActivity` 在代码里按 App 设置铺过窗口背景，其余 Activity（含评论区链接打开的 `VideoActivity`）都会闪白。

@@ -178,9 +178,8 @@ private fun rememberBangumiPullSession(
             density = density,
             onThreshold = pullHaptic,
             currentOffset = { ui.offset },
-            onPull = { px, dp, fraction ->
+            onPull = { px, _, fraction ->
                 ui.offset = px
-                state.pullOffsetDp = dp
                 state.pullFraction = fraction
             },
             // 与直播/推荐页一致：传原始 canScrollBackward，别在调用处再取反。

@@ -157,9 +157,8 @@ private fun rememberPopularPullSession(
             density = density,
             onThreshold = pullHaptic,
             currentOffset = { ui.offset },
-            onPull = { px, dp, fraction ->
+            onPull = { px, _, fraction ->
                 ui.offset = px
-                state.pullOffsetDp = dp
                 state.pullFraction = fraction
             },
             canScrollBackward = { state.gridState.canScrollBackward },

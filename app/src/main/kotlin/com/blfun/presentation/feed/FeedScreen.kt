@@ -251,9 +251,8 @@ private fun rememberFeedPullUi(state: FeedState, loggedIn: Boolean): FeedPullUi 
         density = density,
         onThreshold = pullHaptic,
         currentOffset = { pull.pull },
-        onPull = { px, dp, fraction ->
+        onPull = { px, _, fraction ->
             pull.pull = px
-            state.pullOffsetDp = dp
             state.pullFraction = fraction
         },
         canScrollBackward = { state.listState.canScrollBackward },

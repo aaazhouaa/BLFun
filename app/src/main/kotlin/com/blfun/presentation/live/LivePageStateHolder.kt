@@ -45,7 +45,6 @@ internal class LivePageStateHolder(private val repository: LiveDiscoverRepositor
     var error by mutableStateOf<String?>(null)
         private set
     var pullFraction by mutableFloatStateOf(0f)
-    var pullOffsetDp by mutableFloatStateOf(0f)
     /** 外部刷新请求（再次点击底栏当前页）：页面据此先回顶、再拉刷新，与推荐页同一时序。 */
     var refreshRequest by mutableIntStateOf(0)
         private set

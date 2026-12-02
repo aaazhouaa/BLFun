@@ -15,6 +15,15 @@ import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.delay
 
 /**
+ * 小电视的显隐进度（0..1）：入参是各页自己的下拉进度（0..1，已按各自阈值归一化）。
+ *
+ * 前 55% 不出现，之后淡入到阈值处全显：这样阈值改大改小，出现时机都跟着一起走，
+ * 不会出现「已经触发刷新了、小电视还没显满」的错位。
+ */
+fun pullRefreshReveal(fraction: Float): Float =
+    ((fraction - 0.55f) / 0.45f).coerceIn(0f, 1f)
+
+/**
  * 推荐 / 直播 / 番剧 / 动态共用的下拉刷新会话（"小电视"那一套手势）。
  *
  * 之前四个页面各有一份几乎相同的 HomePullSession / DiscoverPullSession / FeedPullSession，

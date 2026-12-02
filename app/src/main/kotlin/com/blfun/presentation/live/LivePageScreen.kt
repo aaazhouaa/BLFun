@@ -108,9 +108,8 @@ private fun rememberLivePullSession(
             density = density,
             onThreshold = pullHaptic,
             currentOffset = { ui.offset },
-            onPull = { px, dp, fraction ->
+            onPull = { px, _, fraction ->
                 ui.offset = px
-                state.pullOffsetDp = dp
                 state.pullFraction = fraction
             },
             // 这里传的是「网格自己能不能往回滚」，内部已经写了取反，不要再取反一次。

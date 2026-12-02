@@ -36,8 +36,7 @@ internal class PopularPageStateHolder(private val repository: PopularRepository)
         private set
     var refreshRequest by mutableIntStateOf(0)
         private set
-    /** 下拉位移，供 App 层的小电视读取；与推荐页同一份字段。 */
-    var pullOffsetDp by mutableFloatStateOf(0f)
+    /** 下拉进度（0..1，已按本页阈值归一化），供 App 层的小电视读取；与推荐页同一份字段。 */
     var pullFraction by mutableFloatStateOf(0f)
 
     private var page = 0

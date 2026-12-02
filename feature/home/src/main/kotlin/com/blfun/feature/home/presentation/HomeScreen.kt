@@ -35,9 +35,8 @@ fun HomeScreen(
         density = density,
         onThreshold = pullHaptic,
         currentOffset = { ui.pullOffset },
-        onPull = { px, dp, fraction ->
+        onPull = { px, _, fraction ->
             ui.pullOffset = px
-            state.pullOffsetDp = dp
             state.pullFraction = fraction
         },
         canScrollBackward = { state.gridState.canScrollBackward },
