@@ -67,11 +67,11 @@ internal fun CommentRowAuthor(item: CommentItem) {
         Spacer(Modifier.height(1.dp))
         Text(
             // 今年显示 MM-dd，非今年显示 yyyy-MM-dd；放在用户名下面，左对齐。
-            // IP 跟在日期后面，用「 · 」分隔。
+            // 属地跟在日期后面，用「 · 」分隔。
             text = buildString {
                 append(com.blfun.core.common.formatCommentDate(item.ctime))
                 if (item.ipLocation.isNotBlank() && com.blfun.feature.settings.presentation.LocalSettingsBindings.current.showIpLocation) {
-                    append(" · IP")
+                    append(" · ")
                     append(item.ipLocation.removePrefix("IP属地").trimStart('：', ':', ' '))
                 }
             },
