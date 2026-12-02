@@ -42,7 +42,7 @@ enum class TeakDesign {
 }
 
 /** 排列与材质独立，避免新排列复制整套现代设计。 */
-enum class TeakLayout(val hasBottomSearch: Boolean, val edgeNavigation: Boolean) {
-    Floating(false, false),
-    Edge(false, true);
+enum class TeakLayout(val edgeNavigation: Boolean) {
+    Floating(false),
+    Edge(true);
 }

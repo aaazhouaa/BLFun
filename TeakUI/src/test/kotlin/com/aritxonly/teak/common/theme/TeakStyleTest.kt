@@ -10,13 +10,9 @@ class TeakStyleTest {
     @Test fun persistedStylesKeepTheirDesignAndLayout() {
         val official = TeakStyle.fromStoredValue(0)
         val classic = TeakStyle.fromStoredValue(1)
-        val hyper = TeakStyle.fromStoredValue(2)
-        assertSame(official.design, hyper.design)
-        assertNotEquals(official.layout, hyper.layout)
-        assertTrue(hyper.layout.hasBottomSearch)
-        assertFalse(official.layout.hasBottomSearch)
+        assertNotEquals(official.design, classic.design)
         assertTrue(classic.layout.edgeNavigation)
-        assertFalse(hyper.layout.edgeNavigation)
+        assertFalse(official.layout.edgeNavigation)
         assertSame(TeakStyle.Official, TeakStyle.fromStoredValue(-1))
     }
 
