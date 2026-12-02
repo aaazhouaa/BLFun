@@ -7,9 +7,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+/**
+ * 把在头像行上横划产生的位移截在这一行里，不再带动上下左右的页面。
+ *
+ * 头像行是横向 LazyRow，外层依次是纵向动态列表（挂着下拉刷新）和「全部 / 视频 / 番剧」pager。
+ * 它一旦进入拖动，纵向分量会在 pre 阶段被下拉刷新收去（列表在顶部时按 0.6 阻尼拉开），
+ * 主轴用不掉的横向剩余量则在 post 阶段冒给 pager，把整段分类翻走。两个方向都要拦。
+ *
+ * 纯纵向拖动不会让 LazyRow 进入拖动，压根不派发这两个阶段，
+ * 所以纵向滚动、下拉刷新和 UP 页退出拖拽都不受影响。
+ */
+internal val FeedAvatarRowGestureIsolation = object : NestedScrollConnection {
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+        if (source == NestedScrollSource.UserInput) Offset(0f, available.y) else Offset.Zero
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        available
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity = available
+}
 
 /**
  * 普通动态页的头像卡片：圆角矩形底 + 横向头像行。
@@ -36,7 +61,8 @@ internal fun FeedAvatarCard(
     Box(
         modifier.fillMaxWidth()
             .clip(TeakUiStyle.design.cardShape(ContinuousCornerShape(18.dp)))
-            .background(colors.surfaceContainer),
+            .background(colors.surfaceContainer)
+            .nestedScroll(FeedAvatarRowGestureIsolation),
     ) {
         FeedAvatarRow(
             state = state,
