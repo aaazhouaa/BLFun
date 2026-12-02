@@ -156,6 +156,8 @@ class SettingsMigrationTest {
             assertFalse(state.hotDanmakuEnabled)
             // 进度条常显默认「永久显示」。
             assertEquals(3, state.progressBarMode)
+            // 全屏显示互动按钮默认关闭。
+            assertFalse(state.showFullscreenActions)
             // 迁移不应把 blur / dynamic_auto_play / sponsor_skip_mode 写成旧默认值。
             assertFalse(prefs.contains("blur"))
             assertFalse(prefs.contains("dynamic_auto_play"))

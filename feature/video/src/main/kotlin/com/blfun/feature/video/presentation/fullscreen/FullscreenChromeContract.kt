@@ -12,7 +12,7 @@ data class FullscreenIconAssets(
 data class FullscreenAppearance(
     val accentColor: Color, val icons: FullscreenIconAssets,
     val showActions: Boolean, val showViewerCount: Boolean, val showTime: Boolean,
-    /** 听视频 / 稍后再看 / 小窗播放 / 投屏 四个快捷按钮是否显示在顶栏；关闭时回「更多」面板。 */
+    /** 小窗播放 / 听视频 / 稍后再看 / 投屏 四个快捷按钮是否显示在顶栏；关闭时回「更多」面板。 */
     val showQuickActions: Boolean = true,
 )
 

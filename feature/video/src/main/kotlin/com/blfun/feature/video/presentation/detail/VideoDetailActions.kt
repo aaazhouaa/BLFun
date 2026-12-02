@@ -100,8 +100,7 @@ class VideoDetailViewActions(
     }
     fun toggleFavorite() {
         if (detail == null || !ensureLogin()) return
-        if (!favorited) favSheet = true
-        else performInteraction { interactionController.removeFavorites() }
+        favSheet = true
     }
     fun tripleAction() = performInteraction { interactionController.tripleAction() }
     fun toggleFolder(folderId: Long) = performInteraction { interactionController.toggleFolder(folderId) }

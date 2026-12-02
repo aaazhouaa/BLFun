@@ -18,7 +18,7 @@ internal class PlaybackFullscreenSettings(
         flag(prefs, "show_fullscreen_time", cell("showFullscreenTimeState", prefs.getBoolean("show_fullscreen_time", true)))
 
     val showActions: ReadWriteProperty<Any?, Boolean> =
-        flag(prefs, "show_fullscreen_actions", cell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", true)))
+        flag(prefs, "show_fullscreen_actions", cell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", false)))
 
     val showQuickActions: ReadWriteProperty<Any?, Boolean> = flag(
         prefs, "show_fullscreen_quick_actions",

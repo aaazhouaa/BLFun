@@ -106,7 +106,7 @@ internal class PlaybackSettingsStateHolder(
     private val showFullscreenTimeState = stateCell("showFullscreenTimeState", prefs.getBoolean("show_fullscreen_time", true))
 
     private val showFullscreenActionsState =
-        stateCell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", true))
+        stateCell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", false))
 
     private val showFullscreenQuickActionsState =
         stateCell("showFullscreenQuickActionsState", prefs.getBoolean("show_fullscreen_quick_actions", true))

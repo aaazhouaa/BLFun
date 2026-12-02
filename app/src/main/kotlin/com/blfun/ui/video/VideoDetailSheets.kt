@@ -35,7 +35,7 @@ internal fun VideoDetailSheets(
 
     // 收藏夹勾选只在面板内暂存：点「完成」才一次提交，取消/关闭不写服务器。
     var stagedFolders by remember { mutableStateOf<Set<Long>>(emptySet()) }
-    LaunchedEffect(ui.favSheet.value) {
+    LaunchedEffect(ui.favSheet.value, interaction.favoritesLoaded) {
         if (ui.favSheet.value) stagedFolders = interaction.folderIds
     }
     // 新建收藏夹：创建成功后勾选新夹，用户直接点「完成」就能收进新夹。
@@ -72,6 +72,8 @@ internal fun VideoDetailSheets(
             }
         },
         onConfirm = { actions.applyFolders(stagedFolders) },
+        confirmEnabled = if (!interaction.favorited) stagedFolders.isNotEmpty() else true,
+        confirmText = if (interaction.favorited && stagedFolders.isEmpty()) "取消收藏" else "完成",
         onCreateFolder = { ui.favCreateSheet.value = true },
         maxBodyHeight = sheetMaxHeight,
     )

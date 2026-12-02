@@ -30,7 +30,7 @@ fun MorePanel(
     ) {
         PanelHeader("更多", onClose)
         Spacer(Modifier.height(14.dp))
-        // 听视频/稍后再看/小窗播放/投屏只在顶栏快捷图标关掉时回收到这里：
+        // 小窗播放/听视频/稍后再看/投屏只在顶栏快捷图标关掉时回收到这里：
         // 顶栏还显示着的时候重复挂一份只是噪音。
         if (quickActionsNeedMorePanelFallback(showQuickActions)) {
             FullscreenMoreQuickActions(actions, onClose)
@@ -45,6 +45,10 @@ fun MorePanel(
 @Composable
 private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
+        MoreIconRow(label = "小窗播放", glyph = { PipGlyph() }) {
+            actions.onPictureInPicture()
+            onClose()
+        }
         MoreIconRow(label = "听视频", glyph = { HeadphoneGlyph() }) {
             // 和顶栏一致：进入听视频时顺便打开后台播放。
             actions.onBackgroundPlayChanged(true)
@@ -53,10 +57,6 @@ private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -
         }
         MoreIconRow(label = "稍后再看", glyph = { WatchLaterGlyph() }) {
             actions.onAddWatchLater()
-            onClose()
-        }
-        MoreIconRow(label = "小窗播放", glyph = { PipGlyph() }) {
-            actions.onPictureInPicture()
             onClose()
         }
         MoreIconRow(label = "投屏", glyph = { CastGlyph() }) {

@@ -4,6 +4,34 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-02 全屏快捷操作顺序调整 + 缩小不暂停 + 取消收藏弹出列表
+
+- **全屏快捷操作顺序**：由「听视频、稍后再看、小窗播放、投屏」修改为「小窗播放、听视频、稍后再看、投屏」，同步调整：
+  - `FullscreenHeaderActions.kt`（顶栏快捷栏图标排布）
+  - `FullscreenMorePanel.kt`（顶栏关闭快捷操作时的「更多」面板兜底项顺序）
+  - `FullscreenChromeContract.kt` 与 `SettingsRepository.kt` 注释同步
+- **竖屏上滑缩小到最小时不暂停与交互优化**：
+  - `VideoInlineLayout.kt` 中 `ReconcileVideoCollapse` 将收起暂停判断的 `autoPauseEnabled` 改为 `false`，上滑折叠缩小到最小时播放器保持继续播放，展开时不再执行自动重播逻辑。
+  - `VideoCollapseOverlay.kt` 与 `VideoDetailLayout.kt` 联动增加播放中状态判断：缩小到最小时，若视频仍在播放中，悬浮操作栏原「立即播放」文案与图标智能切换为「展开画面」（使用 `ExpandLess` 图标）；若被用户手动暂停，则保持原「立即播放」文案与播放图标。
+- **取消收藏逻辑改为弹出收藏列表与按钮状态/文案智能联动**：
+  - `VideoDetailActions.kt` 的 `toggleFavorite()` 移除已收藏时直接调 `interactionController.removeFavorites()` 的逻辑，改为一律弹出收藏列表面板（`favSheet = true`），由用户在已勾选的列表中自行取消勾选并点击保存。
+  - `VideoDetailSheets.kt` 将 `stagedFolders` 的初始同步挂钩到 `(ui.favSheet.value, interaction.favoritesLoaded)`，确保面板弹出且网络加载完毕后正确呈现当前视频所在的收藏夹勾选状态。
+  - `FavoriteFolderSheet.kt` 与 `VideoDetailSheets.kt` 增加 `confirmEnabled` 与 `confirmText` 参数：
+    - **添加收藏场景**（`!interaction.favorited`）：未勾选任何文件夹时底栏按钮置灰不可点（`confirmEnabled = false`），勾选至少一个文件夹后高亮点亮为「完成」。
+    - **取消收藏场景**（`interaction.favorited`）：已勾选状态下显示「完成」；若用户将勾选的文件夹全部取消（`stagedFolders.isEmpty()`），底栏按钮保持高亮点亮，并将文本切换为「取消收藏」，点击后提交移除全部收藏。
+
+
+## 2026-12-02 「全屏显示互动按钮」默认改为关闭
+
+- `show_fullscreen_actions` 默认值 `true` → `false`，多处同步：
+  - `PlaybackSettingsStateHolder.kt:109` 的 `prefs.getBoolean("show_fullscreen_actions", false)`
+  - `PlaybackFullscreenSettings.kt:21` 的 `prefs.getBoolean("show_fullscreen_actions", false)`
+  - `app/src/main/assets/settings-index.json`
+  - `docs/settings-organizer/catalog.js`
+- 测试：`SettingsRoundTripTest` 的 `showFullscreenActions` 默认值用例调整为 `(false, true, ...)`；`SettingsMigrationTest.freshInstallUsesNewDefaultsWithoutBeingOverwrittenByMigrations` 追加 `assertFalse(state.showFullscreenActions)`。
+- 只改默认值，不影响老用户：已存过 `show_fullscreen_actions` 的用户沿用既有选择，未新增 SharedPreferences 强制写入。
+- 验证：`:app:testDebugUnitTest --tests "com.blfun.feature.settings.application.SettingsRoundTripTest" --tests "com.blfun.feature.settings.application.SettingsMigrationTest"` 运行通过。
+
 ### 2026-11-30 楼中楼统一输入框 / 输入文字淡入淡出 / 开始页播放设置 / 直播弹幕字号独立
 
 - 楼中楼不再有独立输入框：`CommentThreadComposer`、`CommentThreadTextField` 已删除，回复统一写入 `page.replyTarget`（根固定为楼中楼根评论、父为被回复者），由主评论区 composer（`CommentReplyBar`）负责草稿、表情、发送。发送成功且对应根评论的楼中楼展开时，`CommentPageEffects` 会 `replies.reload()` 一次，保证刚发的回复可见。

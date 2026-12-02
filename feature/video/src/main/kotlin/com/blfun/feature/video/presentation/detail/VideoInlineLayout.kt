@@ -149,7 +149,7 @@ private fun ReconcileVideoCollapse(
             collapseRangePx = collapseRangePx,
         )
     }
-    // 收起浏览时自动暂停，展开后只恢复本功能触发的暂停。
+    // 收起浏览时不自动暂停，保持播放。
     val pauseState = remember(activeBvid) { CollapsePauseStateHolder() }
     LaunchedEffect(playing) {
         if (playing) pauseState.paused = false
@@ -164,7 +164,7 @@ private fun ReconcileVideoCollapse(
     LaunchedEffect(collapsedForAutoPause, collapseEnabled) {
         when {
             shouldAutoPauseOnPlayerCollapse(
-                autoPauseEnabled = true,
+                autoPauseEnabled = false,
                 isPlayerCollapsed = collapsedForAutoPause,
                 isPlaying = playing,
             ) -> {
@@ -172,7 +172,7 @@ private fun ReconcileVideoCollapse(
                 host.pauseAll()
             }
             shouldAutoResumeOnPlayerExpand(
-                autoPauseEnabled = true,
+                autoPauseEnabled = false,
                 isPlayerCollapsed = collapsedForAutoPause,
                 wasAutoPausedByCollapse = pauseState.paused,
             ) -> {

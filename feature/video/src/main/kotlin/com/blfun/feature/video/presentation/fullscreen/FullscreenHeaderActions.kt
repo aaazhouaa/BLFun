@@ -23,10 +23,10 @@ import com.aritxonly.teak.common.icons.LucideIcons
 /*
  * 全屏顶栏右上角的两组按钮：
  * 互动（点赞 / 评论 / 收藏 / 分享）受「全屏显示互动按钮」控制，
- * 快捷（听视频 / 稍后再看 / 小窗播放 / 投屏）受「全屏显示快捷按钮」控制。
+ * 快捷（小窗播放 / 听视频 / 稍后再看 / 投屏）受「全屏显示快捷按钮」控制。
  *
- * 两组都开时按列对齐——点赞下方是听视频、评论下方是稍后再看、
- * 收藏下方是小窗播放、分享下方是投屏；只开其中一组时那组独占互动行。
+ * 两组都开时按列对齐——点赞下方是小窗播放、评论下方是听视频、
+ * 收藏下方是稍后再看、分享下方是投屏；只开其中一组时那组独占互动行。
  * 「更多」恒定显示：它是画面尺寸、色觉辅助等设置面板的唯一入口（issue #154）。
  */
 
@@ -110,14 +110,14 @@ internal fun FullscreenHeaderActions(
     }
 }
 
-/** 听视频 / 稍后再看 / 小窗播放 / 投屏，列间距与互动行一致。 */
+/** 小窗播放 / 听视频 / 稍后再看 / 投屏，列间距与互动行一致。 */
 @Composable
 private fun QuickActionsRow(actions: FullscreenActions, startAudioMode: () -> Unit) {
+    QuickActionSlot(label = "小窗播放", onClick = actions.onPictureInPicture) { PipGlyph() }
+    Spacer(Modifier.width(ActionGap))
     QuickActionSlot(label = "听视频", onClick = startAudioMode) { HeadphoneGlyph() }
     Spacer(Modifier.width(ActionGap))
     QuickActionSlot(label = "稍后再看", onClick = actions.onAddWatchLater) { WatchLaterGlyph() }
-    Spacer(Modifier.width(ActionGap))
-    QuickActionSlot(label = "小窗播放", onClick = actions.onPictureInPicture) { PipGlyph() }
     Spacer(Modifier.width(ActionGap))
     QuickActionSlot(label = "投屏", onClick = actions.onCast) { CastGlyph() }
 }

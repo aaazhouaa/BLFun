@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.extended.ExpandLess
 
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
@@ -35,6 +36,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
     onHome: () -> Unit,
     /** 横屏视频收起时画面隐藏，需要遮罩；竖屏视频最小态仍全宽显示，不遮。 */
     hidesPicture: Boolean = true,
+    playing: Boolean = false,
 ) {
     // 随着收起进度给整个播放器盖一层遮罩；收满时完全不透明。
     // 深色模式用 #262626 的深灰替代主题色，避免收起态整块发粉；浅色仍用主题强调色。
@@ -62,7 +64,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
     val collapsedPlayAlpha = (((collapseProgress - revealFrom) / (1f - revealFrom)).coerceIn(0f, 1f)) *
         (if (darkTheme && hidesPicture) 0.69f else 1f)
     if (!fullscreen && collapsedPlayAlpha > 0.01f) {
-        CollapsedChromeBar(statusTop, collapsedPlayAlpha, playIcon, onRestorePlay, onBack, onHome,
+        CollapsedChromeBar(statusTop, collapsedPlayAlpha, playIcon, playing, onRestorePlay, onBack, onHome,
             floating = !hidesPicture)
     }
 }
@@ -70,7 +72,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
 /** 收起态顶栏：中间恢复播放，左侧返回 + 回首页，三个入口共用同一行。 */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
-    statusTop: Dp, alpha: Float, playIcon: Int,
+    statusTop: Dp, alpha: Float, playIcon: Int, playing: Boolean,
     onRestorePlay: () -> Unit, onBack: () -> Unit, onHome: () -> Unit,
     /** 竖屏最小态：画面可见，工具栏做成半透明悬浮条（PiliPlus 悬浮工具栏）。 */
     floating: Boolean,
@@ -108,12 +110,20 @@ private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
                 modifier = Modifier.size(18.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                // 和播放器控件同一个播放图标（TeakIcon.PlayerPlay），无底色、纯白。
-                PlayGlyph(playIcon, tint = Color.White, size = 16.dp)
+                if (playing) {
+                    Icon(
+                        imageVector = MiuixIcons.ExpandLess,
+                        contentDescription = "展开画面",
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp),
+                    )
+                } else {
+                    PlayGlyph(playIcon, tint = Color.White, size = 16.dp)
+                }
             }
             Spacer(Modifier.width(7.dp))
             Text(
-                text = "立即播放",
+                text = if (playing) "展开画面" else "立即播放",
                 color = Color.White,
                 fontSize = 15.sp,
             )

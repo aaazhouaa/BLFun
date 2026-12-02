@@ -278,3 +278,5 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-11-30 | 弹幕「固定」默认开启（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 「弹幕计数」默认关闭（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-01 | 「进度条常显」默认改为永久显示（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-02 | 「全屏显示互动按钮」默认改为关闭（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-02 | 全屏快捷操作顺序（小窗/听视频/稍后再看/投屏）+ 缩小不暂停 + 取消收藏弹出列表 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

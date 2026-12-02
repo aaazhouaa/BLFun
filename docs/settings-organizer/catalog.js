@@ -207,7 +207,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "show_fullscreen_actions",
             "type": "switch",
             "title": "全屏显示互动按钮",
-            "default": true
+            "default": false
           },
           {
             "pref_name": "show_fullscreen_quick_actions",

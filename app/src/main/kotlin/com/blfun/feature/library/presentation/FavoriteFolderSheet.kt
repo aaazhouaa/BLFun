@@ -63,6 +63,8 @@ internal fun FavoriteFolderSheet(
     onSelect: (Long) -> Unit,
     /** 非 null 时「完成」只提交一次；视频页收藏用它做“选完再保存”。 */
     onConfirm: (() -> Unit)? = null,
+    confirmEnabled: Boolean = true,
+    confirmText: String = "完成",
     maxBodyHeight: androidx.compose.ui.unit.Dp? = null,
     /** 非 null 时标题栏旁显示「新建」，点开新建收藏夹对话框。 */
     onCreateFolder: (() -> Unit)? = null,
@@ -88,10 +90,11 @@ internal fun FavoriteFolderSheet(
             }
         },
         bottomBar = {
-            Button(onClick = onConfirm ?: onDismiss, enabled = !busy,
+            val canConfirm = !busy && confirmEnabled
+            Button(onClick = onConfirm ?: onDismiss, enabled = canConfirm,
                 colors = ButtonDefaults.buttonColorsPrimary(), cornerRadius = 20.dp,
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                Text(if (busy) "正在保存…" else "完成", color = MiuixTheme.colorScheme.onPrimary)
+                Text(if (busy) "正在保存…" else confirmText)
             }
         },
     ) { padding ->
