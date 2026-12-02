@@ -4,6 +4,20 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-02 修复深色模式下应用内跳转的首帧闪白
+
+- **根因**：`android:windowBackground` 只跟随系统深浅色，而 App 内可以强制深色 / 浅色（`settings.darkMode`）。两者不一致时，新开的 Activity 在 Compose 画出第一帧之前会先露一帧系统底色。此前只有 `MainActivity` 在代码里按 App 设置铺过窗口背景，其余 Activity（含评论区链接打开的 `VideoActivity`）都会闪白。
+- **修复**：把「按 App 深浅色铺首帧窗口背景」上提到 [BLFunActivity.onCreate]，颜色直接取页面真正使用的色板（`hyperDarkColors()` / `hyperLightColors()` 的 `background`），避免首帧与内容之间再跳一次色。`:app` 内所有 Activity 都继承这个基类，一处覆盖全部入口。
+- **同步收口**：
+  - `AppGraph.ensure` 与 `LogCollector.init` 一并提到基类（日志仍在依赖装配之前），删除 22 个子类里重复的 `AppGraph.ensure(applicationContext)`。
+  - debug 的 `LogActivity` 由 `ComponentActivity` 改为继承 `BLFunActivity`，与其它页面共用同一套窗口与朝向处理。
+- **系统栏同步收口**：新增 `BLFunActivity.applyEdgeToEdge()`，把状态栏 / 导航栏 scrim 与图标明暗统一按 App 深浅色走。
+  - `enableEdgeToEdge()` 无参时只按**系统**深浅决定图标明暗，三键导航下 `setNavigationBarContrastEnforced(true)` 还可能画出一层浅色对比度保护底；API 35+ 改走 `ColorProtection`，直接改 `window.navigationBarColor` 无效，必须从 `enableEdgeToEdge` 的入参改。
+  - 因此原来的写法（先用 `enableEdgeToEdge()` 再调 `syncSystemBarIcons(dark)`）在「系统浅色 + App 强制深色」时图标会被系统深浅色改回去。现在 23 个 Activity 统一改调 `applyEdgeToEdge()`，该函数里同时关掉导航栏对比度强制。
+  - `TeakTheme`（TeakUI）仍会改窗口底为 `materialColors.background`，与基类的首帧底色一致，不冲突。
+  - `LiveRoomActivity` 重写 `isDarkFor()` 返回 `true`：直播页主题固定深色（`LiveRoomTheme`），窗口底、图标明暗都按深色走。
+- 验证：`:app:compileDebugKotlin` 通过；未做真机验证。
+
 ## 2026-12-02 全屏快捷操作顺序调整 + 缩小不暂停 + 取消收藏弹出列表
 
 - **全屏快捷操作顺序**：由「听视频、稍后再看、小窗播放、投屏」修改为「小窗播放、听视频、稍后再看、投屏」，同步调整：

@@ -4,7 +4,6 @@ import com.blfun.ui.ActivityPageOptions
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import kotlinx.coroutines.launch
 import com.blfun.ui.LoginScreen
 import com.blfun.ui.TeakActivityScaffold
@@ -12,8 +11,7 @@ import com.blfun.ui.TeakActivityScaffold
 class LoginActivity : BLFunActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        AppGraph.ensure(applicationContext)
+        applyEdgeToEdge()
         val login = AppGraph.createQrLogin()
         val passwordLogin = AppGraph.createPasswordLogin()
         val smsLogin = AppGraph.createSmsLogin()

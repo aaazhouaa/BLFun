@@ -16,7 +16,10 @@ data class PlaybackSnapshot(
     val phase: PlaybackPhase = PlaybackPhase.Idle, val ready: Boolean = false, val ended: Boolean = false,
     val positionMs: Long = 0, val bufferedMs: Long = 0, val durationMs: Long = 0,
     val speed: Float = 1f, val error: PlaybackFailure? = null,
-    /** 解码后的视频画面尺寸；0 表示尚未就绪，用于把覆盖层限制在真实画面内。 */
+    /**
+     * 解码后的画面显示尺寸；0 表示尚未就绪，用于把覆盖层限制在真实画面内。
+     * 换源的空窗期沿用上一个已知尺寸，避免瞬时归零。
+     */
     val videoWidth: Int = 0, val videoHeight: Int = 0,
 )
 data class PlaybackSource(

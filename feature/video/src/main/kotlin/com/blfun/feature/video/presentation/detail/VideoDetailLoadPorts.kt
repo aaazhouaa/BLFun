@@ -18,4 +18,6 @@ class VideoDetailStatePorts(
     val readCache: VideoReadCacheScope,
     val progress: PlaybackProgressRepository,
     val settings: PlaybackSettings,
+    /** 小窗进出会重建页面子树，全屏态得从页面级状态取，不能每重建一次就回到半屏。 */
+    val initialFullscreen: () -> Boolean = { false },
 )

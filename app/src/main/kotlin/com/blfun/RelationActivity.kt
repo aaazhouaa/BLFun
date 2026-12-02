@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import com.blfun.ui.*
@@ -13,8 +12,7 @@ import com.aritxonly.teak.common.chrome.*
 class RelationActivity : BLFunActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        AppGraph.ensure(applicationContext)
+        applyEdgeToEdge()
         val mid = intent.getLongExtra("mid", 0)
         if (mid <= 0) { finish(); return }
         val fans = intent.getBooleanExtra("fans", false)

@@ -5,7 +5,6 @@ import com.blfun.navigation.finishForMissingRoute
 import com.blfun.ui.ActivityPageOptions
 import com.blfun.ui.ActivityPageSlots
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
@@ -45,8 +44,7 @@ class SpaceActivity : BLFunActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        AppGraph.ensure(applicationContext)
+        applyEdgeToEdge()
         val mid = (readRouteIntent(intent) as? com.blfun.core.navigation.Route.Space)?.mid
         if (mid == null || mid <= 0) {
             finishForMissingRoute("用户标识")

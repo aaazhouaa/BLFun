@@ -13,6 +13,11 @@ fun BindVideoFullscreenState(
     publish: (Boolean) -> Unit,
     autoRotate: Boolean,
     pictureInPicture: Boolean = false,
+    /** 从画中画展开时 Activity 交回的原状态；nonce 变化代表一次新请求。 */
+    restore: com.blfun.core.application.FullscreenRestore? = null,
+    /** 已经执行过的恢复请求编号。小窗期间页面子树会被卸载，消费记录不能放在 remember 里。 */
+    consumedRestoreNonce: Int = restore?.nonce ?: 0,
+    onRestoreConsumed: (Int) -> Unit = {},
 ) {
     var fullscreen by ui.fullscreen
     var coinSheet by ui.coinSheet
@@ -31,10 +36,35 @@ fun BindVideoFullscreenState(
     val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     // 横屏宽度会把直板机也判成分栏；用不随旋转交换的最小宽度区分紧凑设备。
     val smallestWidthDp = configuration.smallestScreenWidthDp
-    LaunchedEffect(landscape, smallestWidthDp, pictureInPicture) {
-        com.blfun.core.domain.fullscreenAfterVideoRotation(
+    val restoreNonce = restore?.nonce ?: 0
+    // 恢复出来的全屏态要站住到姿态真的翻转：展开时窗口还是进小窗时那个姿态，
+    // 按它重算得到的 false（竖屏视频全屏的配置也是竖屏）会把刚恢复的全屏又压回半屏。
+    var restoredFullscreen by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<Boolean?>(null)
+    }
+    var restoredLandscape by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(landscape)
+    }
+    LaunchedEffect(landscape, smallestWidthDp, pictureInPicture, restoreNonce) {
+        // 展开小窗：直接恢复进入前的半屏/全屏，不能按退出后的配置重算。
+        if (restore != null && restore.nonce > consumedRestoreNonce) {
+            onRestoreConsumed(restore.nonce)
+            restoredFullscreen = restore.fullscreen
+            restoredLandscape = landscape
+            fullscreen = restore.fullscreen
+            return@LaunchedEffect
+        }
+        val target = com.blfun.core.domain.fullscreenAfterVideoRotation(
             landscape, smallestWidthDp, autoRotate, pictureInPicture,
-        )?.let { fullscreen = it }
+        )
+        // 姿态没变就保留恢复结果（含全屏），变了才按新姿态重算。
+        val restored = restoredFullscreen
+        if (restored != null && landscape == restoredLandscape) {
+            if (target == true) fullscreen = true
+            return@LaunchedEffect
+        }
+        restoredFullscreen = null
+        target?.let { fullscreen = it }
     }
 }
 

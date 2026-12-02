@@ -3,7 +3,6 @@ package com.blfun
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import com.blfun.ui.OnboardingScreen
 import com.blfun.ui.TeakBareTheme
 
@@ -11,8 +10,6 @@ import com.blfun.ui.TeakBareTheme
 class TermsActivity : BLFunActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.blfun.data.LogCollector.init(applicationContext)
-        AppGraph.ensure(applicationContext)
         val settings = AppGraph.settings
         // 只看一次：确认过就直接进主界面。
         if (settings.onboardingAcked) {
@@ -24,7 +21,7 @@ class TermsActivity : BLFunActivity() {
             finish()
             return
         }
-        enableEdgeToEdge()
+        applyEdgeToEdge()
         setContent {
             TeakBareTheme(settings = settings) { _, _ ->
                 OnboardingScreen(

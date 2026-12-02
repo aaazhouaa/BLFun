@@ -22,5 +22,10 @@ class VideoDetailEffectPorts(
     val danmaku: VideoDetailDanmakuHost,
     val sentHistory: () -> SentHistoryRepository,
     val publishFullscreen: (Boolean) -> Unit,
+    /** 从画中画展开时要恢复的全屏态；每次展开递增 nonce。 */
+    val restoreFullscreen: com.blfun.core.application.FullscreenRestore?,
+    /** 页面已执行过的恢复请求编号；存在页面级状态里，小窗重建子树也不会丢。 */
+    val consumedFullscreenRestore: Int = 0,
+    val onFullscreenRestoreConsumed: (Int) -> Unit = {},
     val updateBackground: (VideoItem, VideoDetail?, Long, Int) -> Unit,
 )

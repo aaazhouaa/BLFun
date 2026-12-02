@@ -9,6 +9,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.VideoSize
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.datasource.DefaultDataSource
@@ -78,6 +79,10 @@ class Media3PlaybackController(
             if (isPlaying) mutableState.value = mutableState.value.copy(ended = false)
             listeners.forEach { it.onPlayingChanged(isPlaying) }
         }
+        override fun onVideoSizeChanged(videoSize: VideoSize) {
+            // 解码尺寸变化时就发一次快照：小窗宽高比只认它，等下一次状态刷新可能已经在进小窗了。
+            refresh()
+        }
         override fun onPlaybackStateChanged(playbackState: Int) {
             refresh()
             listeners.forEach { it.onPhaseChanged(mutableState.value.phase) }
@@ -122,11 +127,19 @@ class Media3PlaybackController(
         buffering.sample(android.os.SystemClock.elapsedRealtime(), player.isPlaying,
             phase == PlaybackPhase.Buffering, phase == PlaybackPhase.Ended)
         val videoSize = videoHandoff.videoSize
+        val shownSize = com.blfun.core.domain.pictureInPictureDisplaySize(
+            videoSize.width, videoSize.height, videoSize.pixelWidthHeightRatio,
+        )
+        // 换源/切档的空窗期沿用上一个已知尺寸：归零会让小窗宽高比退回 16:9，
+        // 竖屏视频就在这一瞬被开成横窗。
+        val previous = mutableState.value
+        val keptWidth = shownSize?.first ?: previous.videoWidth
+        val keptHeight = shownSize?.second ?: previous.videoHeight
         // 鍊兼病鍙樺氨涓嶉噸鏂板彂甯冿細鏆傚仠/缂撳啿鏃?refresher 浠嶅彲瀹夊叏璋冪敤锛屼絾涓嶄細鏃犳剰涔夊湴鎯婂姩瑙傚療鑰呫€?
         val next = reducePlaybackSnapshot(mutableState.value,
             phase, player.isPlaying, player.playWhenReady, player.currentPosition,
             player.bufferedPosition, player.duration, player.playbackParameters.speed,
-        ).copy(videoWidth = videoSize.width.coerceAtLeast(0), videoHeight = videoSize.height.coerceAtLeast(0))
+        ).copy(videoWidth = keptWidth, videoHeight = keptHeight)
         if (next != mutableState.value) mutableState.value = next
         return mutableState.value
     }
@@ -180,7 +193,11 @@ class Media3PlaybackController(
         val dash = source.dash
         val media = (dash?.let { createDashMediaSource(it, data, appContext.cacheDir) })
             ?: createProgressiveMediaSource(source, data)
-        mutableState.value = mutableState.value.copy(error = null)
+        // 换了视频/分 P 就不能再沿用上一个画面的尺寸，否则新视频起播前小窗还是旧视频的形状；
+        // 同一视频换档只是重建播放源，尺寸沿用避免闪一次 16:9。
+        val sameMedia = mediaKey != null && mediaKey == source.mediaKey
+        mutableState.value = if (sameMedia) mutableState.value.copy(error = null)
+        else mutableState.value.copy(error = null, videoWidth = 0, videoHeight = 0)
         // 璧峰浣嶇疆闅忓獟浣撴簮涓€娆℃彁浜わ紝閬垮厤 prepare 鍚庡啀 seek 鐭殏鍙戝竷闆惰繘搴︺€?
         mediaKey = continued.mediaKey
         renderedFirstFrame = false

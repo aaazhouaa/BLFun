@@ -15,7 +15,6 @@ import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.blfun.ui.LocalVideoPageState
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
@@ -299,8 +298,15 @@ class VideoActivity : OneTakeExitActivity() {
         pipParamsJob = null
         pipBoundsJob?.cancel()
         pipBoundsJob = null
-        // 展开小窗（页面仍 STARTED，区别于点关闭时的 CREATED）：恢复进入前的半屏/全屏状态。
+        // 展开小窗（页面仍 STARTED，区别于点关闭时的 CREATED）：交回进入前的半屏/全屏。
+        // 页面级 fullscreen 要当场写回：展开后的生命周期回调仍按它判断要不要锁竖屏；
+        // 只靠页面重组不够，那之前 onConfigurationChanged 会把窗口锁回竖屏。
         PlayerUiState.fullscreen = pipOriginFullscreen
+        // 恢复请求交给页面侧执行：退出后配置还是竖屏，按配置重算会把它压回半屏。
+        PlayerUiState.fullscreenRestore = com.blfun.core.application.FullscreenRestore(
+            fullscreen = pipOriginFullscreen,
+            nonce = (PlayerUiState.fullscreenRestore?.nonce ?: 0) + 1,
+        )
         // 展开补间以「小窗现在所在的位置」为起点：用户拖动过小窗也要对得上。
         PlayerUiState.pipExpandFrom = pipWindowBounds
         pipWindowBounds = emptyList()
@@ -376,27 +382,15 @@ class VideoActivity : OneTakeExitActivity() {
      * - 非沉浸：状态栏保持黑色（与旧版一致）
      */
     private fun applyStatusBarStyle(immersive: Boolean) {
-        enableEdgeToEdge(
+        applyEdgeToEdge(
             // Content paints each pane to the window edges; system bars must not add a solid strip.
             statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = androidx.activity.SystemBarStyle.auto(
-                android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT,
-            ) { resources ->
-                when (AppGraph.settings.darkMode) {
-                    1 -> false
-                    2 -> true
-                    else -> resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-                        android.content.res.Configuration.UI_MODE_NIGHT_YES
-                }
-            },
         )
-        window.isNavigationBarContrastEnforced = false
     }
 
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AppGraph.ensure(applicationContext)
         // 任何方式新开视频页，都先停掉后台播放器，避免两路声音。
         com.blfun.ui.BackgroundPlayback.stopDetached()
         // 同理：旧视频页若还在画中画小窗里，新视频页打开时把它关掉。

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.blfun.data.SettingsStore
 import kotlinx.coroutines.launch
@@ -32,8 +31,7 @@ class MainActivity : BLFunActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.blfun.data.LogCollector.init(applicationContext)
-        enableEdgeToEdge()
+        applyEdgeToEdge()
         // 首页再按返回不再 finish：finish 会结束 MainActivity 并连带清掉后台播放/下载和
         // 全部页面状态（看起来就是“直接杀掉后台”）。这里把整个任务收到后台，行为和按 Home
         // 一致，进程与后台继续保留。注册得比 Compose 里所有 BackHandler 都早，所以搜索页、
@@ -43,24 +41,8 @@ class MainActivity : BLFunActivity() {
                 moveTaskToBack(true)
             }
         })
-        AppGraph.ensure(applicationContext)
         incomingLinks = AppGraph.incomingVideoLinks()
         settings = AppGraph.settings
-        // App 内深浅色不一定跟随系统：首帧窗口背景按用户设置先铺好，避免深色模式闪白。
-        runCatching {
-            val dark = when (settings.darkMode) {
-                1 -> false
-                2 -> true
-                else -> resources.configuration.uiMode and
-                    android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-                    android.content.res.Configuration.UI_MODE_NIGHT_YES
-            }
-            window.setBackgroundDrawable(
-                android.graphics.drawable.ColorDrawable(
-                    if (dark) android.graphics.Color.BLACK else 0xFFF3F3F3.toInt(),
-                ),
-            )
-        }
         // 信息流固定请求 120Hz（「信息流帧率」设置项已移除）；静止降帧由「智能刷新率」
         // 在 Android 15+ 上单独处理，60Hz 设备由系统自行降级。
         window.attributes = window.attributes.apply {

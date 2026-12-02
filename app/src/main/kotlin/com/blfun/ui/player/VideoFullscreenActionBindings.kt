@@ -175,7 +175,9 @@ internal class VideoFullscreenActionBindings(
             if (android.os.Build.VERSION.SDK_INT >= 26) {
                 activity?.enterPictureInPictureMode(
                     context.pictureInPictureParamsFor(
-                        playback.state.value,
+                        // 必须现场读一次：state 是上一次发布的值，刚出第一帧时可能还没带上解码尺寸，
+                        // 拿它算宽高比会把竖屏视频开成 16:9 横窗，进小窗后才改回来。
+                        playback.refresh(),
                         // 优先用播放器刚量到的窗口矩形；view 在窗口内时两者一致。
                         VideoPageBus.playerRect.toSourceRectHint() ?: ui.playerWindowRect.value.toSourceRectHint(),
                     ),

@@ -13,7 +13,11 @@ class VideoScreenStateHolders(
 )
 
 @Composable
-fun rememberVideoScreenStateHolders(request: VideoScreenRequest, ports: VideoDetailStatePorts): VideoScreenStateHolders {
+fun rememberVideoScreenStateHolders(
+    request: VideoScreenRequest,
+    ports: VideoDetailStatePorts,
+    initialFullscreen: Boolean = false,
+): VideoScreenStateHolders {
     val settings = ports.settings
     val readCache = ports.readCache
     val video = request.video
@@ -35,7 +39,9 @@ fun rememberVideoScreenStateHolders(request: VideoScreenRequest, ports: VideoDet
     // 滚动位置挂在这里：小窗会卸载 pager，rememberLazyListState 必须比 pager 活得久。
     val introScroll = androidx.compose.foundation.lazy.rememberLazyListState()
     val commentScroll = androidx.compose.foundation.lazy.rememberLazyListState()
-    val ui = remember(introScroll, commentScroll) { VideoDetailUiStateHolder(introScroll, commentScroll) }
+    val ui = remember(introScroll, commentScroll) {
+        VideoDetailUiStateHolder(introScroll, commentScroll, initialFullscreen)
+    }
     val interaction = remember(video.bvid) { ports.controllers.interaction() }
     val metadata = remember(video.bvid) { ports.controllers.metadata() }
     val description = remember { VideoDescriptionStateHolder() }

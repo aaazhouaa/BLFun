@@ -28,6 +28,8 @@ data class VideoPageState(
     val consumedDismissReply get() = requests.consumedDismissReply
     val commentThreadVisible get() = reply.commentThreadVisible
     val fullscreen get() = player.fullscreen
+    val fullscreenRestore get() = player.fullscreenRestore
+    val consumedFullscreenRestore get() = player.consumedFullscreenRestore
     val pipExpandFrom get() = player.pipExpandFrom
     val controlsVisible get() = player.controlsVisible
     val orientationLocked get() = player.orientationLocked
@@ -60,11 +62,23 @@ data class VideoPagePlayerState(
     val playerRect: List<Int> = emptyList(),
     val danmakuProgressMs: Long = 0L,
     val fullscreen: Boolean = false,
+    /** 从画中画展开时 Activity 交回的原状态。 */
+    val fullscreenRestore: FullscreenRestore? = null,
+    /** 页面已经执行过的恢复请求：画中画期间页面子树会重建，这个值必须比组合活得久。 */
+    val consumedFullscreenRestore: Int = 0,
     /** 展开补间的起点（小窗在屏幕上的矩形）；空列表 = 不做补间。 */
     val pipExpandFrom: List<Int> = emptyList(),
     val controlsVisible: Boolean = false,
     val orientationLocked: Boolean = false,
 )
+
+/**
+ * 画中画展开要恢复的全屏态。
+ *
+ * [nonce] 每次展开递增：页面侧只认比已消费值大的请求，
+ * 否则重进页面或重组时会把一条旧请求当成新命令再执行一次。
+ */
+data class FullscreenRestore(val fullscreen: Boolean, val nonce: Int)
 
 data class VideoPageReplyState(
     val replyEditing: Boolean = false,

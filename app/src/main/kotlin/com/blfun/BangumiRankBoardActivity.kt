@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import com.blfun.core.model.pgc.BangumiRankTab
 import com.blfun.presentation.pgc.BangumiRankBoardScreen
 import com.blfun.presentation.pgc.rememberBangumiOpener
@@ -18,8 +17,7 @@ import com.blfun.ui.TeakActivityScaffold
 class BangumiRankBoardActivity : BLFunActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        AppGraph.ensure(applicationContext)
+        applyEdgeToEdge()
         val rankId = intent.getLongExtra(EXTRA_RANK_ID, 0L)
         val oid = intent.getStringExtra(EXTRA_OID).orEmpty()
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "排行榜" }

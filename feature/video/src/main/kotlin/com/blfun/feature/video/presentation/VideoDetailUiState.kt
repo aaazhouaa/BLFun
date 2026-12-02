@@ -9,8 +9,10 @@ class VideoDetailUiStateHolder(
     val introScroll: LazyListState,
     /** 评论列表滚动位置，同上。 */
     val commentScroll: LazyListState,
+    /** 小窗期间页面子树会被卸载，展开后按页面级状态恢复全屏，不能一律从半屏起步。 */
+    initialFullscreen: Boolean = false,
 ) {
-    val fullscreen = mutableStateOf(false)
+    val fullscreen = mutableStateOf(initialFullscreen)
     val playing = mutableStateOf(true)
     /** 当前视频已播完：收起态工具栏据此区分「重新播放」和「继续播放」。 */
     val ended = mutableStateOf(false)

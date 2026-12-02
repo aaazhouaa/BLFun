@@ -159,6 +159,22 @@ internal class VideoPagePresentationState(
                 fullscreen = value,
             ),
         ) }
+    /** 从画中画展开时要恢复的全屏态。 */
+    var fullscreenRestore: com.blfun.core.application.FullscreenRestore?
+        get() = snapshot.fullscreenRestore
+        set(value) = update { it.copy(
+            player = it.player.copy(
+                fullscreenRestore = value,
+            ),
+        ) }
+    /** 已经执行过的恢复请求编号；画中画会重建页面子树，消费记录不能放在 remember 里。 */
+    var consumedFullscreenRestore: Int
+        get() = snapshot.consumedFullscreenRestore
+        set(value) = update { it.copy(
+            player = it.player.copy(
+                consumedFullscreenRestore = value,
+            ),
+        ) }
     override var controlsVisible: Boolean
         get() = snapshot.controlsVisible
         set(value) = update { it.copy(

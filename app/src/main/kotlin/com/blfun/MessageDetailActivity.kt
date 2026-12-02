@@ -2,7 +2,6 @@ package com.blfun
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import com.blfun.ui.MessageDetailScreen
 import com.blfun.ui.MessageFeedKind
 
@@ -10,8 +9,7 @@ import com.blfun.ui.MessageFeedKind
 class MessageDetailActivity : BLFunActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        AppGraph.ensure(applicationContext)
+        applyEdgeToEdge()
         val kind = when (intent?.getStringExtra("kind")) {
             "like" -> MessageFeedKind.Like
             "fans" -> MessageFeedKind.Fans

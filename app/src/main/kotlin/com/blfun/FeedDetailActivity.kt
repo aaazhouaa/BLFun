@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.blfun.ui.syncSystemBarIcons
@@ -44,10 +43,9 @@ class FeedDetailActivity : OneTakeExitActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AppGraph.ensure(applicationContext)
         // 动态详情是沉浸式渐变页：状态栏透明，让页面背景透上去。
         // 必须自己接管，否则 One UI 等系统会按主题默认值画成白条。
-        enableEdgeToEdge(
+        applyEdgeToEdge(
             statusBarStyle = androidx.activity.SystemBarStyle.dark(
                 android.graphics.Color.TRANSPARENT,
             ),
