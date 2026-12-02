@@ -30,7 +30,7 @@ internal fun mapSpaceInfo(
         videos = vlist.mapNotNull(parseVideo),
         videoCount = nav?.optInt("video", 0) ?: vlist.size,
         isFollowed = info.optBoolean("is_followed", false),
-        ipLocation = readSpaceIpLocation(info).removePrefix("IP属地").trimStart('：', ':', ' '),
+        ipLocation = readSpaceIpLocation(payloads.appSpace).removePrefix("IP属地").trimStart('：', ':', ' '),
     )
 }
 

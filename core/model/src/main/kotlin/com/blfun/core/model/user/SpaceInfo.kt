@@ -7,6 +7,6 @@ data class SpaceInfo(
     val videos: List<VideoItem>,
     val videoCount: Int = 0,
     val isFollowed: Boolean = false,
-    /** IP 属地（acc/info `ip_location`），已去掉「IP属地：」前缀，仅保留地名。 */
+    /** IP 属地（App 接口 `/x/v2/space` 的 `card.space_tag`），已去掉「IP属地：」前缀，仅保留地名。 */
     val ipLocation: String = "",
 )

@@ -14,7 +14,7 @@ class SpaceContentMapperTest {
         assertTrue(brief.second.startsWith("https://"))
         assertEquals(515L, readSpaceVideoCount(sample("space-nav-2283296.json")))
         assertNull(readSpaceBrief(JSONObject()))
-        assertEquals("", readSpaceIpLocation(JSONObject()))
+        assertEquals("", readSpaceIpLocation(null))
         assertEquals(0L, readSpaceLikeCount(null))
         val raw = JSONObject("""{"bvid":"BV1orW46aEba","title":"title","length":"01:23",
             "mid":3690989657000489,"cid":43443290870}""")

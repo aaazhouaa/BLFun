@@ -47,15 +47,21 @@ class SpaceInfoMapperTest {
     @Test fun networkResolvedLikesArePassedWithoutAnotherRequestOrReinterpretation() {
         assertEquals(12345L, map(payloads(), 12345).profile.likes)
     }
-    @Test fun ipLocationComesFromInfoWithoutPrefixAndEmptyWhenAbsent() {
+    @Test fun ipLocationComesFromAppSpaceTagNotWebInfo() {
         val p = payloads()
+        // 结构探针：真实样本的 card 只摘录了 vip，这里显式补上属地分支。
+        val card = p.appSpace!!.getJSONObject("card")
+        assertEquals("", p.let { map(it).ipLocation })
+        p.info.put("ip_location", "网页接口不该作为来源")
         assertEquals("", map(p).ipLocation)
-        p.info.put("ip_location", "IP属地：上海")
+        card.put("space_tag", JSONArray()
+            .put(JSONObject().put("type", "location").put("title", "IP属地：上海"))
+            .put(JSONObject().put("type", "vip").put("title", "大会员")))
         assertEquals("上海", map(p).ipLocation)
-        p.info.put("ip_location", "IP属地: 广东")
+        card.put("space_tag", JSONArray())
+        card.put("space_tag_bottom", JSONArray()
+            .put(JSONObject().put("type", "location").put("title", "广东")))
         assertEquals("广东", map(p).ipLocation)
-        p.info.put("ip_location", "北京")
-        assertEquals("北京", map(p).ipLocation)
     }
     @Test fun missingOptionalResponsesKeepWebProfileAndDefaults() {
         val result = map(SpacePayloadsDto(data("info"), null, null, null, null))

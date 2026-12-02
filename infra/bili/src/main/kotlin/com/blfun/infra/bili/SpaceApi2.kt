@@ -180,15 +180,7 @@ internal suspend fun BiliApiContext.userBrief(mid: Long): Pair<String, String>? 
 
 internal suspend fun BiliApiContext.userIpLocation(mid: Long): String = withContext(Dispatchers.IO) {
     cancellableCatching {
-        val data = dataRequest(
-            "/x/space/wbi/acc/info",
-            mapOf(
-                "mid" to mid.toString(),
-                "web_location" to "1550101",
-            ),
-            signed = true,
-            referer = "https://space.bilibili.com/$mid",
-        )
-        readSpaceIpLocation(data)
+        // 属地只在 App 聚合接口的 card.space_tag 里，网页 acc/info 不返回该字段。
+        readSpaceIpLocation(spaceAppPayload(mid)).removePrefix("IP属地").trimStart('：', ':', ' ')
     }.getOrDefault("")
 }
