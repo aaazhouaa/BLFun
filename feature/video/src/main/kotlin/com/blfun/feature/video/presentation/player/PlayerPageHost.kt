@@ -8,6 +8,8 @@ interface PlayerPageHost {
     fun requestAutoNext()
     var controlsVisible: Boolean
     var orientationLocked: Boolean
+    /** 当前播放的是竖屏视频：Activity 的姿态监听据此不驱动转屏。 */
+    var portraitVideo: Boolean
     /** 当前播放器的 seek 端口：评论区时间点等页面级入口通过它跳进度。 */
     var seekAction: ((positionMs: Long) -> Unit)?
     /** 从画中画展开时的画面起点（屏幕坐标）；空列表 = 不做展开补间。 */

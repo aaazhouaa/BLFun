@@ -42,7 +42,7 @@ fun BindVideoDetailEffects(
     BindVideoPageMetadata(detail, currentCid, content.loggedIn, holders.metadata, controllers.interaction, ui)
     RegisterVideoDanmakuSender(detail, currentCid, holders.metadata, controllers.detail, ports)
     BindVideoFullscreenState(ui, ports.publishFullscreen, autoRotate, pictureInPicture, ports.restoreFullscreen,
-        ports.consumedFullscreenRestore, ports.onFullscreenRestoreConsumed)
+        ports.consumedFullscreenRestore, ports.onFullscreenRestoreConsumed, ports.portraitVideo)
     BindBackgroundVideoMetadata(request.video, detail, currentCid, content.quality, ports)
     ReconcileVideoPager(pager)
 }

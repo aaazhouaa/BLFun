@@ -30,6 +30,8 @@ data class VideoPageState(
     val fullscreen get() = player.fullscreen
     val fullscreenRestore get() = player.fullscreenRestore
     val consumedFullscreenRestore get() = player.consumedFullscreenRestore
+    /** 当前播放的是竖屏视频：全屏锁竖屏，姿态翻转不参与转屏。 */
+    val portraitVideo get() = player.portraitVideo
     val pipExpandFrom get() = player.pipExpandFrom
     val controlsVisible get() = player.controlsVisible
     val orientationLocked get() = player.orientationLocked
@@ -62,6 +64,8 @@ data class VideoPagePlayerState(
     val playerRect: List<Int> = emptyList(),
     val danmakuProgressMs: Long = 0L,
     val fullscreen: Boolean = false,
+    /** 当前视频高大于宽：决定全屏锁竖屏还是横屏。 */
+    val portraitVideo: Boolean = false,
     /** 从画中画展开时 Activity 交回的原状态。 */
     val fullscreenRestore: FullscreenRestore? = null,
     /** 页面已经执行过的恢复请求：画中画期间页面子树会重建，这个值必须比组合活得久。 */

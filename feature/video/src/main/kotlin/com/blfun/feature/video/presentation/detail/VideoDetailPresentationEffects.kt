@@ -18,6 +18,8 @@ fun BindVideoFullscreenState(
     /** 已经执行过的恢复请求编号。小窗期间页面子树会被卸载，消费记录不能放在 remember 里。 */
     consumedRestoreNonce: Int = restore?.nonce ?: 0,
     onRestoreConsumed: (Int) -> Unit = {},
+    /** 当前播放的是竖屏视频：横着拿手机不再把它带进全屏。 */
+    portraitVideo: Boolean = false,
 ) {
     var fullscreen by ui.fullscreen
     var coinSheet by ui.coinSheet
@@ -45,7 +47,7 @@ fun BindVideoFullscreenState(
     var restoredLandscape by androidx.compose.runtime.remember {
         androidx.compose.runtime.mutableStateOf(landscape)
     }
-    LaunchedEffect(landscape, smallestWidthDp, pictureInPicture, restoreNonce) {
+    LaunchedEffect(landscape, smallestWidthDp, pictureInPicture, restoreNonce, portraitVideo) {
         // 展开小窗：直接恢复进入前的半屏/全屏，不能按退出后的配置重算。
         if (restore != null && restore.nonce > consumedRestoreNonce) {
             onRestoreConsumed(restore.nonce)
@@ -55,7 +57,7 @@ fun BindVideoFullscreenState(
             return@LaunchedEffect
         }
         val target = com.blfun.core.domain.fullscreenAfterVideoRotation(
-            landscape, smallestWidthDp, autoRotate, pictureInPicture,
+            landscape, smallestWidthDp, autoRotate, pictureInPicture, portraitVideo,
         )
         // 姿态没变就保留恢复结果（含全屏），变了才按新姿态重算。
         val restored = restoredFullscreen

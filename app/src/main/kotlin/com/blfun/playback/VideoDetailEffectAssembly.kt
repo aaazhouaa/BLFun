@@ -11,6 +11,7 @@ internal fun videoDetailEffectPorts(): VideoDetailEffectPorts {
         restoreFullscreen = page.playerUi.fullscreenRestore,
         consumedFullscreenRestore = page.playerUi.consumedFullscreenRestore,
         onFullscreenRestoreConsumed = { page.playerUi.consumedFullscreenRestore = it },
+        portraitVideo = page.playerUi.portraitVideo,
         updateBackground = { item, detail, cid, quality ->
             background.updateInfo(video = item, title = item.title, author = item.ownerName, cover = item.cover)
             background.updateSession(video = item, detail = detail, currentCid = cid, qualityId = quality)

@@ -33,10 +33,13 @@ fun VideoPlayerEntry(
         onDispose { ports.engine.page.seekAction = null }
     }
     val observed = rememberPlayerObservedState(playback)
+    val portraitVideo by observed.portraitVideo
+    // 姿态监听在 Activity 里，看不到播放器宽高比：把当前是否为竖屏视频发布到页面状态。
+    androidx.compose.runtime.SideEffect { ports.engine.page.portraitVideo = portraitVideo }
     BindPlayerInitialEffects(playback, media, ui, ports.engine)
     val tracking = remember { ports.tracking() }
     val sponsor = rememberPlayerSponsor(media.bvid, tracking, observed, ports.sponsorSkipMode)
-    BindPlayerPresentationSetup(media, presentation, ui, ports.engine, observed.portraitVideo.value)
+    BindPlayerPresentationSetup(media, presentation, ui, ports.engine, portraitVideo)
     val latencyMs = ports.bluetoothLatency()
     BindPlayerContinuation(playback, presentation.fullscreenInfo, actions.transport.onPageSelected, ui,
         ports.engine.page, ports.hasNext, ports.engine.diagnostics.toast)
@@ -48,7 +51,7 @@ fun VideoPlayerEntry(
     val playing by observed.playing
     BindPlayerHotDanmaku(playback, danmakuVisible, ui)
     BindPlayerDanmakuClock(playback, playing, danmakuVisible, ui, media.danmakuCid)
-    BindPlayerSystemBars(presentation.fullscreen, presentation.immersiveStatusBar, ui, observed.portraitVideo.value)
+    BindPlayerSystemBars(presentation.fullscreen, presentation.immersiveStatusBar, ui, portraitVideo)
     val outputTarget by playback.videoOutputTarget.collectAsState()
     BindPlayerWindowBrightness()
     BindPlayerHdrWindow(outputTarget?.mode ?: PlaybackVideoOutputMode.Standard)

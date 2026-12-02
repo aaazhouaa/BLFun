@@ -189,6 +189,12 @@ internal class VideoPagePresentationState(
                 orientationLocked = value,
             ),
         ) }
+    override var portraitVideo: Boolean
+        get() = snapshot.portraitVideo
+        set(value) {
+            if (snapshot.portraitVideo == value) return
+            update { it.copy(player = it.player.copy(portraitVideo = value)) }
+        }
     /** 当前播放器注册的 seek；评论时间点等页面级控件只读这个端口。 */
     override var seekAction: ((Long) -> Unit)? by mutableStateOf(null)
     var replyName: String?

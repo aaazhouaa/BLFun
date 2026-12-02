@@ -58,6 +58,18 @@ class VideoOrientationPolicyTest {
             rotationTargetForPose(false, true, 393, true, false))
     }
 
+    @Test fun portraitVideoIgnoresPoseHalfScreenAndFullscreen() {
+        // 竖屏视频不参与姿态驱动：横着拿既不进全屏，也不把全屏窗口转成横屏。
+        assertNull(fullscreenAfterVideoRotation(landscape = true, smallestWidthDp = 393,
+            autoRotate = true, portraitVideo = true))
+        assertNull(rotationTargetForPose(landscape = true, fullscreen = false, smallestWidthDp = 393,
+            autoRotate = true, orientationLocked = false, portraitVideo = true))
+        assertNull(rotationTargetForPose(landscape = true, fullscreen = true, smallestWidthDp = 393,
+            autoRotate = true, orientationLocked = false, portraitVideo = true))
+        assertNull(rotationTargetForPose(landscape = false, fullscreen = true, smallestWidthDp = 393,
+            autoRotate = true, orientationLocked = false, portraitVideo = true))
+    }
+
     @Test fun disabledOrLockedRotationDoesNothing() {
         assertNull(rotationTargetForPose(true, true, 393, false, false))
         assertNull(rotationTargetForPose(true, false, 393, true, true))

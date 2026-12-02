@@ -29,8 +29,9 @@ fun BindPlayerOrientation(
         if (fsLocked && fullscreen) {
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED
         } else if (fullscreen) {
+            // 竖屏视频钉在竖屏：跟随传感器时横着拿会把窗口转成横屏，画面反而变小。
             activity?.requestedOrientation = if (portraitVideo) {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }

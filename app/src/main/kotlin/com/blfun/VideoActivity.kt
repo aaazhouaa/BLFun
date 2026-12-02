@@ -194,6 +194,7 @@ class VideoActivity : OneTakeExitActivity() {
                     smallestWidthDp = resources.configuration.smallestScreenWidthDp,
                     autoRotate = autoRotateAllowed(),
                     orientationLocked = VideoOrientationLock.locked,
+                    portraitVideo = PlayerUiState.portraitVideo,
                 )
                 if (wanted == null) {
                     pendingLandscape = null

@@ -16,7 +16,7 @@ import com.blfun.core.application.PlaybackVideoOutputMode
 
 /**
  * 全屏期间由我们这一侧写进窗口的朝向：
- * `BindPlayerOrientation` 写的 LOCKED / SENSOR_LANDSCAPE / SENSOR，
+ * `BindPlayerOrientation` 写的 LOCKED / SENSOR_PORTRAIT / SENSOR_LANDSCAPE，
  * 以及 `VideoActivity` 姿态监听写的 LANDSCAPE / PORTRAIT。
  *
  * `VideoActivity` 只在 `!fullscreen` 时把窗口交还系统，而横屏退回竖屏那一刻
@@ -26,6 +26,7 @@ import com.blfun.core.application.PlaybackVideoOutputMode
 private val playerForcedOrientations = setOf(
     ActivityInfo.SCREEN_ORIENTATION_LOCKED,
     ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
+    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT,
     ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
     ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
     ActivityInfo.SCREEN_ORIENTATION_SENSOR,
@@ -52,8 +53,10 @@ fun BindPlayerSystemBars(
                 hide(WindowInsetsCompat.Type.systemBars())
             }
             // 竖屏视频：保持竖屏全屏，铺满整屏；横屏视频仍走原来的横屏全屏。
+            // 这里不能跟随传感器：横着拿手机时窗口会转成横屏，9:16 画面只能按高度适配，
+            // 宽度缩到屏宽一半左右，看起来就是「全屏之后画面反而变小」。
             activity?.requestedOrientation = if (portraitVideo) {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }

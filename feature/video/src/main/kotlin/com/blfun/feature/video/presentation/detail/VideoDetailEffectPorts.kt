@@ -27,5 +27,7 @@ class VideoDetailEffectPorts(
     /** 页面已执行过的恢复请求编号；存在页面级状态里，小窗重建子树也不会丢。 */
     val consumedFullscreenRestore: Int = 0,
     val onFullscreenRestoreConsumed: (Int) -> Unit = {},
+    /** 当前播放的是竖屏视频：横着拿手机不再把它带进全屏。 */
+    val portraitVideo: Boolean = false,
     val updateBackground: (VideoItem, VideoDetail?, Long, Int) -> Unit,
 )
