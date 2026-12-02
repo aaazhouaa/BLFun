@@ -72,12 +72,24 @@ internal class MessageSessionsStateHolder(private val repository: MessageSession
         }
     }
 
-    /** 点进“回复与@”后本地先清红点；不调服务端，刷新后仍可能以后端未读为准。 */
-    fun markRepliesRead() {
+    /** 点进会话即视为已读：只清本地行内未读，服务端已读由被打开页面的加载流程上报。 */
+    fun markSessionRead(sessionId: String) {
         if (!ownerIsCurrent()) return
-        mutable.update {
-            it.copy(unread = it.unread + ("reply" to 0) + ("at" to 0))
+        mutable.update { state ->
+            state.copy(sessions = state.sessions.map { session ->
+                if (session.id != sessionId) session
+                else session.copy(unread = 0, preferences = session.preferences.copy(unreadDot = false))
+            })
         }
+    }
+
+    /**
+     * 打开通知列表后本地先清零角标，返回消息中心立即显示已读。
+     * 服务端是否同步清未读由对应列表页负责（系统通知会 update_cursor，回复/点赞未自动上报）。
+     */
+    fun markCategoriesRead(vararg keys: String) {
+        if (!ownerIsCurrent()) return
+        mutable.update { state -> state.copy(unread = state.unread + keys.associateWith { 0 }) }
     }
 
     suspend fun clearUnread(): String? {

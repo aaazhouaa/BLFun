@@ -90,6 +90,10 @@ internal fun MessageSessionList(
                         .background(if (navigation?.selectedSessionId == session.id) com.blfun.BrandPink.copy(alpha = .12f)
                             else androidx.compose.ui.graphics.Color.Transparent)) {
                         SessionRow(session, onClick = {
+                            // 打开即视为已读：行内未读先本地清零，服务端已读由被打开页面上报。
+                            events.onOpenSession(session)
+                            // 系统会话与顶部「系统通知」快捷入口打开同一个列表，未读角标要同步清。
+                            if (session.isSystem) events.onOpenSystem()
                             when {
                                 session.preferences.pageType != null -> openRoute(com.blfun.core.navigation.Route.MessageInbox(session.preferences.pageType!!, session.name))
                                 session.isSystem -> navigation?.feed?.invoke(MessageFeedKind.System, 0) ?: com.blfun.navigateToMessageFeed(context, "system")

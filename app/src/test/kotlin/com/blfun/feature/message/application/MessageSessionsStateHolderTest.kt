@@ -136,6 +136,30 @@ class MessageSessionsStateHolderTest {
         assertEquals(3, holder.state.value.sessions.size)
     }
 
+    @Test fun markSessionReadClearsRowUnreadWithoutTouchingOtherRows() = runBlocking {
+        val source = Fake()
+        val read = item("chat").copy(unread = 3, preferences = MessageSessionPreferences(unreadDot = true))
+        val other = item("other").copy(unread = 7)
+        source.page = MessageSessionPage(listOf(read, other), null)
+        val holder = MessageSessionsStateHolder(source); holder.load()
+        holder.markSessionRead("chat")
+        val sessions = holder.state.value.sessions
+        assertEquals(0, sessions.first { it.id == "chat" }.unread)
+        assertFalse(sessions.first { it.id == "chat" }.preferences.unreadDot)
+        assertEquals(7, sessions.first { it.id == "other" }.unread)
+        // 本地清零不写服务端，刷新前已读上报由私信页加载时的 update_ack 完成。
+        assertEquals(0, source.clearCalls)
+    }
+
+    @Test fun markCategoriesReadZeroesOnlyGivenKeys() = runBlocking {
+        val source = Fake()
+        source.page = MessageSessionPage(listOf(item()), null)
+        val holder = MessageSessionsStateHolder(source); holder.load()
+        holder.markCategoriesRead("reply", "at")
+        assertEquals(0, holder.state.value.unread["reply"])
+        assertEquals(0, holder.state.value.unread["at"])
+    }
+
     @Test fun closeDuringReadAllRefreshSuppressesCompletionToast() = runBlocking {
         val source = Fake(); source.page = MessageSessionPage(listOf(item()), null)
         val holder = MessageSessionsStateHolder(source); holder.load()

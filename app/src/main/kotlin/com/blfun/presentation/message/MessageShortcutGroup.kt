@@ -52,7 +52,10 @@ internal fun MessageShortcutGroup(unread: Map<String, Int>, events: MessageScree
         ) { ResourceGlyph(res = TeakIcon.like(true), tint = MessagePink, size = ShortcutGlyphSize) }
         MessageShortcut(label = "系统通知", modifier = Modifier.weight(1f),
             unread = unread["sys_msg"] ?: 0,
-            onClick = { navigation?.feed?.invoke(MessageFeedKind.System, 0) ?: navigateToMessageFeed(context, "system") }) {
+            onClick = {
+                events.onOpenSystem()
+                navigation?.feed?.invoke(MessageFeedKind.System, 0) ?: navigateToMessageFeed(context, "system")
+            }) {
             androidx.compose.material3.Icon(MiuixIcons.Promotions, null, Modifier.size(ShortcutGlyphSize), tint = colors.primary)
         }
     }

@@ -153,9 +153,10 @@ private fun rememberMainMessageBadge(identity: com.blfun.core.application.Sessio
     val messageBadgeState by messageBadge.state.collectAsState()
     val unreadMessageCount = messageBadgeState.unreadCount
     val unreadLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    // 从消息中心/私信页回到主壳时立即重拉一次，角标不必等下一轮 60 秒。
     LaunchedEffect(identity, unreadLifecycleOwner) {
         if (owner == null) return@LaunchedEffect
-        unreadLifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+        unreadLifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             while (true) {
                 messageBadge.refresh()
                 kotlinx.coroutines.delay(60_000)

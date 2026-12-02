@@ -49,6 +49,8 @@ internal data class MessageScreenEvents(
     val onOpenReplies: () -> Unit,
     val onOpenLikes: () -> Unit,
     val onOpenFans: () -> Unit,
+    val onOpenSystem: () -> Unit = {},
+    val onOpenSession: (MessageSession) -> Unit = {},
 )
 
 @Composable

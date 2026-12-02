@@ -33,11 +33,17 @@ fun MessageScreen(
     val events = MessageScreenEvents(
         onNeedLogin,
         onOpenReplies = {
-            controller.markRepliesRead()
+            // 打开列表即视为看过：本地先清对应角标，返回消息中心不再显示旧数字。
+            controller.markCategoriesRead("reply", "at")
             onOpenReplies()
         },
-        onOpenLikes,
+        onOpenLikes = {
+            controller.markCategoriesRead("like")
+            onOpenLikes()
+        },
         onOpenFans,
+        onOpenSystem = { controller.markCategoriesRead("sys_msg") },
+        onOpenSession = { controller.markSessionRead(it.id) },
     )
     val actions = MessageSessionActions(controller, scope, context, loggedIn, menu)
     RegisterScrollTop(listState, "message")
