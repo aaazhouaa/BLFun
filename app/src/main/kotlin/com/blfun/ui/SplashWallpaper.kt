@@ -45,7 +45,7 @@ fun SplashWallpaper(uri: String, dark: Boolean = androidx.compose.foundation.isS
     if (alpha <= 0.01f && !visible) return
     // 开屏在 TeakTheme 之外组合，不能读 MiuixTheme（拿不到宿主深浅色），
     // 因此由 MainActivity 显式传入当前主题，避免深色模式仍闪白底。
-    val background = if (dark) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color(0xFFF3F3F3)
+    val background = if (dark) androidx.compose.ui.graphics.Color(0xFF1E1E1E) else androidx.compose.ui.graphics.Color(0xFFF3F3F3)
     Box(
         modifier = Modifier
             .fillMaxSize()

@@ -28,12 +28,13 @@ internal val FullscreenCommentPanelFill = Color.White.copy(alpha = 0.055f)
 // 面板底色是写死的黑色渐变，而页面主题可能是浅色：评论正文按 MiuixTheme.onBackground 取色，
 // 浅色主题下就是黑字压在黑底上。这里换成 App 的**深色**色板（沿用当前品牌色），
 // 不能用 miuixDarkColorScheme() 的无参默认值——那会把粉色/Hyper 蓝一起换成默认蓝。
+// ContentColors 与 TeakUI 的 teakContentColors(dark = true) 同值（那个函数是 internal，app 侧取不到），改色时两边要一起改。
 @Composable
 internal fun FullscreenCommentTheme(content: @Composable () -> Unit) {
     MiuixTheme(colors = com.blfun.hyperDarkColors()) {
         MaterialTheme(colorScheme = com.blfun.appMaterialColors(dark = true)) {
             CompositionLocalProvider(
-                LocalTeakContentColors provides TeakContentColors(Color.Black, Color(0xFF161616)),
+                LocalTeakContentColors provides TeakContentColors(Color(0xFF1E1E1E), Color(0xFF2A2A2A)),
                 LocalFullscreenCommentPanel provides true,
                 content = content,
             )

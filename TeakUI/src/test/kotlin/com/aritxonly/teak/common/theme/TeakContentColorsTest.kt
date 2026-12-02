@@ -6,9 +6,9 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class TeakContentColorsTest {
-    @Test fun flatCanvasUsesAbsoluteBlackAndWhite() {
+    @Test fun flatCanvasUsesNeutralBlackAndWhite() {
         assertEquals(Color.White, teakContentColors(false).background)
-        assertEquals(Color.Black, teakContentColors(true).background)
+        assertEquals(Color(0xFF1E1E1E), teakContentColors(true).background)
     }
 
     @Test fun groupingRemainsVisibleInBothModes() {
