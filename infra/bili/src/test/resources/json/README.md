@@ -14,4 +14,6 @@
 
 2026-11-13新增 `comments-anonymous.json`：无Cookie GET `/x/v2/reply?type=1&oid=117584544403664&pn=1&ps=20&sort=2`，公开浏览器UA/Referer，原始响应code=0、67,942字节，3条根评论及一级preview。page.count/acount当次均为253；本次迁移保留旧page>=count语义，不把字段重新解释为页数。CommentMapperTest中置顶重复项、第四preview、空字段/表情/@人是显式边界变体，不冒充额外真实返回；固定样本离线运行。
 
+2026-12-02新增 `comment-replies-anonymous.json`：无Cookie GET `/x/v2/reply/reply?oid=117584544403664&type=1&root=323528879264&pn=1&ps=20`（楼中楼分页），公开浏览器UA/Referer，原始响应code=0、9条回复。核实楼中楼分页同样返回 `content.at_name_to_mid`（键是正文里的名字），与主评论一致；样本里包含 `回复 @路过的烤鸡 :` 和 `@芙芙-和朋友玩` 两条带提及的回复。为控制体积，只保留 rpid/root/parent/member/content.message/at_name_to_mid/members/parent_reply_member 字段，其余分支（头像框、收藏集、表情、分页控制等）与本次验证无关已裁剪，未生成或改写保留字段的值。
+
 2026-11-13新增 `search-suggest-anonymous.json`：无Cookie GET `https://s.search.bilibili.com/main/suggest`，term/highlight=灭霸、main_ver=v1；原始公开响应1,970字节、10条tag，mapper按原规则取8项。搜索其他分支与媒体库/关系字段使用显式构造回归，不冒充真实登录数据，未触发收藏/历史修改或关注操作。

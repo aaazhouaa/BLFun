@@ -27,16 +27,24 @@ internal fun parseComment(
         val url = pic.s("img_src").ifBlank { pic.s("url") }
         if (url.isBlank()) null else image(url, 0)
     }.orEmpty()
-    // 正文里 @ 的人；官方接口会在 content.members 里给出 mid。
-    val mentions = content?.optJSONArray("members")?.objects()?.mapNotNull { m ->
-        val name = m.s("uname").ifBlank { m.s("name") }
-        val memberMid = m.l("mid")
-        if (name.isBlank() || memberMid <= 0L) null else CommentMention(
-            memberMid, name,
-            // 和评论作者同一套字段：members[].vip.vipStatus。
-            isVip = m.optJSONObject("vip")?.optInt("vipStatus", 0) == 1,
-        )
-    }.orEmpty()
+    // 正文里 @ 的人。content.at_name_to_mid 以**正文里的名字**为键：改名后正文和键都仍是旧名，
+    // 靠它才能让改过名的 @ 既上色又能跳转；没有这张表时才回退到 members 的当前昵称。
+    val members = content?.optJSONArray("members")?.objects().orEmpty()
+    val vipMids = members.filter { it.optJSONObject("vip")?.optInt("vipStatus", 0) == 1 }
+        .mapNotNull { member -> member.l("mid").takeIf { it > 0L } }.toSet()
+    val atNames = content?.optJSONObject("at_name_to_mid")
+    val mentions = if (atNames != null && atNames.length() > 0) {
+        atNames.keys().asSequence().mapNotNull { name ->
+            val mentionMid = atNames.optLong(name, 0L)
+            if (name.isBlank() || mentionMid <= 0L) null else CommentMention(mentionMid, name, mentionMid in vipMids)
+        }.toList()
+    } else {
+        members.mapNotNull { m ->
+            val name = m.s("uname").ifBlank { m.s("name") }
+            val memberMid = m.l("mid")
+            if (name.isBlank() || memberMid <= 0L) null else CommentMention(memberMid, name, memberMid in vipMids)
+        }
+    }
     val upAction = reply.optJSONObject("up_action")
     val replyControl = reply.optJSONObject("reply_control")
     return CommentItem(

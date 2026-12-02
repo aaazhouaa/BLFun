@@ -102,6 +102,39 @@ class CommentMapperTest {
         assertEquals("", parseComment(JSONObject(), 0, false).message)
     }
 
+    @Test fun renamedMentionKeepsTheNameUsedInTheMessage() {
+        // 正文里的旧名字与 members 里的当前昵称不一致时，按正文名字建表才能命中。
+        val reply = JSONObject(
+            """{"rpid":1,"member":{"mid":42},"content":{"message":"@旧名字 你好",
+            "at_name_to_mid":{"旧名字":9},
+            "members":[{"mid":9,"uname":"新名字","vip":{"vipStatus":1}}]}}""",
+        )
+        val item = parseComment(reply, 0, false)
+        val renamed = item.mentions.single { it.name == "旧名字" }
+        assertEquals(9L, renamed.mid)
+        assertTrue(renamed.isVip)
+    }
+
+    @Test fun realPageBuildsMentionsFromTheAtTableWithoutDuplicates() {
+        // 样本里 5 个 @ 同时出现在 at_name_to_mid 和 members，不能重复计入。
+        val item = parseComment(realData().getJSONArray("replies").getJSONObject(0), 0, false)
+        assertEquals(5, item.mentions.size)
+        assertTrue(item.mentions.any { it.name == "厉害的觉醒哟" && it.mid == 3493075131304510L })
+    }
+
+    @Test fun replyPageSharesTheMainCommentMentionPath() {
+        // 楼中楼分页与主评论共用 parseComment：这里用真实分页响应验证 @ 也能解析出 mid。
+        val data = javaClass.classLoader!!.getResourceAsStream("json/comment-replies-anonymous.json")!!
+            .bufferedReader().use { JSONObject(it.readText()).getJSONObject("data") }
+        val page = mapCommentPage(data, 1, 2100423228L, includeTop = false)
+        assertEquals(9, page.items.size)
+        val reply = page.items.first { it.rpid == 323553931616L }
+        assertEquals("路过的烤鸡", reply.mentions.single().name)
+        assertEquals(3546772353846101L, reply.mentions.single().mid)
+        val hyphenated = page.items.first { it.rpid == 324791497216L }
+        assertEquals(3493263306656486L, hyphenated.mentions.single().mid)
+    }
+
     @Test fun upActionFlagsAreParsedFromBothFieldSources() {
         val legacy = parseComment(
             JSONObject("""{"rpid":1,"up_action":{"like":true,"reply":true},"member":{}}"""), 0, false,

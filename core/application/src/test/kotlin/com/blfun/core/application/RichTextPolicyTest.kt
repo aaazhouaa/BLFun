@@ -68,6 +68,15 @@ class RichTextPolicyTest {
         assertTrue(analyzeRichText("@小明", emptyMap(), names, false).hits.isEmpty())
         assertFalse(analyzeRichText("@小明", emptyMap(), names, false).hasMention)
     }
+    @Test fun literalMentionNamesMayContainSpaces() {
+        // 名单是 at_name_to_mid 的字面键，带空格的昵称也要整段命中。
+        val plan = analyzeRichText("@带 空格 的名字 你好", emptyMap(), mapOf("带 空格 的名字" to 5L), true)
+        val hit = plan.hits.single()
+        assertEquals("带 空格 的名字", hit.mentionName)
+        assertEquals(5L, hit.mentionMid)
+        assertEquals("@带 空格 的名字".length, hit.end)
+    }
+
     @Test fun repeatedBareIdUsesOnlyFirstLiteralOccurrenceWhileUrlsRetainEveryMatch() {
         val plan = analyzeRichText("x$bv $bv $bv", emptyMap(), emptyMap(), false)
         assertEquals(1, plan.hits.size); assertEquals(1, plan.hits.single().start)
