@@ -17,8 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blfun.navigation.createRouteIntent
@@ -74,12 +78,14 @@ internal fun SpaceProfileNameActions(
     val mid = content.mid
     val isSelf = content.isSelf
     val profile = content.snapshot.profile.space?.profile
+    val ipLocation = content.snapshot.profile.space?.ipLocation.orEmpty()
     val followed = content.snapshot.profile.followed
     val followBusy = content.snapshot.profile.followBusy
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = profile?.name.orEmpty(), color = colors.onBackground,
+            text = spaceNameWithIpLocation(profile?.name.orEmpty(), ipLocation, colors.onBackgroundVariant, 20.sp),
+            color = colors.onBackground,
             fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold,
             maxLines = 2, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -100,6 +106,19 @@ internal fun SpaceProfileNameActions(
                 modifier = Modifier.width(124.dp),
                 onClick = actions.onFollow,
             )
+    }
+}
+
+/** 用户名后接「IP属地：XXX」，属地用小一号的次要色，避免抢用户名视觉重量。 */
+internal fun spaceNameWithIpLocation(
+    name: String, ipLocation: String, locationColor: Color, nameFontSize: TextUnit,
+) = buildAnnotatedString {
+    append(name)
+    if (ipLocation.isNotBlank()) {
+        append("  ")
+        withStyle(SpanStyle(color = locationColor, fontSize = nameFontSize * 0.6f)) {
+            append("IP属地：$ipLocation")
+        }
     }
 }
 

@@ -46,7 +46,7 @@ internal fun WideSpaceProfile(
         SpaceProfileAvatar(content, actions)
         Column(Modifier.fillMaxWidth().offset(y = (-38).dp).trimBottom(24.dp).padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(profile?.name.orEmpty(), color = colors.primary, fontSize = 21.sp,
+            Text(spaceNameWithIpLocation(profile?.name.orEmpty(), content.snapshot.profile.space?.ipLocation.orEmpty(), colors.onBackgroundVariant, 21.sp), color = colors.primary, fontSize = 21.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Medium)
             SpaceProfileBadges(content, actions)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {

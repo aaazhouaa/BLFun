@@ -47,6 +47,16 @@ class SpaceInfoMapperTest {
     @Test fun networkResolvedLikesArePassedWithoutAnotherRequestOrReinterpretation() {
         assertEquals(12345L, map(payloads(), 12345).profile.likes)
     }
+    @Test fun ipLocationComesFromInfoWithoutPrefixAndEmptyWhenAbsent() {
+        val p = payloads()
+        assertEquals("", map(p).ipLocation)
+        p.info.put("ip_location", "IP属地：上海")
+        assertEquals("上海", map(p).ipLocation)
+        p.info.put("ip_location", "IP属地: 广东")
+        assertEquals("广东", map(p).ipLocation)
+        p.info.put("ip_location", "北京")
+        assertEquals("北京", map(p).ipLocation)
+    }
     @Test fun missingOptionalResponsesKeepWebProfileAndDefaults() {
         val result = map(SpacePayloadsDto(data("info"), null, null, null, null))
         assertEquals("小猪P_", result.profile.name); assertFalse(result.profile.vip)
