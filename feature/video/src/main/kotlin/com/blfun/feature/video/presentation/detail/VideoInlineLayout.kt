@@ -123,9 +123,11 @@ fun rememberVideoInlineLayout(
     val collapseConnection = rememberVideoCollapseConnection(collapseEnabled, collapseRangePx, collapseState, host)
     // 高度只由共享位移推导：跟手拖动 snap。竖↔横切换的 expanded 跳变已由
     // 上方 animatedAspectHeight 的 220ms 补间平滑掉，这里 snap 跟随即可，不再补间。
+    // 收起高度是即时值、展开高度还在补间中途，横竖切换的那几帧会出现收起高于展开，
+    // 直接把空区间交给 coerceIn 会抛 IllegalArgumentException，必须先把下限钳到不越界。
     val targetPlayerHeight = (
         expandedPlayerHeight + with(collapseDensity) { collapseState.offsetPx.toDp() }
-        ).coerceIn(collapsedPlayerHeight, expandedPlayerHeight)
+        ).coerceIn(minOf(collapsedPlayerHeight, expandedPlayerHeight), expandedPlayerHeight)
     val animatedPlayerHeight by androidx.compose.animation.core.animateFloatAsState(
         targetValue = targetPlayerHeight.value,
         animationSpec = if (collapseState.restoreRequested || collapseState.layoutReconciled) {
