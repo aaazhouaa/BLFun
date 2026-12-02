@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -161,7 +162,9 @@ fun TeakSlidingChipRow(
         }
     }
     val chipBackground = colors.surfaceContainer
-    val indicatorColor = colors.primary.copy(alpha = 0.92f)
+    // 浅色保持略微透的 92%；深色直接用色板 primary（已是 80%）。
+    val indicatorColor = if (colors.background.luminance() < 0.5f) colors.primary
+        else colors.primary.copy(alpha = 0.92f)
     val scrollState = rememberScrollState()
     // 甩出去的时候两边对称鼓出去一点：速度越快拉得越长，停下就收回来。
     val stretchNow: () -> Float = {

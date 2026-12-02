@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.shapes.Capsule
@@ -31,11 +32,14 @@ internal fun TeakCapsuleChip(
     fontSize: androidx.compose.ui.unit.TextUnit = 13.sp,
 ) {
     val colors = MiuixTheme.colorScheme
+    // 浅色保持略微透的 92%；深色直接用色板 primary（已是 80%）。
+    val selectedColor = if (colors.background.luminance() < 0.5f) colors.primary
+        else colors.primary.copy(alpha = 0.92f)
     Box(
         modifier = modifier
             .height(height)
             .clip(Capsule())
-            .background(if (selected) colors.primary.copy(alpha = 0.92f) else colors.surfaceContainer)
+            .background(if (selected) selectedColor else colors.surfaceContainer)
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = horizontalPadding),
         contentAlignment = Alignment.Center,

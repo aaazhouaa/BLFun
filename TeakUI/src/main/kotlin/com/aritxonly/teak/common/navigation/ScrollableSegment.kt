@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -181,5 +182,12 @@ private fun ScrollableSegmentIndicator(
             // 中间位置保持不动，只有胶囊形状随速度拉伸并回弹。
             scaleX = pressScale.value * (1f + stretch.value)
             scaleY = pressScale.value / (1f + stretch.value * .35f)
-        }.background(color.copy(alpha = if (classic) 1f else .92f), Capsule()))
+        }
+        // 浅色保持略微透的 92%；深色直接用色板 primary（已是 80%）。
+        .background(
+            if (classic) color.copy(alpha = 1f)
+            else if (MiuixTheme.colorScheme.background.luminance() < 0.5f) color
+            else color.copy(alpha = .92f),
+            Capsule(),
+        ))
 }

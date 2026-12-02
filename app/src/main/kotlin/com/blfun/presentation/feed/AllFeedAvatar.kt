@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blfun.BrandPink
@@ -36,6 +37,13 @@ internal fun AllFeedAvatar(
     onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    val dark = colors.background.luminance() < 0.5f
+    // 深色下三段统一 80%：和主题色文字/按钮同一档，避免这枚头像成为全页最实的色块。
+    val gradientStops = if (dark) {
+        listOf(colors.primary, BrandPink.copy(alpha = 0.8f), BrandPinkDeep.copy(alpha = 0.8f))
+    } else {
+        listOf(colors.primary.copy(alpha = 0.55f), BrandPink, BrandPinkDeep)
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -52,15 +60,7 @@ internal fun AllFeedAvatar(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                colors.primary.copy(alpha = 0.55f),
-                                BrandPink,
-                                BrandPinkDeep,
-                            ),
-                        ),
-                    ),
+                    .background(Brush.linearGradient(gradientStops)),
                 contentAlignment = Alignment.Center,
             ) {
                 AppGlyph(MiuixIcons.All, colors.onPrimary, size = 20.dp)

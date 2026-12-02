@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -172,14 +173,20 @@ private fun GlassSegmentedBar(
         backdrop = LocalTeakBackdrop.current,
     ) {
         Box(modifier = Modifier.padding(4.dp)) {
-            // 滑动的粉色指示器（半透明，带一点高光描边）；位置在布局阶段读连续位置。
+            // 浅色保持略微透的 92%；深色直接用色板 primary（已是 80%），不再自己压。
+            val indicatorColor = if (colors.background.luminance() < 0.5f) {
+                colors.primary
+            } else {
+                colors.primary.copy(alpha = 0.92f)
+            }
+            // 滑动的粉色指示器（带一点高光描边）；位置在布局阶段读连续位置。
             Box(
                 modifier = Modifier
                     .offset { IntOffset((itemWidth.toPx() * animIndex()).roundToInt(), 0) }
                     .width(itemWidth)
                     .height(32.dp)
                     .clip(Capsule())
-                    .background(colors.primary.copy(alpha = 0.92f)),
+                    .background(indicatorColor),
             )
             Row {
                 options.forEachIndexed { index, label ->
