@@ -20,6 +20,8 @@ class VideoTransportActions(
     val onCacheVideo: (Quality) -> Unit,
     /** 选集缓存：一次把当前视频的全部分 P / 合集单集加入队列。 */
     val onCacheAll: (Quality) -> Unit = {},
+    /** 播放已结束（不同于用户暂停），播完后退回半屏用「重新播放」。 */
+    val onPlaybackEnded: (Boolean) -> Unit = {},
 )
 class VideoInteractionActions(
     val onLikeClick: () -> Unit, val onCommentClick: () -> Unit,

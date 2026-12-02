@@ -1,6 +1,8 @@
 package com.blfun.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InlineVideoHeightTest {
@@ -33,5 +35,21 @@ class InlineVideoHeightTest {
     fun zeroWindowHeightFallsBackToTheTallBlock() {
         // 无窗口高度时回退到 4:3（宽度 * 4/3）。
         assertEquals(480f, resolveInlineVideoHeightDp(360f, 0f, 0.5625f), 0.001f)
+    }
+
+    @Test
+    fun playingPortraitVideoOnlyShrinksToFullWidthPicture() {
+        // 播放中的竖屏视频只缩到画面全宽可见，压不到工具栏，因此不会出现收起态工具条。
+        assertEquals(360f * 9f / 16f, resolveInlineVideoCollapsedViewportHeightDp(360f, true, false), 0.001f)
+        assertFalse(resolveInlineVideoHidesPictureOnCollapse(true, false))
+    }
+
+    @Test
+    fun pausedPortraitVideoCollapsesIntoTheSameToolbarAsLandscape() {
+        assertEquals(56f, resolveInlineVideoCollapsedViewportHeightDp(360f, true, true), 0.001f)
+        assertEquals(56f, resolveInlineVideoCollapsedViewportHeightDp(360f, false, false), 0.001f)
+        assertEquals(56f, resolveInlineVideoCollapsedViewportHeightDp(360f, false, true), 0.001f)
+        assertTrue(resolveInlineVideoHidesPictureOnCollapse(true, true))
+        assertTrue(resolveInlineVideoHidesPictureOnCollapse(false, false))
     }
 }

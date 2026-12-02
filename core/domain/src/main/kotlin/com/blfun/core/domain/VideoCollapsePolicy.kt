@@ -100,15 +100,6 @@ fun shouldEnableInlinePortraitScrollTransform(
     }
 }
 
-/** 暂停浏览详情时收起画面，可保留固定高度的恢复播放工具栏。 */
-fun resolveInlinePlayerCollapsedViewportHeightDp(
-    standardCollapsedHeightDp: Float,
-    hidePausedPlayerForComments: Boolean,
-    retainPlayToolbar: Boolean = false,
-): Float = if (hidePausedPlayerForComments) {
-    if (retainPlayToolbar) 56f else 0f
-} else standardCollapsedHeightDp.coerceAtLeast(0f)
-
 // ---------------------------------------------------------------------------
 // PlayerCollapseAutoPausePolicy
 // ---------------------------------------------------------------------------

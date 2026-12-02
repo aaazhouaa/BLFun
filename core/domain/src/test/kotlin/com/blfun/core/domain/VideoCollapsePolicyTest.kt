@@ -34,11 +34,6 @@ class VideoCollapsePolicyTest {
         for (mode in PlayerCollapseMode.entries) assertSame(mode, PlayerCollapseMode.fromValue(mode.value))
         assertSame(PlayerCollapseMode.OFF, PlayerCollapseMode.fromValue(99))
     }
-    @Test fun pausedViewportOnlyRetainsToolbarWhenRequested() {
-        assertEquals(56f, resolveInlinePlayerCollapsedViewportHeightDp(70f, true, true), 0f)
-        assertEquals(0f, resolveInlinePlayerCollapsedViewportHeightDp(70f, true), 0f)
-        assertEquals(0f, resolveInlinePlayerCollapsedViewportHeightDp(-5f, false), 0f)
-    }
     @Test fun collapseResumeOnlyOwnsItsAutomaticPause() {
         assertTrue(resolvePlayerCollapsedForAutoPause(true, -99f, 100f, false))
         assertFalse(resolvePlayerCollapsedForAutoPause(true, -98f, 100f, false))

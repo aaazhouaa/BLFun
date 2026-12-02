@@ -19,7 +19,7 @@ fun VideoDetailLayout(
     pageUi: VideoDetailUiStateHolder, loading: Boolean, slots: VideoDetailLayoutSlots,
 ) {
     val fullscreen by pageUi.fullscreen
-    val playing by pageUi.playing
+    val ended by pageUi.ended
     val colors = MiuixTheme.colorScheme
     val pictureInPicture = presentation.pictureInPicture
     val paneLayout = presentation.paneLayout
@@ -59,10 +59,10 @@ fun VideoDetailLayout(
             accentColor = slots.accentColor,
             playIcon = slots.playIcon,
             hidesPicture = inlineLayout.hidesPictureOnCollapse,
-            playing = playing,
+            ended = ended,
             onRestorePlay = {
                 collapseState.restore()
-                if (!playing) slots.togglePlayback()
+                slots.togglePlayback()
             },
             onBack = slots.onBack,
             onHome = slots.onHome,

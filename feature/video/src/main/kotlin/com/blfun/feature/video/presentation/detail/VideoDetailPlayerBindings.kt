@@ -13,10 +13,12 @@ class VideoDetailPlayerActionBindings(
     private val metadataController: VideoMetadataStateHolder, private val events: VideoScreenEvents,
 ) {
     private var playing by ui.playing
+    private var ended by ui.ended
     private var fullscreen by ui.fullscreen
     fun create(): VideoPlayerActions = VideoPlayerActions(
     transport = VideoTransportActions(
         onPlayStateChanged = { playing = it },
+        onPlaybackEnded = { ended = it },
         onPageSelected = { actions.switchPage(it) },
         onSubtitleSelected = { track -> scope.launch { metadataController.selectSubtitle(track) } },
         onQualitySelected = { actions.switchQuality(it) },

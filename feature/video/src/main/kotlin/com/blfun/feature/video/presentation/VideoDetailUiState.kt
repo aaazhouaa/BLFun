@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 class VideoDetailUiStateHolder {
     val fullscreen = mutableStateOf(false)
     val playing = mutableStateOf(true)
+    /** 当前视频已播完：收起态工具栏据此区分「重新播放」和「继续播放」。 */
+    val ended = mutableStateOf(false)
     val metaReady = mutableStateOf(false)
     val coinSheet = mutableStateOf(false)
     val favSheet = mutableStateOf(false)

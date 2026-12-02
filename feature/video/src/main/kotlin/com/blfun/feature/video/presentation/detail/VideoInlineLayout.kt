@@ -24,7 +24,7 @@ data class VideoInlineLayout(
     val collapseConnection: NestedScrollConnection,
     val animatedPlayerHeight: Float,
     val playerBlockHeight: androidx.compose.ui.unit.Dp,
-    /** 竖屏视频收缩到 16:9 最小态时画面仍全宽可见；横屏视频收起时仍隐藏画面。 */
+    /** 收起到底时是否盖住画面并显示收起态工具条：播放中的竖屏视频只压缩显示区域，不遮不显。 */
     val hidesPictureOnCollapse: Boolean,
 )
 
@@ -46,6 +46,24 @@ fun resolveInlineVideoHeightDp(
     if (windowHeightDp <= 0f) return widthDp * 4f / 3f
     return maxOf(windowHeightDp * 0.65f, widthDp)
 }
+
+/**
+ * 播放器收起后的窗口高度（dp）。
+ *
+ * 竖屏视频播放中只缩到画面全宽可见（PiliPlus view.dart:474 的 minVideoHeight），
+ * 上滑到此为止，工具栏不出现；暂停或播完后才能继续压成工具条，与横屏视频的收起态一致。
+ */
+fun resolveInlineVideoCollapsedViewportHeightDp(
+    widthDp: Float,
+    isVerticalVideo: Boolean,
+    isPlaybackPaused: Boolean,
+): Float = if (isVerticalVideo && !isPlaybackPaused) widthDp * 9f / 16f else 56f
+
+/** 收起到底时是否盖住画面并显示收起态工具条。 */
+fun resolveInlineVideoHidesPictureOnCollapse(
+    isVerticalVideo: Boolean,
+    isPlaybackPaused: Boolean,
+): Boolean = !isVerticalVideo || isPlaybackPaused
 
 @Composable
 fun rememberVideoInlineLayout(
@@ -81,11 +99,6 @@ fun rememberVideoInlineLayout(
     val isVerticalVideo = videoAspectRatio != null && videoAspectRatio in 0.05f..0.999f
     val pausedForInlineLayout = !playing
     val commentThreadVisible = host.commentThreadVisible()
-    val hidePausedPlayerForComments = shouldHidePausedInlinePlayerForComments(
-        selectedTabIndex = selectedTab,
-        isPlaybackPaused = pausedForInlineLayout,
-        isCommentThreadVisible = commentThreadVisible,
-    )
     val collapseEnabled = !paneLayout.isSplit && shouldEnableInlinePortraitScrollTransform(
         collapseMode = collapseMode,
         selectedTabIndex = selectedTab,
@@ -96,17 +109,12 @@ fun rememberVideoInlineLayout(
     // 整块播放器区域（含状态栏）在展开时的下边界。
     val expandedTopInset = if (immersiveStatusBar) 0.dp else statusBarTop
     val expandedPlayerHeight = animatedAspectHeight.dp + expandedTopInset
-    // 最小高度：竖屏视频 = 屏宽/16:9（PiliPlus view.dart:474），最小态画面仍全宽显示；
-    // 横屏视频不收缩，保留「状态栏 + 56dp 工具条」的暂停语义。
-    val collapsedViewportHeightDp = if (isVerticalVideo) {
-        paneLayout.widthDp * 9f / 16f
-    } else {
-        resolveInlinePlayerCollapsedViewportHeightDp(
-            standardCollapsedHeightDp = 56f,
-            hidePausedPlayerForComments = hidePausedPlayerForComments,
-            retainPlayToolbar = true,
-        )
-    }.dp
+    // 竖屏视频播放中缩到画面全宽可见为止；暂停或播完后与横屏一致，压成 56dp 工具条。
+    val collapsedViewportHeightDp = resolveInlineVideoCollapsedViewportHeightDp(
+        widthDp = paneLayout.widthDp,
+        isVerticalVideo = isVerticalVideo,
+        isPlaybackPaused = pausedForInlineLayout,
+    ).dp
     val collapsedPlayerHeight = statusBarTop + collapsedViewportHeightDp
     val collapseRangePx = with(collapseDensity) {
         (expandedPlayerHeight - collapsedPlayerHeight).coerceAtLeast(0.dp).toPx()
@@ -132,7 +140,8 @@ fun rememberVideoInlineLayout(
     )
     val playerBlockHeight = animatedPlayerHeight.dp
     return VideoInlineLayout(collapseState, expandedTopInset, expandedPlayerHeight, collapsedPlayerHeight,
-        collapseConnection, animatedPlayerHeight, playerBlockHeight, hidesPictureOnCollapse = !isVerticalVideo)
+        collapseConnection, animatedPlayerHeight, playerBlockHeight,
+        hidesPictureOnCollapse = resolveInlineVideoHidesPictureOnCollapse(isVerticalVideo, pausedForInlineLayout))
 }
 
 private class CollapsePauseStateHolder { var paused by mutableStateOf(false) }

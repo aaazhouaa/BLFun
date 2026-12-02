@@ -26,6 +26,7 @@ fun BindPlayerObserver(
     val quality = media.quality
     val latestBvid by rememberUpdatedState(bvid)
     val onPlayStateChanged = actions.transport.onPlayStateChanged
+    val onPlaybackEnded = actions.transport.onPlaybackEnded
     var controlsVisible by ui.controlsVisible
     val latestInfo by rememberUpdatedState(info)
     val latestQuality by rememberUpdatedState(quality)
@@ -53,8 +54,10 @@ fun BindPlayerObserver(
                 }
                 if (state == PlaybackPhase.Ready) {
                     playback.acknowledgeEnd()
+                    onPlaybackEnded(false)
                 }
                 if (state == PlaybackPhase.Ended) {
+                    onPlaybackEnded(true)
                     controlsVisible = true
                     page.controlsVisible = true
                 }
