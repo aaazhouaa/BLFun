@@ -16,7 +16,7 @@ internal fun CommentScreen(
     layout: CommentScreenLayout = CommentScreenLayout(), header: CommentScreenHeader? = null,
     showCommentCount: Boolean = true,
 ) {
-    val runtime = rememberCommentPageRuntime(request)
+    val runtime = rememberCommentPageRuntime(request, layout.listState)
     CommentPageEffects(runtime, layout)
     if (layout.scrollTop) RegisterScrollTop(runtime.listState, "comment")
     if (layout.trackBackProgress) TrackTeakPageScroll(runtime.listState)

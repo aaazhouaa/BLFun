@@ -32,7 +32,10 @@ fun rememberVideoScreenStateHolders(request: VideoScreenRequest, ports: VideoDet
         VideoPlaybackSelectionStateHolder(video.bvid, video.cid, request.defaultQuality,
             if (explicit > 0L) explicit else local)
     }
-    val ui = remember { VideoDetailUiStateHolder() }
+    // 滚动位置挂在这里：小窗会卸载 pager，rememberLazyListState 必须比 pager 活得久。
+    val introScroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    val commentScroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    val ui = remember(introScroll, commentScroll) { VideoDetailUiStateHolder(introScroll, commentScroll) }
     val interaction = remember(video.bvid) { ports.controllers.interaction() }
     val metadata = remember(video.bvid) { ports.controllers.metadata() }
     val description = remember { VideoDescriptionStateHolder() }

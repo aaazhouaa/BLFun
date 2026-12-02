@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +41,8 @@ private class PortraitPaneStateHolder { var size by mutableStateOf(androidx.comp
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.VideoDetailPager(
     state: VideoDetailPaneState, pager: androidx.compose.foundation.pager.PagerState,
-    collapseConnection: NestedScrollConnection, metadata: @Composable () -> Unit,
+    collapseConnection: NestedScrollConnection, listState: androidx.compose.foundation.lazy.LazyListState,
+    metadata: @Composable () -> Unit,
     tail: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
     comments: @Composable (androidx.compose.ui.unit.Dp) -> Unit,
 ) {
@@ -51,7 +51,6 @@ fun androidx.compose.foundation.layout.BoxScope.VideoDetailPager(
     val pictureInPicture = state.pictureInPicture
     val splitPanes = state.splitPanes
     val paneLayout = state.paneLayout
-    val listState = rememberLazyListState()
     if (pager.currentPage == 0) TrackTeakPageScroll(listState)
 
     // 全屏时只隐藏、不卸载：否则退回竖屏评论列表会整段重载
@@ -60,8 +59,8 @@ fun androidx.compose.foundation.layout.BoxScope.VideoDetailPager(
         // 把底部已经组合好的「相关推荐」扔掉，退出全屏后又重新淡入一遍。
         val portrait = remember { PortraitPaneStateHolder() }
         val density = LocalDensity.current
-        val freezePortrait = (fullscreen || pictureInPicture) &&
-            portrait.size.width > 0 && portrait.size.height > 0
+        // 小窗里 pager 整个不进树，只剩「全屏时按竖屏尺寸重测」这一种情况。
+        val freezePortrait = fullscreen && portrait.size.width > 0 && portrait.size.height > 0
         BoxWithConstraints(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -81,7 +80,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoDetailPager(
                     },
                 )
                 .onSizeChanged {
-                    if (!fullscreen && !pictureInPicture) portrait.size = it
+                    if (!fullscreen) portrait.size = it
                 }
                 .graphicsLayer { alpha = if (fullscreen || pictureInPicture) 0f else 1f }
                 .blockTouches(fullscreen || pictureInPicture),

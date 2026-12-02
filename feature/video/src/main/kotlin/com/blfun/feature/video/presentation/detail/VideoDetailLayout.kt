@@ -32,7 +32,16 @@ fun VideoDetailLayout(
     val collapsedPlayerHeight = inlineLayout.collapsedPlayerHeight
     val animatedPlayerHeight = inlineLayout.animatedPlayerHeight
     val collapseState = inlineLayout.collapseState
+    val viewport = resolveVideoPlayerViewport(VideoViewportInput(
+        expandedPlayerHeight, collapsedPlayerHeight, animatedPlayerHeight, statusTop, immersiveStatusBar,
+        fullscreen, pictureInPicture, splitPanes,
+    ))
     Box(modifier = Modifier.fillMaxSize()) {
+        if (pictureInPicture) {
+            // 小窗只有画面：pager / loading / 收起工具条都不进树，避免整页测量。
+            slots.player(this, viewport)
+            return@Box
+        }
         slots.pager(this)
 
         if (loading) {
@@ -45,10 +54,6 @@ fun VideoDetailLayout(
             )
         }
 
-        val viewport = resolveVideoPlayerViewport(VideoViewportInput(
-            expandedPlayerHeight, collapsedPlayerHeight, animatedPlayerHeight, statusTop, immersiveStatusBar,
-            fullscreen, pictureInPicture, splitPanes,
-        ))
         slots.player(this, viewport)
 
         VideoCollapseOverlay(

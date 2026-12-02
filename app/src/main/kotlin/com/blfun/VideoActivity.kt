@@ -4,6 +4,7 @@ import com.blfun.navigation.readRouteIntent
 import com.blfun.navigation.finishForMissingRoute
 import com.blfun.navigateToVideo
 import com.blfun.playback.pictureInPictureParamsFor
+import com.blfun.playback.toSourceRectHint
 import com.blfun.playback.applyVideoExitPlayback
 import com.blfun.playback.tryEnterBackgroundPip
 import android.content.pm.ActivityInfo
@@ -54,7 +55,7 @@ class VideoActivity : OneTakeExitActivity() {
                 )
                 if (key == last) return@collect
                 last = key
-                runCatching { setPictureInPictureParams(pictureInPictureParamsFor(snapshot)) }
+                runCatching { setPictureInPictureParams(pictureInPictureParamsFor(snapshot, VideoPageBus.playerRect.toSourceRectHint())) }
             }
         }
     }
@@ -242,12 +243,13 @@ class VideoActivity : OneTakeExitActivity() {
     }
 
     /** 退出视频：若设置选择「画中画」，先进入系统画中画；否则正常关闭并交给唱片。 */
-    private fun exitVideoPage() = applyVideoExitPlayback { VideoPageBus.pauseFor(this) }
+    private fun exitVideoPage() =
+        applyVideoExitPlayback(VideoPageBus.playerRect.toSourceRectHint()) { VideoPageBus.pauseFor(this) }
 
     /** 后台播放开启「默认画中画」时，用户离开 App 自动进画中画；退出视频页不触发。 */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        tryEnterBackgroundPip()
+        tryEnterBackgroundPip(VideoPageBus.playerRect.toSourceRectHint())
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {

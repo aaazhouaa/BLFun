@@ -65,6 +65,8 @@ class VideoPlayerUiStateHolder(
     val seekCancelArmed = mutableStateOf(false)
     val seekBaseMs = mutableLongStateOf(0L)
     val playerViewRef = mutableStateOf<VideoOutput?>(null)
+    /** 视频画面在窗口坐标系下的矩形（left, top, right, bottom）；空列表 = 尚未量到。 */
+    val playerWindowRect = mutableStateOf<List<Int>>(emptyList())
     val mediaSession = mutableStateOf<ForegroundMediaSession?>(null)
     val lastFullscreenForControls = mutableStateOf(initialFullscreen)
     val hotDanmaku = mutableStateOf(com.blfun.core.domain.HotDanmakuWindow())

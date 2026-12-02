@@ -30,7 +30,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoDetailContentPager(
     val screenHeight = androidx.compose.ui.platform.LocalWindowInfo.current.containerDpSize.height
     VideoDetailPager(
         VideoDetailPaneState(fullscreen, pictureInPicture, splitPanes, paneLayout, playerBlockHeight, statusBarTop),
-        pager, collapseConnection,
+        pager, collapseConnection, pageUi.introScroll,
         metadata = { VideoScreenMetadata(content, pageUi, description, actions.metadata, slots) },
         tail = {
             // 分P/收藏/更多/投屏统一以播放器下沿为最高点：顶边刚好贴着视频底部那条线，
@@ -117,6 +117,8 @@ private fun VideoScreenComments(
             threadPaneWidth = if (splitPanes) paneWidth else null,
             fullscreen = fullscreen,
             compactHeaderSpacing = !splitPanes,
+            // 小窗会卸载整块 pager，评论列表的滚动位置存在页面 holder 里才不会丢。
+            listState = ui.commentScroll,
         ))
     }
 }

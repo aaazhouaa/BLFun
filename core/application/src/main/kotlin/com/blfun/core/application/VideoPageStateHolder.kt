@@ -17,6 +17,8 @@ data class VideoPageState(
     val danmakuOn get() = player.danmakuOn
     val playerLiftPx get() = player.playerLiftPx
     val playerBottomPx get() = player.playerBottomPx
+    /** 视频画面在窗口内的矩形（left/top/right/bottom），供画中画转场动画从画面开始。 */
+    val playerRect get() = player.playerRect
     val danmakuInputClose get() = requests.danmakuInputClose
     val danmakuProgressMs get() = player.danmakuProgressMs
     val replyEditing get() = reply.replyEditing
@@ -53,6 +55,8 @@ data class VideoPagePlayerState(
     val danmakuOn: Boolean = true,
     val playerLiftPx: Float = 0f,
     val playerBottomPx: Float = 0f,
+    /** 视频视图在窗口坐标系下的矩形：left, top, right, bottom。全 0 表示尚未量到。 */
+    val playerRect: List<Int> = emptyList(),
     val danmakuProgressMs: Long = 0L,
     val fullscreen: Boolean = false,
     val controlsVisible: Boolean = false,

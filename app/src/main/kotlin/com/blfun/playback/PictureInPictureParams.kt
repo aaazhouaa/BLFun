@@ -5,6 +5,7 @@ import android.app.PictureInPictureParams
 import android.app.RemoteAction
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.util.Rational
@@ -38,21 +39,34 @@ internal fun buildPictureInPictureParams(
     width: Int,
     height: Int,
     actions: List<RemoteAction> = emptyList(),
+    sourceRect: Rect? = null,
 ): PictureInPictureParams {
     val builder = PictureInPictureParams.Builder()
         .setAspectRatio(pictureInPictureAspectRatio(width, height))
     if (actions.isNotEmpty()) builder.setActions(actions)
+    // 转场从视频矩形开始/回到它，而不是拿整个窗口缩放。坐标必须是窗口坐标。
+    if (sourceRect != null && sourceRect.width() > 0 && sourceRect.height() > 0) {
+        runCatching { builder.setSourceRectHint(sourceRect) }
+    }
     // 关掉无缝缩放：拖动小窗尺寸时不做逐帧转场，避免动画期间反复重排整页。
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) builder.setSeamlessResizeEnabled(false)
     return builder.build()
 }
 
+/** 页面发布的视频矩形（left, top, right, bottom）转成窗口坐标的 `Rect`；未量到时为 null。 */
+internal fun List<Int>.toSourceRectHint(): Rect? =
+    if (size == 4) Rect(this[0], this[1], this[2], this[3]) else null
+
 /** 小窗参数按真实解码尺寸与当前播放状态组装。 */
-internal fun Context.pictureInPictureParamsFor(snapshot: PlaybackSnapshot): PictureInPictureParams =
+internal fun Context.pictureInPictureParamsFor(
+    snapshot: PlaybackSnapshot,
+    sourceRect: Rect? = null,
+): PictureInPictureParams =
     buildPictureInPictureParams(
         snapshot.videoWidth,
         snapshot.videoHeight,
         pictureInPictureActions(playbackIntentIsPlaying(snapshot.ended, snapshot.playWhenReady)),
+        sourceRect,
     )
 
 /** 小窗按钮：±10 秒与播放/暂停，转发到通知栏同一个 receiver。 */

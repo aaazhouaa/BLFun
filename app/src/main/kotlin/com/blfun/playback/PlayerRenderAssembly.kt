@@ -1,6 +1,7 @@
 package com.blfun.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.blfun.BrandPink
@@ -18,6 +19,11 @@ internal fun rememberPlayerRenderPorts(
     val context = LocalContext.current
     val page = LocalVideoPageState.current
     val settings = page.settings
+    // 小窗入口有两处拿不到播放器状态（退出视频页、自动进小窗），矩形只能经页面总线传出去。
+    val playerWindowRect by ui.playerWindowRect
+    androidx.compose.runtime.SideEffect {
+        if (page.playerRect != playerWindowRect) page.playerRect = playerWindowRect
+    }
     // 全屏播放 60 / 全屏操作 120；半屏不锁，避免评论列表被压到 60。
     BindPlayerWindowRefreshRate(playback, ui, presentation.fullscreen)
     val viewer = com.blfun.AppGraph.session.value

@@ -20,6 +20,7 @@ import com.blfun.data.Quality
 import com.blfun.data.VideoPage
 import com.blfun.data.SubtitleTrack
 import com.blfun.playback.pictureInPictureParamsFor
+import com.blfun.playback.toSourceRectHint
 
 /** 每次组合投影当前页面动作；状态委托保持事件触发时读取最新值。 */
 internal class VideoFullscreenActionBindings(
@@ -173,7 +174,11 @@ internal class VideoFullscreenActionBindings(
         runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
                 activity?.enterPictureInPictureMode(
-                    context.pictureInPictureParamsFor(playback.state.value),
+                    context.pictureInPictureParamsFor(
+                        playback.state.value,
+                        // 优先用播放器刚量到的窗口矩形；view 在窗口内时两者一致。
+                        VideoPageBus.playerRect.toSourceRectHint() ?: ui.playerWindowRect.value.toSourceRectHint(),
+                    ),
                 )
             }
         }

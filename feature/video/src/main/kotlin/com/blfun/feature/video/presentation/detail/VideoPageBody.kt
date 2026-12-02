@@ -25,6 +25,8 @@ fun VideoPageBody(
 ) {
     Box(modifier = Modifier.fillMaxSize().background(LocalTeakContentColors.current.background)) {
         detail()
+        // 小窗只有画面：渐变、底片录制、评论都不参与测量。
+        if (layout.pictureInPicture) return@Box
         // 渐变和评论区一起录进这份底片：Tab 玻璃采样到的仍是同一张画面，
         // 只是播放器纹理不再参与录制/合成。
         val contentLayer = if (contentBackdrop != null) {
@@ -36,11 +38,10 @@ fun VideoPageBody(
             if (layout.splitPanes) VideoCommentTopFade(layout)
             VideoPageTopFade(layout, playerBottomPx)
             if (commentsVisible) VideoCommentBottomFade(layout)
-            var current by ui.comments
-            val c = if (layout.pictureInPicture) null else current
-            if (c != null) {
+            val current = ui.comments.value
+            if (current != null) {
                 Box(modifier = Modifier.fillMaxSize().background(LocalTeakContentColors.current.background)) {
-                    comments(c) { current = null }
+                    comments(current) { ui.comments.value = null }
                 }
             }
         }

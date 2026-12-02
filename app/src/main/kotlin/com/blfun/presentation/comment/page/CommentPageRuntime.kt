@@ -78,7 +78,7 @@ internal fun CommentScreenRequest.query(root: Long = 0L, sortHot: Boolean = true
     CommentQuery(commentOid, commentType, upMid, root, sortHot)
 
 @Composable
-internal fun rememberCommentPageRuntime(request: CommentScreenRequest): CommentPageRuntime {
+internal fun rememberCommentPageRuntime(request: CommentScreenRequest, listState: LazyListState? = null): CommentPageRuntime {
     val ui = remember { CommentPagePresentationStateHolder() }
     val page = LocalVideoPageState.current
     val parent = rememberCoroutineScope()
@@ -103,5 +103,5 @@ internal fun rememberCommentPageRuntime(request: CommentScreenRequest): CommentP
             page.requestReplyFocus++
         }, list::remove)
     }
-    return CommentPageRuntime(request, ui, page, list, actions, replies, menu, rememberLazyListState(), scope, context)
+    return CommentPageRuntime(request, ui, page, list, actions, replies, menu, listState ?: rememberLazyListState(), scope, context)
 }

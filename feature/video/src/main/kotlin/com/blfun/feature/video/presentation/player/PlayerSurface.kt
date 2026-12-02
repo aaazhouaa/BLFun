@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.viewinterop.AndroidView
 import com.blfun.core.application.PlaybackVideoOutputMode
 import com.blfun.core.model.video.SponsorSegment
@@ -59,7 +60,17 @@ fun PlayerSurface(
             .then(if (directSurface) Modifier else Modifier.playerPictureTransform(ui))) {
             AndroidView(
                 factory = { ctx -> PlayerOutputHost(ctx) },
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize()
+                    .onGloballyPositioned { coords ->
+                        // 小窗转场从画面矩形开始，而不是拿整个窗口缩放。
+                        val topLeft = coords.localToWindow(androidx.compose.ui.geometry.Offset.Zero)
+                        val rect = listOf(
+                            topLeft.x.toInt(), topLeft.y.toInt(),
+                            (topLeft.x + coords.size.width).toInt(),
+                            (topLeft.y + coords.size.height).toInt(),
+                        )
+                        if (ui.playerWindowRect.value != rect) ui.playerWindowRect.value = rect
+                    },
                 update = { host ->
                     host.bind {
                         playback.createOutput(host.context).also { playerViewRef = it }

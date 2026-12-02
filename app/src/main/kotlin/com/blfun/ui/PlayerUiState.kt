@@ -80,6 +80,14 @@ internal class VideoPagePresentationState(
                 playerBottomPx = value,
             ),
         ) }
+    /** 视频画面在窗口坐标系下的矩形（left, top, right, bottom）；空列表 = 尚未量到。 */
+    var playerRect: List<Int>
+        get() = snapshot.playerRect
+        set(value) {
+            // 布局每帧都可能回调：值没变就不写状态，避免整页跟着重组。
+            if (snapshot.playerRect == value) return
+            update { it.copy(player = it.player.copy(playerRect = value)) }
+        }
     override var danmakuInputClose: Int
         get() = snapshot.danmakuInputClose
         set(value) = update { it.copy(

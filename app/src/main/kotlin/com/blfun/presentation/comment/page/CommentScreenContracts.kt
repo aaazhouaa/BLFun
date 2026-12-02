@@ -1,6 +1,7 @@
 package com.blfun.ui
 
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -21,6 +22,8 @@ internal data class CommentScreenLayout(
     val scrollTop: Boolean = false,
     /** 动态详情这类沉浸页：列表滚到状态栏后面，而不是被状态栏高度截断。 */
     val immersiveStatusBar: Boolean = false,
+    /** 小窗会卸载整块列表：由调用方提供滚动状态，展开后才能回到原位。 */
+    val listState: LazyListState? = null,
 )
 internal typealias CommentScreenHeader = LazyListScope.() -> Unit
 
