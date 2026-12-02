@@ -20,6 +20,10 @@ class VideoOrientationPolicyTest {
         assertEquals(false, fullscreenAfterVideoRotation(false, 393, true))
         assertEquals(false, fullscreenAfterVideoRotation(false, 840, false))
     }
+    @Test fun pictureInPictureNeverForcesFullscreen() {
+        assertNull(fullscreenAfterVideoRotation(landscape = true, smallestWidthDp = 180, autoRotate = true, pictureInPicture = true))
+        assertNull(fullscreenAfterVideoRotation(landscape = false, smallestWidthDp = 180, autoRotate = true, pictureInPicture = true))
+    }
 
     @Test fun halfScreenCompactPhoneRotatingToLandscapeRequestsLandscape() {
         assertEquals(

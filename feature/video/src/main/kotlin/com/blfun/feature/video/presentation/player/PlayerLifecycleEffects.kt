@@ -24,7 +24,9 @@ fun BindPlayerLifecycle(
             val tick = playback.refresh()
             val wasPlaying = playbackIntentIsPlaying(tick.ended, tick.playWhenReady) &&
                 tick.phase != PlaybackPhase.Idle
-            page.setPendingResume(if (allowResume && wasPlaying) ({ playback.play() }) else null)
+            page.setPendingResume(if (allowResume && wasPlaying) ({
+                if (!playback.refresh().ended) playback.play()
+            }) else null)
             playback.pause()
         }
         page.registerPause(activity, pauseHook)
@@ -37,38 +39,60 @@ fun BindPlayerLifecycle(
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            when (event) {
-                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
-                    // 新视频页启动/锁屏时，音频焦点可能在本页 onStop 之前就被抢走；
-                    // 在 ON_PAUSE 先登记“原本在播”，回来才不会被误判成用户暂停。
-                    val tick = playback.refresh()
-                    if (playbackIntentIsPlaying(tick.ended, tick.playWhenReady)) {
-                        page.setPendingResume { playback.play() }
-                    }
-                }
-                androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
-                    // 即使开着后台播放，系统/新媒体页也可能因音频焦点把原播放器暂停；
-                    // 先登记续播动作，回到本页再按实际 playWhenReady 决定是否 play。
-                    // 播完不算在播，否则切后台再回来会自动从头重播。
-                    val tick = playback.refresh()
-                    if (playbackIntentIsPlaying(tick.ended, tick.playWhenReady)) {
-                        page.setPendingResume { playback.play() }
-                    }
-                    // 画中画 / 正在关闭视频页且开了「退出视频页后继续播放」时不能暂停；
-                    // 只有「App 退到后台且后台播放关闭」才真正暂停。
-                    val leavingPage = activity?.isFinishing == true
-                    val inPip = activity?.isInPictureInPictureMode == true
-                    if (!backgroundPlay() && !inPip &&
-                        !(leavingPage && continueAfterVideoExit())
-                    ) {
-                        playback.pause()
-                    }
-                }
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> page.resumeIfPending()
-                else -> Unit
-            }
+            handlePlayerLifecycleEvent(event, playback, page, activity, backgroundPlay, continueAfterVideoExit)
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+}
+
+private fun handlePlayerLifecycleEvent(
+    event: androidx.lifecycle.Lifecycle.Event,
+    playback: PlaybackController,
+    page: PlayerPageHost,
+    activity: Activity?,
+    backgroundPlay: () -> Boolean,
+    continueAfterVideoExit: () -> Boolean,
+) {
+    when (event) {
+        androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
+            val tick = playback.refresh()
+            if (playbackIntentIsPlaying(tick.ended, tick.playWhenReady)) {
+                page.setPendingResume {
+                    val current = playback.refresh()
+                    if (!current.ended) playback.play()
+                }
+            } else {
+                page.setPendingResume(null)
+            }
+        }
+        androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
+            val tick = playback.refresh()
+            val leavingPage = activity?.isFinishing == true
+            val inPip = activity?.isInPictureInPictureMode == true
+            val keepBackground = backgroundPlay() || (leavingPage && continueAfterVideoExit())
+            if (!keepBackground && !inPip) {
+                if (playbackIntentIsPlaying(tick.ended, tick.playWhenReady)) {
+                    page.setPendingResume {
+                        val current = playback.refresh()
+                        if (!current.ended) playback.play()
+                    }
+                } else {
+                    page.setPendingResume(null)
+                }
+                playback.pause()
+            } else {
+                if (playbackIntentIsPlaying(tick.ended, tick.playWhenReady)) {
+                    page.setPendingResume {
+                        val current = playback.refresh()
+                        if (!current.ended && current.playWhenReady) playback.play()
+                    }
+                } else {
+                    page.setPendingResume(null)
+                }
+            }
+        }
+        androidx.lifecycle.Lifecycle.Event.ON_RESUME -> page.resumeIfPending()
+        else -> Unit
     }
 }

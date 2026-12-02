@@ -1,7 +1,13 @@
 package com.blfun.core.domain
 
-/** 旋转只为紧凑设备自动进入全屏；展开的大屏保留分栏和手动全屏选择。 */
-fun fullscreenAfterVideoRotation(landscape: Boolean, smallestWidthDp: Int, autoRotate: Boolean): Boolean? = when {
+/** 旋转只为紧凑设备自动进入全屏；画中画小窗不干预；展开的大屏保留分栏和手动全屏选择。 */
+fun fullscreenAfterVideoRotation(
+    landscape: Boolean,
+    smallestWidthDp: Int,
+    autoRotate: Boolean,
+    pictureInPicture: Boolean = false,
+): Boolean? = when {
+    pictureInPicture -> null
     !landscape -> false
     autoRotate && smallestWidthDp in 1 until 600 -> true
     else -> null
