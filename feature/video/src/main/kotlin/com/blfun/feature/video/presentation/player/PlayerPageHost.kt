@@ -10,6 +10,10 @@ interface PlayerPageHost {
     var orientationLocked: Boolean
     /** 当前播放器的 seek 端口：评论区时间点等页面级入口通过它跳进度。 */
     var seekAction: ((positionMs: Long) -> Unit)?
+    /** 从画中画展开时的画面起点（屏幕坐标）；空列表 = 不做展开补间。 */
+    var pipExpandFrom: List<Int>
+    /** 补间播完就清掉起点，否则下次重组会重复展开。 */
+    fun clearPipExpand()
     fun registerPause(owner: Any?, hook: (Boolean) -> Unit)
     fun unregisterPause(hook: (Boolean) -> Unit)
     /** 被后台/其他页面暂停时登记续播动作，回到本页由 Activity 显式调用。 */

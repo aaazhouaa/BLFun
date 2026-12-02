@@ -35,6 +35,18 @@ class VideoActivity : OneTakeExitActivity() {
     private var pipMode by windowState.pipMode
     /** 进入小窗前播放器是否处于全屏态：展开小窗时按它恢复原状态。 */
     private var pipOriginFullscreen = false
+    /**
+     * 进入小窗那一刻的视频矩形（窗口坐标）。
+     *
+     * 小窗期间布局变成了小窗自己的尺寸，实时量到的矩形是「小窗内的坐标」，
+     * 拿它当 sourceRectHint 会把退出转场的起点挪到小窗左上角，
+     * 看起来就是「没从小窗当前位置展开」。所以小窗里刷新参数时一律用进入时的矩形。
+     */
+    private var pipSourceRect: android.graphics.Rect? = null
+    /** 小窗在屏幕上的矩形：展开补间以小窗当前所在位置为起点，拖动过也要跟着变。 */
+    private var pipWindowBounds: List<Int> = emptyList()
+    /** 小窗位置采样：小窗可以被用户拖动，只能在期间低频率轮询。 */
+    private var pipBoundsJob: kotlinx.coroutines.Job? = null
     /** 小窗里的按钮跟着播放状态走；退出小窗就停。 */
     private var pipParamsJob: kotlinx.coroutines.Job? = null
 
@@ -55,7 +67,23 @@ class VideoActivity : OneTakeExitActivity() {
                 )
                 if (key == last) return@collect
                 last = key
-                runCatching { setPictureInPictureParams(pictureInPictureParamsFor(snapshot, VideoPageBus.playerRect.toSourceRectHint())) }
+                runCatching { setPictureInPictureParams(pictureInPictureParamsFor(snapshot, pipSourceRect)) }
+            }
+        }
+    }
+
+    /** 小窗期间 Activity 窗口就是小窗本身：轮询它的屏幕矩形，展开补间从这里起步。 */
+    private fun followPictureInPictureWindowBounds() {
+        pipBoundsJob?.cancel()
+        pipBoundsJob = lifecycleScope.launch {
+            while (true) {
+                val bounds = runCatching {
+                    windowManager.currentWindowMetrics.bounds
+                }.getOrNull()
+                if (bounds != null && bounds.width() > 0 && bounds.height() > 0) {
+                    pipWindowBounds = listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)
+                }
+                kotlinx.coroutines.delay(200)
             }
         }
     }
@@ -259,14 +287,24 @@ class VideoActivity : OneTakeExitActivity() {
         if (isInPictureInPictureMode) {
             // 记住从小窗进入时的播放器状态：手动入口与自动 PiP（onUserLeaveHint）都汇聚到这里。
             pipOriginFullscreen = PlayerUiState.fullscreen
+            pipSourceRect = VideoPageBus.playerRect.toSourceRectHint()
+            // 小窗位置由轮询窗口矩形得到：刚进小窗时窗口还没缩，先置空。
+            pipWindowBounds = emptyList()
             followPictureInPictureParams()
+            followPictureInPictureWindowBounds()
             pages.enter(this) { closePictureInPicturePage(removeTask = false) }
             return
         }
         pipParamsJob?.cancel()
         pipParamsJob = null
+        pipBoundsJob?.cancel()
+        pipBoundsJob = null
         // 展开小窗（页面仍 STARTED，区别于点关闭时的 CREATED）：恢复进入前的半屏/全屏状态。
         PlayerUiState.fullscreen = pipOriginFullscreen
+        // 展开补间以「小窗现在所在的位置」为起点：用户拖动过小窗也要对得上。
+        PlayerUiState.pipExpandFrom = pipWindowBounds
+        pipWindowBounds = emptyList()
+        pipSourceRect = null
         pages.exit(this)
         // 离开画中画时页面已 stop：用户点了小窗的关闭（展开回全屏时页面仍是 STARTED）。
         // 关闭小窗应当停止播放并移除小窗所在的独立任务，而不是让它在后台继续响。

@@ -8,11 +8,14 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -35,11 +38,36 @@ fun PlayerSurface(
     btLatencyMs: Int,
     sponsor: SponsorSegment?,
     picture: VideoPictureSettings, slots: PlayerSurfaceSlots,
+    page: PlayerPageHost,
     onSkip: (SponsorSegment) -> Unit,
 ) {
     val state = playback.state.collectAsState()
     val playing by remember(playback) { derivedStateOf { state.value.playing } }
     var playerViewRef by ui.playerViewRef
+    // 展开补间：小窗退出后先把画面按小窗矩形画一帧，再插值回正常位置。
+    // 系统只负责窗口本身的动画，画面内容要自己跟上，否则会看到“窗口已展开、画面还在小窗尺寸”。
+    val expandFrom = page.pipExpandFrom
+    // 终点必须在动画开始时定下来：graphicsLayer 的变换会反过来影响
+    // onGloballyPositioned 量到的矩形，边算边读会一路往缩小方向追。
+    var expandTo by remember(expandFrom) { mutableStateOf<List<Int>>(emptyList()) }
+    val expandProgress = remember(expandFrom) { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(expandFrom) {
+        if (expandFrom.isEmpty()) return@LaunchedEffect
+        // 退出小窗后还会再量一次正常布局；等它换掉小窗里那组坐标。
+        val target = kotlinx.coroutines.withTimeoutOrNull(600L) {
+            androidx.compose.runtime.snapshotFlow { ui.playerWindowRect.value }
+                .first { it.size == 4 && it != expandFrom }
+        }
+        // 量不到就只落一帧正常布局，不把画面留在小窗尺寸上。
+        if (target == null) return@LaunchedEffect
+        expandTo = target
+        expandProgress.snapTo(0f)
+        expandProgress.animateTo(1f, androidx.compose.animation.core.tween(280))
+        expandTo = emptyList()
+        // 动画结束后立即清掉起点：这个值在小窗期间就没用了，
+        // 留着会让下次重组再从旧位置展开一次。
+        page.clearPipExpand()
+    }
     val fullscreen = presentation.fullscreen
     val danmaku = media.danmaku
     // 小窗只留纯画面：普通弹幕、高赞弹幕、常显进度条都不进画中画。
@@ -57,7 +85,22 @@ fun PlayerSurface(
     ) {
         // 只缩放视频画面本身：弹幕、进度条、赞助提示都不跟着变大变小。
         Box(modifier = Modifier.fillMaxSize()
-            .then(if (directSurface) Modifier else Modifier.playerPictureTransform(ui))) {
+            .then(if (directSurface) Modifier else Modifier.playerPictureTransform(ui))
+            .then(
+                // 展开补间只拿画面层做，叠加在原有的缩放/镜像之外。
+                // 这里读动画进度而不是提前算好的值：graphicsLayer 在绘制阶段执行，
+                // 捕获的快照值会停在第一帧，画面就不会动了。
+                if (expandFrom.isEmpty()) Modifier else Modifier.graphicsLayer {
+                    val frame = com.blfun.core.domain.pipExpandTransform(
+                        expandFrom, expandTo, expandProgress.value,
+                    ) ?: return@graphicsLayer
+                    val (x, y, scale) = frame
+                    translationX += x
+                    translationY += y
+                    scaleX *= scale
+                    scaleY *= scale
+                },
+            )) {
             AndroidView(
                 factory = { ctx -> PlayerOutputHost(ctx) },
                 modifier = Modifier.fillMaxSize()

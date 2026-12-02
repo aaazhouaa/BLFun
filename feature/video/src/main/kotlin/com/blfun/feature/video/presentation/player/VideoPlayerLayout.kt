@@ -41,6 +41,7 @@ fun VideoPlayerLayout(
             sponsor.prompt,
             picture = ports.picture,
             slots = ports.surface,
+            page = ports.page,
         ) { segment ->
             playback.seekTo(segment.endMs)
             sponsor.dismiss(segment)

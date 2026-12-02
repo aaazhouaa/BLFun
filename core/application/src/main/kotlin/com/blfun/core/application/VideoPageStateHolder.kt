@@ -28,6 +28,7 @@ data class VideoPageState(
     val consumedDismissReply get() = requests.consumedDismissReply
     val commentThreadVisible get() = reply.commentThreadVisible
     val fullscreen get() = player.fullscreen
+    val pipExpandFrom get() = player.pipExpandFrom
     val controlsVisible get() = player.controlsVisible
     val orientationLocked get() = player.orientationLocked
     val replyName get() = reply.replyName
@@ -59,6 +60,8 @@ data class VideoPagePlayerState(
     val playerRect: List<Int> = emptyList(),
     val danmakuProgressMs: Long = 0L,
     val fullscreen: Boolean = false,
+    /** 展开补间的起点（小窗在屏幕上的矩形）；空列表 = 不做补间。 */
+    val pipExpandFrom: List<Int> = emptyList(),
     val controlsVisible: Boolean = false,
     val orientationLocked: Boolean = false,
 )

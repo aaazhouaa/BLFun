@@ -88,6 +88,14 @@ internal class VideoPagePresentationState(
             if (snapshot.playerRect == value) return
             update { it.copy(player = it.player.copy(playerRect = value)) }
         }
+    override var pipExpandFrom: List<Int>
+        get() = snapshot.pipExpandFrom
+        set(value) {
+            // 布局回调与动画结束都会写它，值没变就不落状态。
+            if (snapshot.pipExpandFrom == value) return
+            update { it.copy(player = it.player.copy(pipExpandFrom = value)) }
+        }
+    override fun clearPipExpand() { pipExpandFrom = emptyList() }
     override var danmakuInputClose: Int
         get() = snapshot.danmakuInputClose
         set(value) = update { it.copy(
