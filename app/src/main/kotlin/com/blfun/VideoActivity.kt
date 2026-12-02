@@ -3,6 +3,7 @@ package com.blfun
 import com.blfun.navigation.readRouteIntent
 import com.blfun.navigation.finishForMissingRoute
 import com.blfun.navigateToVideo
+import com.blfun.playback.pictureInPictureParamsFor
 import com.blfun.playback.applyVideoExitPlayback
 import com.blfun.playback.tryEnterBackgroundPip
 import android.content.pm.ActivityInfo
@@ -11,6 +12,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.blfun.ui.LocalVideoPageState
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -32,6 +34,30 @@ class VideoActivity : OneTakeExitActivity() {
     private var pipMode by windowState.pipMode
     /** 进入小窗前播放器是否处于全屏态：展开小窗时按它恢复原状态。 */
     private var pipOriginFullscreen = false
+    /** 小窗里的按钮跟着播放状态走；退出小窗就停。 */
+    private var pipParamsJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * 小窗期间只刷新参数（按钮图标 + 宽高比），不改渲染树。
+     * 状态里其它字段每帧都在动，只按这三个字段去重，避免高频 setPictureInPictureParams。
+     */
+    private fun followPictureInPictureParams() {
+        pipParamsJob?.cancel()
+        pipParamsJob = lifecycleScope.launch {
+            var last: Triple<Boolean, Int, Int>? = null
+            AppGraph.backgroundPlayback.state.collect { state ->
+                val snapshot = state.playback
+                val key = Triple(
+                    com.blfun.core.domain.playbackIntentIsPlaying(snapshot.ended, snapshot.playWhenReady),
+                    snapshot.videoWidth,
+                    snapshot.videoHeight,
+                )
+                if (key == last) return@collect
+                last = key
+                runCatching { setPictureInPictureParams(pictureInPictureParamsFor(snapshot)) }
+            }
+        }
+    }
 
     private fun syncVideoSystemBars(split: Boolean = splitSystemBars) {
         splitSystemBars = split
@@ -194,7 +220,7 @@ class VideoActivity : OneTakeExitActivity() {
         }
         // 回前台重新读一次系统方向锁（用户可能刚在快捷开关里改过）；之后交给 ContentObserver。
         rotationLockedCached = readSystemRotationLocked()
-        if (!PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation()
+        if (!pipMode && !PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation()
         if (autoRotateAllowed()) {
             startOrientationTracking()
         } else {
@@ -231,9 +257,12 @@ class VideoActivity : OneTakeExitActivity() {
         if (isInPictureInPictureMode) {
             // 记住从小窗进入时的播放器状态：手动入口与自动 PiP（onUserLeaveHint）都汇聚到这里。
             pipOriginFullscreen = PlayerUiState.fullscreen
+            followPictureInPictureParams()
             pages.enter(this) { closePictureInPicturePage(removeTask = false) }
             return
         }
+        pipParamsJob?.cancel()
+        pipParamsJob = null
         // 展开小窗（页面仍 STARTED，区别于点关闭时的 CREATED）：恢复进入前的半屏/全屏状态。
         PlayerUiState.fullscreen = pipOriginFullscreen
         pages.exit(this)
@@ -289,7 +318,8 @@ class VideoActivity : OneTakeExitActivity() {
         super.onConfigurationChanged(newConfig)
         // 刚为「转屏进全屏」请求的横屏：Compose 侧会在这一帧把 fullscreen 置上，
         // 不能在这里又用 idle 竖屏把它锁回去（否则转过去立刻弹回，看起来就是"转不动"）。
-        if (!PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation()
+        // 小窗期间不要再写朝向：与窗口宽高比打架，展开时系统还得补一次尺寸变化。
+        if (!pipMode && !PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation()
         if (BuildConfig.DEBUG) {
             android.util.Log.d(
                 "ROTDBG",

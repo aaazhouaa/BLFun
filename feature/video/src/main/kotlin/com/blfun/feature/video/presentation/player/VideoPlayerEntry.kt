@@ -42,7 +42,9 @@ fun VideoPlayerEntry(
         ports.engine.page, ports.hasNext, ports.engine.diagnostics.toast)
     BindPlayerEngineEffects(playback, observed, media, presentation, actions, ui, tracking, ports.engine)
     val audioOnly by ui.fsAudioOnly
-    val danmakuVisible = !audioOnly && ports.danmakuOn() && media.danmaku.isNotEmpty()
+    // 小窗里弹幕层已被关掉，弹幕时钟也不该再转，否则每帧都写 ui.frameMs 却没东西消费。
+    val danmakuVisible = !audioOnly && !presentation.pictureInPicture &&
+        ports.danmakuOn() && media.danmaku.isNotEmpty()
     val playing by observed.playing
     BindPlayerHotDanmaku(playback, danmakuVisible, ui)
     BindPlayerDanmakuClock(playback, playing, danmakuVisible, ui, media.danmakuCid)

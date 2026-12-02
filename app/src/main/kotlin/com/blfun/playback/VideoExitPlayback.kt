@@ -1,7 +1,5 @@
 package com.blfun.playback
 
-import android.app.PictureInPictureParams
-import android.util.Rational
 import com.blfun.AppGraph
 import com.blfun.VideoActivity
 import com.blfun.ui.BackgroundPlayback
@@ -22,7 +20,7 @@ internal fun VideoActivity.applyVideoExitPlayback(pause: () -> Unit) {
     if (settings.exitVideoControl == 0) {
         val ok = runCatching {
             enterPictureInPictureMode(
-                PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build(),
+                pictureInPictureParamsFor(AppGraph.backgroundPlayback.playbackSnapshot),
             )
         }.getOrDefault(false)
         if (ok) return
@@ -43,7 +41,7 @@ internal fun VideoActivity.tryEnterBackgroundPip() {
     if (!session.active || !session.playback.playWhenReady) return
     runCatching {
         enterPictureInPictureMode(
-            PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build(),
+            pictureInPictureParamsFor(AppGraph.backgroundPlayback.playbackSnapshot),
         )
     }
 }
