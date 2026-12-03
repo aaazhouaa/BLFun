@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.blfun.data.VideoItem
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 相关推荐 / 空间投稿共用的视频行。
@@ -30,10 +32,13 @@ internal fun RelatedRow(
     val oneTake = rememberOneTakeAnchor()
     // 与搜索结果行保持一致的圆角基准。
     val radiusPx = with(LocalDensity.current) { 10.dp.toPx() }
+    // 一镜到底会在卡片背后铺一层窗口底色：传黑色时小米转场边缘会出现黑边，
+    // 和首页卡片一样用页面底色。
+    val backgroundColor = MiuixTheme.colorScheme.background.toArgb()
     Box(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
         SearchResultRow(
             video = item,
-            onClick = { oneTake.open(context, item, radiusPx) { onClick() } },
+            onClick = { oneTake.open(context, item, radiusPx, backgroundColor) { onClick() } },
             modifier = oneTake.modifier,
             // 相关推荐/投稿列表不显示发布时间行里的日期：前者直接不要，后者挪到 UP 名字的位置。
             showDate = false,
