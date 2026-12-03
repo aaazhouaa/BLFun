@@ -62,6 +62,8 @@ class VideoPlayerUiStateHolder(
     val brightnessTip = mutableStateOf<Float?>(null)
     val dragBase = mutableFloatStateOf(0.5f)
     val seekPreviewMs = mutableLongStateOf(-1L)
+    /** 双击左右区域快进/快退的瞬时提示；seq 让连续同一秒数也能重新计时消失。 */
+    val tapSeekTip = mutableStateOf<TapSeekTip?>(null)
     /** 进度条拖动已上滑越过取消阈值：居中时间浮层加一行「松手取消」。 */
     val seekCancelArmed = mutableStateOf(false)
     val seekBaseMs = mutableLongStateOf(0L)
@@ -73,3 +75,5 @@ class VideoPlayerUiStateHolder(
     val hotDanmaku = mutableStateOf(com.blfun.core.domain.HotDanmakuWindow())
     val inlineOrientation = mutableIntStateOf(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
 }
+
+data class TapSeekTip(val forward: Boolean, val seconds: Int, val seq: Int)

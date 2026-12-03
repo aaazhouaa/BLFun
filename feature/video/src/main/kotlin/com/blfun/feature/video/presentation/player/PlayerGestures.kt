@@ -25,7 +25,8 @@ import androidx.compose.runtime.setValue
 
 internal data class GestureCallbacks(
     val onTap: () -> Unit,
-    val onDoubleTap: () -> Unit,
+    /** 连击串：zone 是点击区域，count 是这串里第几次点击（双击 = 2）。 */
+    val onMultiTap: (PlayerTapZone, Int) -> Unit,
     val onLongPressStart: () -> Unit,
     val onLongPressEnd: () -> Unit,
     val onDragStart: (Boolean, Boolean, Boolean) -> Unit,
@@ -82,12 +83,13 @@ private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.det
         else -> null
     }
     val smallPlayer = size.height < 320.dp.toPx()
+    val tapZone = playerTapZone(down.position.x, size.width.toFloat())
     val verticalAllowed = verticalGesturesEnabled() && side != null &&
         down.position.y > (if (smallPlayer) 24.dp.toPx() else 80.dp.toPx()) &&
         down.position.y < size.height - (if (smallPlayer) 40.dp.toPx() else 100.dp.toPx())
     val gesture = PlayerGestureSession(
         down.position, { size.width.toFloat() }, { viewConfiguration.touchSlop },
-        side ?: (down.position.x < size.width / 2f), verticalAllowed, side == null,
+        side ?: (down.position.x < size.width / 2f), verticalAllowed, side == null, tapZone,
         scope, taps, callbacks,
     )
     val longPressJob = gesture.startLongPress()

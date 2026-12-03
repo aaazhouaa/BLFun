@@ -11,6 +11,26 @@ import kotlin.math.abs
 internal class PlayerTapStateHolder {
     var atMs = 0L
     var pending: Job? = null
+    var burstZone: PlayerTapZone? = null
+    var burstCount = 0
+}
+
+/** 左右 30% 的点击区用于快退/快进，中间 40% 保留双击播放/暂停。 */
+internal enum class PlayerTapZone { Left, Center, Right }
+
+internal fun playerTapZone(x: Float, width: Float): PlayerTapZone = when {
+    x < width * 0.30f -> PlayerTapZone.Left
+    x > width * 0.70f -> PlayerTapZone.Right
+    else -> PlayerTapZone.Center
+}
+
+internal const val TAP_SEEK_STEP_MS = 10_000L
+
+/** [taps] 是这一串连击里的总点击次数，第一次双击对应 10 秒，之后每多一次再加 10 秒。 */
+internal fun tapSeekTargetMs(positionMs: Long, durationMs: Long, forward: Boolean, taps: Int): Long {
+    val delta = TAP_SEEK_STEP_MS * (taps - 1).coerceAtLeast(1)
+    val target = if (forward) positionMs + delta else positionMs - delta
+    return target.coerceIn(0L, durationMs.coerceAtLeast(0L))
 }
 
 internal class PlayerGestureSession(
@@ -20,6 +40,7 @@ internal class PlayerGestureSession(
     private val leftSide: Boolean,
     private val verticalAllowed: Boolean,
     private val centerZone: Boolean,
+    private val tapZone: PlayerTapZone,
     private val scope: CoroutineScope,
     private val taps: PlayerTapStateHolder,
     private val callbacks: () -> GestureCallbacks,
@@ -60,14 +81,21 @@ internal class PlayerGestureSession(
         if (held >= 300) return
         val time = now()
         if (time - taps.atMs < 260) {
-            taps.atMs = 0
             taps.pending?.cancel()
             taps.pending = null
             press?.cancel()
             press = null
-            callbacks().onDoubleTap()
+            val count = if (tapZone == taps.burstZone) taps.burstCount + 1 else 2
+            taps.burstZone = tapZone
+            taps.burstCount = count
+            // 侧边连击要在同一串里继续累加，保留 atMs 让下一次短按仍算连击；
+            // 中间区域维持原来的双击语义，下一击重新按单击处理。
+            taps.atMs = if (tapZone == PlayerTapZone.Center) 0L else time
+            callbacks().onMultiTap(tapZone, count)
         } else {
             taps.atMs = time
+            taps.burstZone = null
+            taps.burstCount = 0
             taps.pending?.cancel()
             val captured = press
             handedOff = true

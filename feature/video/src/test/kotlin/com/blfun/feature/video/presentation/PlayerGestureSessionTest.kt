@@ -7,7 +7,7 @@ import org.junit.Test
 
 class PlayerGestureSessionTest {
     private fun callbacks(log: MutableList<String>) = GestureCallbacks(
-        onTap = { log += "tap" }, onDoubleTap = { log += "double" },
+        onTap = { log += "tap" }, onMultiTap = { zone, count -> log += "multi:$zone:$count" },
         onLongPressStart = { log += "long" }, onLongPressEnd = { log += "long-end" },
         onDragStart = { left, horizontal, allowed -> log += "start:$left:$horizontal:$allowed" },
         onDrag = { _, dy -> log += "vertical:$dy" }, onHorizontalDrag = { log += "horizontal:$it" },
@@ -25,7 +25,7 @@ class PlayerGestureSessionTest {
             PlayerDanmakuPress({ log += "danmaku" }, { log += "release" })
         })
         val gesture = PlayerGestureSession(Offset.Zero, { 200f }, { 10f }, false, false, true,
-            this, taps, { cb }, { 10000L })
+            PlayerTapZone.Center, this, taps, { cb }, { 10000L })
         val job = gesture.startLongPress()
         gesture.released(); job.cancel(); gesture.finish(70f)
         taps.pending!!.join()
@@ -38,7 +38,7 @@ class PlayerGestureSessionTest {
             PlayerDanmakuPress({ log += "danmaku" }, { log += "release" })
         })
         val gesture = PlayerGestureSession(Offset.Zero, { 200f }, { 10f }, false, false, true,
-            this, PlayerTapStateHolder(), { cb })
+            PlayerTapZone.Center, this, PlayerTapStateHolder(), { cb })
         val job = gesture.startLongPress()
         gesture.move(Offset(20f, 0f)) {}
         gesture.released(); job.cancel(); gesture.finish(70f)
@@ -51,7 +51,7 @@ class PlayerGestureSessionTest {
         var width = 200f
         var current = callbacks(log)
         val gesture = PlayerGestureSession(Offset.Zero, { width }, { 10f }, true, true, false,
-            this, PlayerTapStateHolder(), { current })
+            PlayerTapZone.Left, this, PlayerTapStateHolder(), { current })
         val job = gesture.startLongPress()
         var consumed = 0
         gesture.move(Offset(10f, 0f)) { consumed++ }
@@ -68,7 +68,7 @@ class PlayerGestureSessionTest {
     @Test fun centerSwipeRequiresStrictThresholdAndDoesNotBeginVerticalDrag() = runBlocking {
         val log = mutableListOf<String>()
         fun session() = PlayerGestureSession(Offset.Zero, { 200f }, { 10f }, false, false, true,
-            this, PlayerTapStateHolder(), { callbacks(log) })
+            PlayerTapZone.Center, this, PlayerTapStateHolder(), { callbacks(log) })
         val first = session()
         val firstJob = first.startLongPress()
         first.move(Offset(0f, 70f)) {}
@@ -86,7 +86,7 @@ class PlayerGestureSessionTest {
         val taps = PlayerTapStateHolder()
         var time = 10000L
         fun session() = PlayerGestureSession(Offset.Zero, { 200f }, { 10f }, false, false, true,
-            this, taps, { callbacks(log) }, { time })
+            PlayerTapZone.Center, this, taps, { callbacks(log) }, { time })
         val first = session()
         val firstJob = first.startLongPress()
         time += 50; first.released(); firstJob.cancel(); first.finish(70f)
@@ -94,7 +94,7 @@ class PlayerGestureSessionTest {
         val second = session()
         val secondJob = second.startLongPress()
         time += 50; second.released(); secondJob.cancel(); second.finish(70f)
-        assertEquals(listOf("double"), log)
+        assertEquals(listOf("multi:Center:2"), log)
         assertNull(taps.pending)
     }
     @Test fun longPressConsumesMovementWithoutEnteringDragAndEndsOnce() = runBlocking {
@@ -102,7 +102,7 @@ class PlayerGestureSessionTest {
         val started = CompletableDeferred<Unit>()
         var current = callbacks(log).copy(onLongPressStart = { log += "long"; started.complete(Unit) })
         val gesture = PlayerGestureSession(Offset.Zero, { 200f }, { 10f }, true, true, false,
-            this, PlayerTapStateHolder(), { current })
+            PlayerTapZone.Left, this, PlayerTapStateHolder(), { current })
         val job = gesture.startLongPress()
         withTimeout(5000) { started.await() }
         var consumed = 0
@@ -113,5 +113,41 @@ class PlayerGestureSessionTest {
         job.cancel(); gesture.finish(70f)
         assertEquals(listOf("long", "boost:0.2", "long-end"), log)
         assertEquals(2, consumed)
+    }
+
+    @Test fun consecutiveSideTapsExtendTheBurst() = runBlocking {
+        val log = mutableListOf<String>()
+        val taps = PlayerTapStateHolder()
+        var time = 10000L
+        fun session(zone: PlayerTapZone) = PlayerGestureSession(
+            Offset.Zero, { 300f }, { 10f }, zone == PlayerTapZone.Left, false,
+            zone == PlayerTapZone.Center, zone, this, taps, { callbacks(log) }, { time },
+        )
+        fun tap(zone: PlayerTapZone) {
+            time += 50
+            val gesture = session(zone)
+            val job = gesture.startLongPress()
+            gesture.released()
+            job.cancel()
+            gesture.finish(70f)
+        }
+        tap(PlayerTapZone.Left)
+        tap(PlayerTapZone.Left)
+        tap(PlayerTapZone.Left)
+        assertEquals(listOf("multi:Left:2", "multi:Left:3"), log)
+    }
+
+    @Test fun tapZoneIsTheOuterThirtyPercent() {
+        assertEquals(PlayerTapZone.Left, playerTapZone(299f, 1000f))
+        assertEquals(PlayerTapZone.Center, playerTapZone(300f, 1000f))
+        assertEquals(PlayerTapZone.Center, playerTapZone(700f, 1000f))
+        assertEquals(PlayerTapZone.Right, playerTapZone(701f, 1000f))
+    }
+
+    @Test fun tapSeekAccumulatesTenSecondsPerTapAndClamps() {
+        assertEquals(20_000L, tapSeekTargetMs(10_000L, 60_000L, true, 2))
+        assertEquals(30_000L, tapSeekTargetMs(10_000L, 60_000L, true, 3))
+        assertEquals(0L, tapSeekTargetMs(5_000L, 60_000L, false, 2))
+        assertEquals(60_000L, tapSeekTargetMs(55_000L, 60_000L, true, 2))
     }
 }

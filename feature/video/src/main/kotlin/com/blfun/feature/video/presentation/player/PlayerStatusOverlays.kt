@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.shapes.Capsule
+import kotlinx.coroutines.delay
 
 @Composable
 fun BoxScope.PlayerStatusOverlays(
@@ -108,6 +110,7 @@ private fun BoxScope.PlayerGestureTips(
             modifier = Modifier.align(Alignment.Center),
         )
     }
+    PlayerTapSeekTip(ui)
     if (seekPreviewMs >= 0L) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val width = minOf(
@@ -146,4 +149,17 @@ private fun BoxScope.PlayerGestureTips(
         }
     }
 
+}
+
+@Composable
+private fun BoxScope.PlayerTapSeekTip(ui: VideoPlayerUiStateHolder) {
+    val tip = ui.tapSeekTip.value ?: return
+    LaunchedEffect(tip.seq) {
+        delay(700)
+        if (ui.tapSeekTip.value?.seq == tip.seq) ui.tapSeekTip.value = null
+    }
+    GestureTip(
+        label = if (tip.forward) "快进 ${tip.seconds} 秒" else "快退 ${tip.seconds} 秒",
+        modifier = Modifier.align(Alignment.Center),
+    )
 }

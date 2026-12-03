@@ -74,9 +74,25 @@ private class VideoPlayerGestureBindings(
         touch()
     }
 
-    private val onDoubleTap: () -> Unit = {
-        togglePlay(playback, playing)
+    private val onMultiTap: (PlayerTapZone, Int) -> Unit = { zone, count ->
+        if (zone == PlayerTapZone.Center) {
+            togglePlay(playback, playing)
+        } else {
+            seekByTapBurst(zone, count)
+        }
         touch()
+    }
+
+    private fun seekByTapBurst(zone: PlayerTapZone, count: Int) {
+        val snapshot = playback.refresh()
+        if (snapshot.durationMs <= 0L) return
+        val forward = zone == PlayerTapZone.Left
+        playback.seekTo(tapSeekTargetMs(snapshot.positionMs, snapshot.durationMs, forward, count))
+        ui.tapSeekTip.value = TapSeekTip(
+            forward = forward,
+            seconds = (TAP_SEEK_STEP_MS * (count - 1) / 1000L).toInt(),
+            seq = (ui.tapSeekTip.value?.seq ?: 0) + 1,
+        )
     }
 
     private val onLongPressStart: () -> Unit = {
@@ -99,6 +115,7 @@ private class VideoPlayerGestureBindings(
     }
 
     private val onDragStart: (Boolean, Boolean, Boolean) -> Unit = { leftSide, horizontal, verticalAllowed ->
+        ui.tapSeekTip.value = null
         if (horizontal) {
             fsSeekLook = 0f
             fsScrubbing = true
@@ -188,7 +205,7 @@ private class VideoPlayerGestureBindings(
     fun create(): GestureCallbacks = GestureCallbacks(
         onTap = onTap,
         captureDanmaku = { ui.danmakuHit.at(it) },
-        onDoubleTap = onDoubleTap,
+        onMultiTap = onMultiTap,
         onLongPressStart = onLongPressStart,
         onLongPressEnd = onLongPressEnd,
         onDragStart = onDragStart,
