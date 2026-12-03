@@ -23,6 +23,9 @@ class SessionPresentationStateHolderTest {
         override suspend fun profile() = profile
         override suspend fun generateQr(): Outcome<QrLogin> = error("unused")
         override suspend fun pollQr(key: String): Outcome<QrPoll> = error("unused")
+        override suspend fun myInfo(): Outcome<AccountMyInfo> = error("unused")
+        override suspend fun updateProfile(field: ProfileField, value: String): Outcome<AccountMyInfo> = error("unused")
+        override suspend fun updateAvatar(uri: String): Outcome<String> = error("unused")
         override fun logout() = Unit
     }
     private fun fixture(block: (SessionPresentationStateHolder, SessionStateHolder, Account, QueuedDispatcher) -> Unit) {

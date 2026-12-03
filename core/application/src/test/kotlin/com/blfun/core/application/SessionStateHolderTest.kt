@@ -16,6 +16,9 @@ class SessionStateHolderTest {
         override suspend fun profile(): Outcome<UserProfile?> { gate?.await(); return profile }
         override suspend fun generateQr(): Outcome<QrLogin> = error("unused")
         override suspend fun pollQr(key: String): Outcome<QrPoll> = error("unused")
+        override suspend fun myInfo(): Outcome<AccountMyInfo> = error("unused")
+        override suspend fun updateProfile(field: ProfileField, value: String): Outcome<AccountMyInfo> = error("unused")
+        override suspend fun updateAvatar(uri: String): Outcome<String> = error("unused")
         override fun logout() { logoutCount++ }
     }
     @Test fun loginDuringOldRefreshCannotBeOverwritten() = runBlocking {
