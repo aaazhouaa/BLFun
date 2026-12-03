@@ -62,7 +62,7 @@ internal fun FeedDetailContent(
                     CompositionLocalProvider(
                         LocalTeakBackdrop provides if (threadVisible) threadBackdrop else LocalTeakBackdrop.current,
                     ) {
-                        CommentReplyBar(modifier = Modifier.align(Alignment.BottomCenter), expandedVideoStyle = true)
+                        CommentReplyBar(modifier = Modifier.align(Alignment.BottomCenter), expandedVideoStyle = true, showSyncToDynamic = false)
                     }
                 },
             ),

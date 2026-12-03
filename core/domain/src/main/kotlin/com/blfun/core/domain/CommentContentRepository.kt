@@ -15,6 +15,8 @@ data class CommentPost(
      * 把这段文字登记成提及（官方网页和 PiliPlus 都这么传）。
      */
     val atNameToMid: Map<String, Long> = emptyMap(),
+    /** 发评论时同步到动态。 */
+    val syncToDynamic: Boolean = false,
 )
 
 interface CommentContentRepository {

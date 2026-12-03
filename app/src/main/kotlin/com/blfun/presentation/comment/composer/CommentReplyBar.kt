@@ -14,10 +14,15 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.aritxonly.teak.common.material.TeakGlassRecipes
+import com.blfun.AppGraph
 import kotlinx.coroutines.launch
 
 @Composable
-fun CommentReplyBar(modifier: Modifier = Modifier, expandedVideoStyle: Boolean = false) {
+fun CommentReplyBar(
+    modifier: Modifier = Modifier,
+    expandedVideoStyle: Boolean = false,
+    showSyncToDynamic: Boolean = true,
+) {
     val page = LocalVideoPageState.current
     val runtime = rememberCommentComposerRuntime(page)
     val controller = runtime.controller
@@ -45,12 +50,28 @@ fun CommentReplyBar(modifier: Modifier = Modifier, expandedVideoStyle: Boolean =
         presentation.pickerOwner = controller
         imagePicker.launch("image/*")
     }
-    CommentComposerEffects(page, controller, actions, snapshot.showEmoji)
+    CommentComposerEffects(page, controller, actions, snapshot.showEmoji || snapshot.showMentionPicker)
+    if (snapshot.showMentionPicker) {
+        CommentMentionPicker(
+            search = { keyword ->
+                runCatching { AppGraph.api.searchUsers(keyword) }.fold(
+                    onSuccess = { com.blfun.core.common.Outcome.Success(it) },
+                    onFailure = {
+                        com.blfun.core.common.Outcome.Failure(
+                            com.blfun.core.common.AppError.Network(it.message ?: "搜索失败"),
+                        )
+                    },
+                )
+            },
+            onSelect = actions::selectMention,
+            onDismiss = actions::closeMentionPicker,
+        )
+    }
     val material = CommentComposerMaterial(
         TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning), LocalTeakBackdrop.current)
     key(controller) {
         val preview = remember(snapshot.pendingPreview) { snapshot.pendingPreview?.let(Uri::parse) }
         val content = CommentComposerContent(snapshot, preview, page.replyTarget.name, presentation.focusRequester)
-        CommentComposerBody(content, actions, material, modifier, expandedVideoStyle)
+        CommentComposerBody(content, actions, material, modifier, expandedVideoStyle, showSyncToDynamic)
     }
 }

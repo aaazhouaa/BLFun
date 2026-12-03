@@ -27,7 +27,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun CommentComposerBody(
     content: CommentComposerContent, actions: CommentComposerActions,
     material: CommentComposerMaterial, modifier: Modifier,
-    expandedVideoStyle: Boolean = false,
+    expandedVideoStyle: Boolean = false, showSyncToDynamic: Boolean = true,
 ) {
     if (expandedVideoStyle) {
         val colors = MiuixTheme.colorScheme
@@ -55,8 +55,15 @@ internal fun CommentComposerBody(
                     AppGlyph(LucideIcons.FaceGrinning, size = 19.dp, tint = colors.onBackgroundVariant)
                 }
             },
-            toolbar = { CommentComposerToolbar(content, actions) },
-            emojiPanel = { height -> EmojiPanel(actions::pickEmoji, Modifier.height(height)) },
+            toolbar = { CommentComposerToolbar(content, actions, showSyncToDynamic) },
+            emojiPanel = { height ->
+                InlineCommentEmoji(
+                    onPick = actions::pickEmoji,
+                    modifier = Modifier.height(height),
+                    backgroundColor = androidx.compose.ui.graphics.Color.White,
+                    topFade = true,
+                )
+            },
             status = {
                 if (content.snapshot.failed || content.snapshot.uploading) {
                     Text(

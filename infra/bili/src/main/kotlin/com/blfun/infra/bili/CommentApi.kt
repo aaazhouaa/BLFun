@@ -127,7 +127,8 @@ internal suspend fun BiliApiContext.addComment(
     parent: Long = 0,
     pictures: String? = null,
     atNameToMid: Map<String, Long> = emptyMap(),
-): Long? = addCommentByOid(aid.toString(), 1, message, root, parent, pictures, atNameToMid)
+    syncToDynamic: Boolean = false,
+): Long? = addCommentByOid(aid.toString(), 1, message, root, parent, pictures, atNameToMid, syncToDynamic)
 
 internal suspend fun BiliApiContext.addCommentByOid(
     oid: String,
@@ -137,6 +138,7 @@ internal suspend fun BiliApiContext.addCommentByOid(
     parent: Long = 0,
     pictures: String? = null,
     atNameToMid: Map<String, Long> = emptyMap(),
+    syncToDynamic: Boolean = false,
 ): Long? = withContext(Dispatchers.IO) {
     val params = mutableMapOf(
         "oid" to oid,
@@ -145,6 +147,7 @@ internal suspend fun BiliApiContext.addCommentByOid(
         "plat" to "1",
         "csrf" to csrf,
     )
+    if (syncToDynamic) params["sync_to_dynamic"] = "1"
     if (root > 0) params["root"] = root.toString()
     if (parent > 0) params["parent"] = parent.toString()
     if (!pictures.isNullOrBlank()) params["pictures"] = pictures

@@ -225,7 +225,7 @@ internal class VideoPagePresentationState(
                 replyParent = value,
             ),
         ) }
-    var commentSender: (suspend (String, String?) -> Boolean)? = null
+    var commentSender: (suspend (String, String?, Boolean, Map<String, Long>) -> Boolean)? = null
     var pendingDanmakuAction by mutableStateOf<DanmakuActionRequest?>(null)
     override var danmakuOwnerMid by mutableLongStateOf(0L)
     override var styledDanmakuSender: StyledDanmakuSender? = null

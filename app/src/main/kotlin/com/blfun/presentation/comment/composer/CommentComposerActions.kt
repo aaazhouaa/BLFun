@@ -5,6 +5,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import com.blfun.feature.comment.application.CommentComposerStateHolder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 internal class CommentComposerActions(
@@ -19,6 +20,17 @@ internal class CommentComposerActions(
 ) {
     fun setDraft(value: String) = controller.setDraft(value)
     fun pickEmoji(value: String) = controller.appendEmoji(value)
+    fun toggleSyncToDynamic() = controller.toggleSyncToDynamic()
+    fun insertMention() { controller.showMentionPicker(true) }
+    fun closeMentionPicker() { controller.showMentionPicker(false) }
+    fun selectMention(name: String, mid: Long) {
+        controller.selectMention(name, mid)
+        scope.launch {
+            delay(80)
+            focusReply()
+            keyboard?.show()
+        }
+    }
     fun focusChanged(focused: Boolean) {
         if (focused) {
             controller.setEditing(true); page.replyEditing = true
@@ -64,7 +76,12 @@ internal class CommentComposerActions(
         page.replyTarget.clear()
     }
     fun send() {
-        val request = controller.beginSend { page.commentSender } ?: return
+        val snapshot = controller.state.value
+        val sync = snapshot.syncToDynamic
+        val mentions = snapshot.mentions
+        val request = controller.beginSend {
+            page.commentSender?.let { sender -> { text, pictures -> sender(text, pictures, sync, mentions) } }
+        } ?: return
         scope.launch { if (controller.send(request)) dismiss() }
     }
 }
