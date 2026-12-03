@@ -119,10 +119,14 @@ internal class SubscribedSeasonsStateHolder(
             mutable.update { it.copy(seasons = before) }
             throw cancelled
         }
-        mutable.update { it.copy(seasons = before) }
         return when (result) {
+            // 成功就保持乐观移除的结果；以前这里无条件回写 before，
+            // 服务端已经退了订阅、界面却把条目放回来，必须重进页面才看得到变化。
             is Outcome.Success -> ""
-            is Outcome.Failure -> result.error.messageOr("取消订阅失败")
+            is Outcome.Failure -> {
+                mutable.update { it.copy(seasons = before) }
+                result.error.messageOr("取消订阅失败")
+            }
         }
     }
 

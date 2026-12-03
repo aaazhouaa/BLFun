@@ -67,6 +67,13 @@ internal class LibraryRuntime(
         if (data.state.value.favorites.openFolder) scope.launch { data.clearFolderKeyword() }
     }
     fun batchAction(key: String) {
+        // 删除先登记待确认目标：真正调用接口等弹窗确认后再走 [confirmDeleteVideos]。
+        if (key == "delete") {
+            val ids = interaction.state.value.selected
+            if (ids.isEmpty()) return
+            presentation.pendingDeleteVideos = LibraryDeleteSelection(currentMode, ids)
+            return
+        }
         val selected = interaction.batchAction(key, currentMode, data.state.value) ?: return
         scope.launch {
             data.deleteSelected(selected.mode, selected.ids)?.let { context.showToast(it) }
@@ -74,6 +81,18 @@ internal class LibraryRuntime(
             data.refreshFolderCounts()
         }
     }
+    /** 删除确认弹窗点「删除」：先退出批量并清空选择，再按登记时的快照删除。 */
+    fun confirmDeleteVideos() {
+        val pending = presentation.pendingDeleteVideos ?: return
+        presentation.pendingDeleteVideos = null
+        // 复用交互层的 delete 分支退出批量态；返回值不用，目标已经存在 pending 里。
+        interaction.batchAction("delete", pending.mode, data.state.value)
+        scope.launch {
+            data.deleteSelected(pending.mode, pending.ids)?.let { context.showToast(it) }
+            data.refreshFolderCounts()
+        }
+    }
+    fun dismissDeleteVideos() { presentation.pendingDeleteVideos = null }
     /** 长按/省略号：打开和首页同款的锚定下拉菜单。 */
     fun openSheet(video: VideoItem, anchor: androidx.compose.ui.geometry.Rect) {
         presentation.sheetAnchor = anchor

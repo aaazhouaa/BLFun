@@ -44,14 +44,15 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
     } else {
         LocalTeakContentColors.current.groupedBackground
     }
-    Spacer(Modifier.height(6.dp))
+    // 楼中楼预览块的外间距与内边距都不动：上一次收紧是错的，全部恢复原值。
+    Spacer(Modifier.height(8.dp))
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             // 非面板入口沿用分组底色，和详情合集保持一致，避免透明叠色随父背景变化。
             .background(replyBackground)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
         if (item.previewReplies.isNotEmpty()) {
             transition.AnimatedVisibility(
@@ -62,7 +63,7 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
             ) {
                 Column {
                     item.previewReplies.take(2).forEachIndexed { index, reply ->
-                        if (index > 0) Spacer(Modifier.height(1.dp))
+                        if (index > 0) Spacer(Modifier.height(2.dp))
                         CommentPreviewRow(reply, actions)
                     }
                 }

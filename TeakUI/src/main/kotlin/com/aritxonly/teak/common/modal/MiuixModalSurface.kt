@@ -71,11 +71,13 @@ fun MiuixDialog(
     summary: String? = null,
     modifier: Modifier = Modifier,
     maxWidth: Dp = TeakModalDefaults.DialogMaxWidth,
+    /** true 强制走大屏居中式（缩放淡入 + 屏幕正中）；null 跟随窗口尺寸判断。 */
+    largeScreen: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
     val host = LocalAdvancedMaterialDialogBlurHostState.current
     val request = MiuixDialogRequest(title, summary, modifier, minOf(maxWidth, TeakModalDefaults.DialogMaxWidth),
-        currentCompositionLocalContext, onDismissRequest, content)
+        currentCompositionLocalContext, onDismissRequest, largeScreen, content)
     if (host == null) {
         MiuixDialogSurface(show, request, onDismissFinished = {})
         return

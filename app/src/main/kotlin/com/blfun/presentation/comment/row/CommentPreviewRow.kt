@@ -37,7 +37,7 @@ internal fun CommentPreviewRow(reply: CommentItem, actions: CommentPreviewAction
                 onClick = { actions.onReplyToReply(reply) },
                 onLongClick = { actions.onLongPressReply(reply, bounds.value, pointState) },
             )
-            .padding(vertical = 2.dp),
+            .padding(vertical = 3.dp),
         verticalAlignment = Alignment.Top,
     ) {
         // 同样只订阅这条折叠回复自己的值。

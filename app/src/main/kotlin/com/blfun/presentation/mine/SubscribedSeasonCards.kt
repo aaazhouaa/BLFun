@@ -19,107 +19,120 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.aritxonly.teak.common.icons.AppGlyph
 import com.blfun.core.model.video.SubscribedSeason
 import com.blfun.core.model.video.VideoItem
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.More
+import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
- * 订阅合集卡片：封面 + 集数角标 + 标题 + UP 主，右上角「更多」提供取消订阅。
+ * 订阅合集行：与收藏夹行同一套布局——左边封面，右边文字区域。
  *
- * 「更多」单独占一个点击热区，不能和整卡点击混在同一个 clickable 里，
- * 否则点角标会顺带打开合集。
+ * 取消订阅的入口放在文字区域右下角（垃圾桶图标），以前是封面右上角的「更多」，
+ * 那个位置既容易误触整卡点击，也说不清楚点下去会做什么。
  */
 @Composable
-internal fun SubscribedSeasonCard(
+internal fun SubscribedSeasonRow(
     season: SubscribedSeason,
     onClick: () -> Unit,
-    onMore: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MiuixTheme.colorScheme
-    Column(
+    Row(
         modifier = modifier
-            .clip(FeedCardShape)
-            .background(colors.surfaceContainer)
-            .clickable(interactionSource = null, indication = null, onClick = onClick),
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.Top,
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
+                .width(132.dp)
+                .aspectRatio(16f / 10f)
+                .clip(RoundedCornerShape(10.dp))
                 .background(colors.surfaceContainerHigh),
         ) {
             if (season.cover.isNotBlank()) {
                 AsyncImage(
-                    model = rememberImageRequest(season.cover),
+                    model = rememberImageRequest(season.cover, size = 320),
                     contentDescription = season.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            // 底部压一层渐变，保证白色集数在浅色封面上也读得清。
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(36.dp)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000)))),
-            )
-            Text(
-                text = "${season.count} 个视频",
-                color = Color.White,
-                fontSize = 10.sp,
-                lineHeight = 11.sp,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 5.dp),
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(2.dp)
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .clickable(interactionSource = null, indication = null, onClick = onMore),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = MiuixIcons.More,
-                    contentDescription = "更多",
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
         }
-        Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 7.dp, bottom = 8.dp)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 10.dp)
+                .height(82.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(
                 text = season.title,
                 color = colors.onBackground,
-                fontSize = 13.5.sp,
-                lineHeight = 18.sp,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "${season.count} 个视频",
+                color = colors.onBackgroundVariant,
+                fontSize = 12.sp,
+                maxLines = 1,
             )
             if (season.upperName.isNotBlank()) {
                 Text(
                     text = season.upperName,
                     color = colors.onBackgroundVariant,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
+                    fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            Box(Modifier.weight(1f))
+            // 取消订阅单独占一个点击热区，不能和整行点击混在一起，否则点垃圾桶会顺带打开合集。
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(interactionSource = null, indication = null, onClick = onDelete),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppGlyph(
+                        MiuixIcons.Delete,
+                        teakDeleteGlyphColor(colors.onBackgroundVariant),
+                        size = 18.dp,
+                        contentDescription = "取消订阅",
+                    )
+                }
+            }
         }
     }
+}
+
+/** 垃圾桶图标颜色：深色模式下压到 80%，与正文的降亮规则一致。 */
+@Composable
+private fun teakDeleteGlyphColor(base: Color): Color {
+    val dark = MiuixTheme.colorScheme.background.luminance() < 0.5f
+    return if (dark) base.copy(alpha = 0.8f) else base
 }
 
 /** 合集内的视频行：封面 + 标题 + 时长，点进播放页。 */

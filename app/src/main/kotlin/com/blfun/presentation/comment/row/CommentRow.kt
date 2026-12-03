@@ -69,7 +69,7 @@ internal fun CommentRow(
             )
             .padding(
                 horizontal = if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) 6.dp else 12.dp,
-                vertical = 4.dp,
+                vertical = 6.dp,
             ),
     ) {
         CommentRowBody(item, disliked, liked, like, bounds, actions, menuState, footerLeading)

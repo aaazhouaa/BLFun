@@ -18,6 +18,8 @@ internal class LibraryPresentationStateHolder(chrome: PageChromePresentationStat
     var sheetVideo by mutableStateOf<VideoItem?>(null)
     /** 菜单锚点（卡片窗口坐标）。 */
     var sheetAnchor by mutableStateOf(Rect.Zero)
+    /** 已点「删除」但还没确认的目标：非空时页面弹二次确认。 */
+    var pendingDeleteVideos by mutableStateOf<LibraryDeleteSelection?>(null)
 }
 
 /** 单个分类页的「回到顶部」消费进度。 */

@@ -33,6 +33,7 @@ import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.icons.LucideIcons
 import com.aritxonly.teak.common.modal.MiuixBottomSheet
 import com.aritxonly.teak.common.modal.SheetHeight
+import com.aritxonly.teak.common.theme.teakAccentTextColor
 import com.blfun.core.common.formatDuration
 import com.blfun.core.model.video.VideoEpisode
 import com.blfun.core.model.video.VideoPage
@@ -81,6 +82,18 @@ internal fun VideoCollectionSheet(
         onDismissRequest = onDismiss,
         sheetHeight = SheetHeight.MEDIUM,
         maxBodyHeight = minOf(contentHeight, maxBodyHeight),
+        // 订阅图标进内置标题栏最左侧：那里左内边距是 20dp，与右侧三个滚动按钮同一水平线，
+        // 也正好和下方自绘的「合集 · 标题」左边缘对齐。
+        startAction = if (seasonFav != null) {
+            {
+                CollectionHeaderButton(
+                    icon = if (seasonFav) MiuixIcons.Glass.NotificationMuted else MiuixIcons.Glass.NotificationFill,
+                    tint = if (seasonFav) MiuixTheme.colorScheme.onBackgroundVariant else MiuixTheme.colorScheme.primary,
+                    description = if (seasonFav) "取消订阅合集" else "订阅合集",
+                    onClick = onToggleSeasonFav,
+                )
+            }
+        } else null,
         endAction = {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 CollectionScrollButton(LucideIcons.ArrowUpToLine) { scope.launch { listState.animateScrollToItem(0) } }
@@ -96,8 +109,6 @@ internal fun VideoCollectionSheet(
             CollectionSheetHeader(
                 title = title,
                 currentIndex = currentIndex,
-                seasonFav = seasonFav,
-                onToggleSeasonFav = onToggleSeasonFav,
             )
         },
     ) { padding ->
@@ -122,15 +133,11 @@ internal fun VideoCollectionSheet(
 
 /**
  * 标题靠最左边缘、换行左对齐；独占一整行宽度，不会与右上角的滚动按钮抢位置。
- *
- * 订阅按钮跟着标题放在左侧首行，与标题基线对齐。
  */
 @Composable
 private fun CollectionSheetHeader(
     title: String,
     currentIndex: Int,
-    seasonFav: Boolean?,
-    onToggleSeasonFav: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     Column(
@@ -138,35 +145,15 @@ private fun CollectionSheetHeader(
             .fillMaxWidth()
             .padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (seasonFav != null) {
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .clickable(interactionSource = null, indication = null, onClick = onToggleSeasonFav),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AppGlyph(
-                        if (seasonFav) MiuixIcons.Glass.NotificationMuted else MiuixIcons.Glass.NotificationFill,
-                        if (seasonFav) colors.onBackgroundVariant else colors.primary,
-                        size = 20.dp,
-                        contentDescription = if (seasonFav) "取消订阅合集" else "订阅合集",
-                    )
-                }
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(
-                text = "合集 · $title",
-                color = colors.onSurface,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Start,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        Text(
+            text = "合集 · $title",
+            color = colors.onSurface,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Start,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
         Text(
             text = "当前第${currentIndex + 1}集",
             color = colors.primary,
@@ -174,6 +161,28 @@ private fun CollectionSheetHeader(
             textAlign = TextAlign.Start,
             maxLines = 1,
         )
+    }
+}
+
+/**
+ * 标题栏左侧按钮：与右侧「回顶/回底/定位」同尺寸（36dp 圆 + 22dp 图形），
+ * 保证同一水平线上四个按钮的视觉重量一致。
+ */
+@Composable
+private fun CollectionHeaderButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: androidx.compose.ui.graphics.Color,
+    description: String,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .clickable(interactionSource = null, indication = null, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        AppGlyph(icon, tint, size = CollectionIconSize, contentDescription = description)
     }
 }
 
@@ -235,8 +244,12 @@ private fun VideoCollectionSheetRow(
             ) {
                 Text(
                     text = "${index + 1}",
-                    color = colors.onBackground,
+                    // 主题色：深色模式下走 teakAccentTextColor 自带的 80% 不透明度。
+                    color = teakAccentTextColor(),
+                    // 行高压到接近字号，字体自带的上下行间留白才不会把数字推出圆的中心。
                     fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                 )

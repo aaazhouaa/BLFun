@@ -273,8 +273,12 @@ private fun VideoPageRow(
             ) {
                 Text(
                     text = "${page.page}",
-                    color = colors.onBackground,
+                    // 主题色：深色模式下走 teakAccentTextColor 自带的 80% 不透明度。
+                    color = teakAccentTextColor(),
+                    // 行高压到接近字号，字体自带的上下行间留白才不会把数字推出圆的中心。
                     fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                 )

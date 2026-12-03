@@ -28,6 +28,8 @@ internal data class MiuixDialogRequest(
     val maxWidth: Dp,
     val locals: CompositionLocalContext,
     val onDismiss: () -> Unit,
+    /** 强制居中：true 走大屏居中式，null 由窗口尺寸决定（保持调用方原行为）。 */
+    val largeScreen: Boolean?,
     val content: @Composable () -> Unit,
 )
 
@@ -77,6 +79,7 @@ internal fun MiuixDialogSurface(
         onDismissFinished = onDismissFinished,
         title = request.title,
         summary = request.summary,
+        largeScreen = request.largeScreen,
         modifier = request.modifier.then(surface.modifier),
         backgroundColor = surface.backgroundColor,
         cornerRadius = TeakModalDefaults.DialogCornerRadius,

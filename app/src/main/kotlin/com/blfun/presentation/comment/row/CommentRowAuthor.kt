@@ -35,7 +35,7 @@ internal fun CommentRowAuthor(item: CommentItem) {
             Text(
                 text = item.uname,
                 color = if (item.isVip) colors.primary else colors.onBackgroundVariant,
-                fontSize = CommentTypography.previewNameSize,
+                fontSize = CommentTypography.authorSize,
                 fontWeight = FontWeight.Normal,
                 modifier = Modifier.clickable(
                     interactionSource = null,

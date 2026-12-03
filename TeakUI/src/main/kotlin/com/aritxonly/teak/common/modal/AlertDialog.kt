@@ -43,6 +43,8 @@ fun AlertDialog(
     miuixTitle: String? = null,
     miuixSummary: String? = null,
     miuixMaxWidth: Dp = TeakModalDefaults.DialogMaxWidth,
+    /** true 强制水平垂直居中（不依赖窗口尺寸）；null 保持原行为。 */
+    centered: Boolean = false,
 ) {
     val showInlineTitle = title != null && miuixTitle == null
     val showInlineText = text != null && (renderTextContentInMiuix || miuixSummary == null)
@@ -55,6 +57,7 @@ fun AlertDialog(
         title = miuixTitle,
         summary = miuixSummary,
         maxWidth = miuixMaxWidth,
+        largeScreen = if (centered) true else null,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             if (showInlineTitle) title?.invoke()

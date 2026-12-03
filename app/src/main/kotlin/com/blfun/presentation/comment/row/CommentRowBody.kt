@@ -23,9 +23,10 @@ internal fun CommentRowBody(
         Spacer(Modifier.width(9.dp))
         Column(modifier = Modifier.weight(1f)) {
             CommentRowAuthor(item)
-            Spacer(Modifier.height(6.dp))
+            // 作者与正文之间的间距不要动：上一次把它改成 6dp 是错的，改回 12dp。
+            Spacer(Modifier.height(12.dp))
             CommentRowMessage(item, actions.onSeek)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
             CommentRowFooter(item, disliked, liked, like, bounds, actions, menuState, footerLeading)
 
             ReplyBlock(item, CommentPreviewActions(actions.onOpenReplies, actions.onReplyToReply,

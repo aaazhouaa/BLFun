@@ -71,6 +71,15 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
         }
 
         LibraryTransferSheet(runtime, data, interaction)
+        // 删除选中内容前先确认：收藏 tab 的「删除」语义就是取消收藏，和文件夹删除一样不能一点就没。
+        runtime.presentation.pendingDeleteVideos?.let { pending ->
+            com.blfun.feature.library.presentation.DeleteVideosDialog(
+                count = pending.ids.size,
+                cancelFavorite = pending.mode == 0,
+                onDismiss = runtime::dismissDeleteVideos,
+                onConfirm = runtime::confirmDeleteVideos,
+            )
+        }
         // 删除收藏夹的二次确认：确认后才走仓储删除，避免误触直接干掉整个文件夹。
         searchOverlayHost?.pendingDeleteFolder?.let { folder ->
             com.blfun.feature.library.presentation.DeleteFolderDialog(
