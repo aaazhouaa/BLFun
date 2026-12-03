@@ -44,7 +44,10 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
     } else {
         LocalTeakContentColors.current.groupedBackground
     }
-    // 楼中楼预览块的外间距与内边距都不动：上一次收紧是错的，全部恢复原值。
+    // 楼中楼预览块是实心色块，块底边就是这一项视觉上的末梢；
+    // 普通评论的末梢是点赞/点踩图标（footer），图标下还有行间距撑着。
+    // 所以下边要补在块外面，而不是块内：加在块内只会把灰框拍高，
+    // 框底边到下一条评论的距离一点不变。块内仍保持原值（上下 8dp）。
     Spacer(Modifier.height(8.dp))
     Column(
         modifier = Modifier
@@ -71,4 +74,8 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
         }
         CommentPreviewLinks(item.replyCount, item.upReplied, actions) { progress.value }
     }
+    // 框外补的下边距。普通评论的 34dp 里包含 16dp 的点赞/点踩图标（视觉上算内容），
+    // 纯空白只有 6+6=12dp；而灰框底边是硬边，下面的每一分都算空白。
+    // 所以这里要给到 30dp：30+6+6 = 42dp，比普通评论多 8dp，填上图标占掉的那一截。
+    Spacer(Modifier.height(30.dp))
 }

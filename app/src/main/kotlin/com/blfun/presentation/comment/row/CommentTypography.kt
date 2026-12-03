@@ -5,20 +5,19 @@ import androidx.compose.ui.unit.sp
 /**
  * 主评论、楼中楼及折叠预览共用的正文度量。
  *
- * 字号统一比原来小 1sp；行高反而 +1sp，因为正文变窄后挤在一起更难读。
- * 用户名单独一个常量：[authorSize] 给主评论与楼中楼回复行用，
- * [previewNameSize] 给折叠预览用，两者不再共用一个值。
+ * 字号统一 14sp（正文 / 用户名 / 折叠预览，含楼中楼），行高统一 23sp。
+ * 用户名不再单独小一档：和正文同号后，名字行与正文行的左边缘视觉重量才一致。
  */
 internal object CommentTypography {
     /** 主评论正文 + 楼中楼回复正文。 */
-    val bodySize = 13.85.sp
-    val bodyLineHeight = 22.8.sp
+    val bodySize = 14.sp
+    val bodyLineHeight = 23.sp
 
     /** 主评论行与楼中楼回复行的用户名。 */
-    val authorSize = 12.85.sp
+    val authorSize = 14.sp
 
-    /** 折叠预览：正文比主评论小 1sp，用户名与正文同号。 */
-    val previewBodySize = (bodySize.value - 1).sp
-    val previewLineHeight = (bodyLineHeight.value - 1).sp
-    val previewNameSize = previewBodySize
+    /** 折叠预览：字号与行高与主评论同档，不再单独缩小。 */
+    val previewBodySize = bodySize
+    val previewLineHeight = bodyLineHeight
+    val previewNameSize = bodySize
 }

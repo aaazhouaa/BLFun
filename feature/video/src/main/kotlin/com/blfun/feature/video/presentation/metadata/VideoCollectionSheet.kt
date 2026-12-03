@@ -24,6 +24,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,14 +35,13 @@ import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.icons.LucideIcons
 import com.aritxonly.teak.common.modal.MiuixBottomSheet
 import com.aritxonly.teak.common.modal.SheetHeight
-import com.aritxonly.teak.common.theme.teakAccentTextColor
 import com.blfun.core.common.formatDuration
 import com.blfun.core.model.video.VideoEpisode
 import com.blfun.core.model.video.VideoPage
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.glass.NotificationFill
-import top.yukonga.miuix.kmp.icon.glass.NotificationMuted
+import top.yukonga.miuix.kmp.icon.glass.NotificationOutline
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -87,8 +88,10 @@ internal fun VideoCollectionSheet(
         startAction = if (seasonFav != null) {
             {
                 CollectionHeaderButton(
-                    icon = if (seasonFav) MiuixIcons.Glass.NotificationMuted else MiuixIcons.Glass.NotificationFill,
-                    tint = if (seasonFav) MiuixTheme.colorScheme.onBackgroundVariant else MiuixTheme.colorScheme.primary,
+                    // 未订阅：灰色空心铃铛；已订阅：主题色实心铃铛，并在右侧跟「已订阅」。
+                    icon = if (seasonFav) MiuixIcons.Glass.NotificationFill else MiuixIcons.Glass.NotificationOutline,
+                    tint = if (seasonFav) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onBackgroundVariant,
+                    label = if (seasonFav) "已订阅" else null,
                     description = if (seasonFav) "取消订阅合集" else "订阅合集",
                     onClick = onToggleSeasonFav,
                 )
@@ -167,6 +170,7 @@ private fun CollectionSheetHeader(
 /**
  * 标题栏左侧按钮：与右侧「回顶/回底/定位」同尺寸（36dp 圆 + 22dp 图形），
  * 保证同一水平线上四个按钮的视觉重量一致。
+ * 已订阅时在图形右侧跟一段「已订阅」，点击热区覆盖整组。
  */
 @Composable
 private fun CollectionHeaderButton(
@@ -174,15 +178,27 @@ private fun CollectionHeaderButton(
     tint: androidx.compose.ui.graphics.Color,
     description: String,
     onClick: () -> Unit,
+    label: String? = null,
 ) {
-    Box(
+    Row(
         modifier = Modifier
-            .size(36.dp)
+            .height(36.dp)
             .clip(CircleShape)
-            .clickable(interactionSource = null, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center,
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .padding(end = if (label != null) 10.dp else 0.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppGlyph(icon, tint, size = CollectionIconSize, contentDescription = description)
+        Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+            AppGlyph(icon, tint, size = CollectionIconSize, contentDescription = description)
+        }
+        if (label != null) {
+            Text(
+                text = label,
+                color = tint,
+                fontSize = 13.sp,
+                maxLines = 1,
+            )
+        }
     }
 }
 
@@ -236,19 +252,19 @@ private fun VideoCollectionSheetRow(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(3.dp)
-                    .size(16.dp)
+                    .padding(4.dp)
+                    .size(20.dp)
                     .clip(CircleShape)
                     .background(colors.onBackground.copy(alpha = 0.55f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "${index + 1}",
-                    // 主题色：深色模式下走 teakAccentTextColor 自带的 80% 不透明度。
-                    color = teakAccentTextColor(),
+                    // 白字；深色模式下按全应用统一的规则压到 80%。
+                    color = if (colors.background.luminance() < 0.5f) Color.White.copy(alpha = 0.8f) else Color.White,
                     // 行高压到接近字号，字体自带的上下行间留白才不会把数字推出圆的中心。
-                    fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 13.sp,
                     textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,

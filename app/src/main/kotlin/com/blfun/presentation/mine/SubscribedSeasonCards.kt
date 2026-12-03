@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,8 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,7 +74,11 @@ internal fun SubscribedSeasonRow(
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 10.dp)
-                .height(82.dp),
+                // 不再写死 82dp 高度：标题两行 + 数量 + UP 名 + 垃圾桶热区
+                // 很可能超过 82dp，一旦超了，weight(1f) 的 Spacer 被压成 0，
+                // 最后那个 32dp 的垃圾桶热区就被裁掉大半——屏幕上只剩 8×10 像素的一点。
+                // 高度交给内容自然决定，封面自身 132×82.5dp，两者仍然齐平。
+                .heightIn(min = 82.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
@@ -118,8 +120,8 @@ internal fun SubscribedSeasonRow(
                 ) {
                     AppGlyph(
                         MiuixIcons.Delete,
-                        teakDeleteGlyphColor(colors.onBackgroundVariant),
-                        size = 18.dp,
+                        colors.onBackgroundVariant,
+                        size = DeleteGlyphSize,
                         contentDescription = "取消订阅",
                     )
                 }
@@ -128,12 +130,9 @@ internal fun SubscribedSeasonRow(
     }
 }
 
-/** 垃圾桶图标颜色：深色模式下压到 80%，与正文的降亮规则一致。 */
-@Composable
-private fun teakDeleteGlyphColor(base: Color): Color {
-    val dark = MiuixTheme.colorScheme.background.luminance() < 0.5f
-    return if (dark) base.copy(alpha = 0.8f) else base
-}
+/** 垃圾桶图标尺寸。颜色直接用 onBackgroundVariant：它本身已是次要文字色，
+ * 不需要再像旧实现那样在深色模式额外降到 80%。 */
+private val DeleteGlyphSize = 22.dp
 
 /** 合集内的视频行：封面 + 标题 + 时长，点进播放页。 */
 @Composable

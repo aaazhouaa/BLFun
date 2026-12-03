@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -265,19 +267,19 @@ private fun VideoPageRow(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(3.dp)
-                    .size(16.dp)
+                    .padding(4.dp)
+                    .size(20.dp)
                     .clip(CircleShape)
+                    // 与合集面板同一条规则：底色 55%，白字，深色下降 80%。
                     .background(colors.onBackground.copy(alpha = 0.55f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "${page.page}",
-                    // 主题色：深色模式下走 teakAccentTextColor 自带的 80% 不透明度。
-                    color = teakAccentTextColor(),
+                    color = if (colors.background.luminance() < 0.5f) Color.White.copy(alpha = 0.8f) else Color.White,
                     // 行高压到接近字号，字体自带的上下行间留白才不会把数字推出圆的中心。
-                    fontSize = 10.sp,
-                    lineHeight = 12.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 13.sp,
                     textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,

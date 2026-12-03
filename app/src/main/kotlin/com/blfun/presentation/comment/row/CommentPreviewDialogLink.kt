@@ -42,7 +42,7 @@ internal fun CommentPreviewDialogLink(reply: CommentItem, actions: CommentPrevie
             .clickable(interactionSource = null, indication = null) { onClick(reply) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("查看对话", color = tint, fontSize = 11.sp, lineHeight = 11.sp)
+        Text("查看对话", color = tint, fontSize = 12.sp, lineHeight = 12.sp)
         Spacer(Modifier.width(2.dp))
         AppGlyph(MiuixIcons.Basic.ArrowRight, size = 10.dp, tint = tint)
     }

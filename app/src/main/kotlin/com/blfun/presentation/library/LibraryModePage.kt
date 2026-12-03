@@ -20,12 +20,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blfun.feature.library.application.*
@@ -43,17 +45,77 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun LibraryModePage(
     content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions,
 ) {
-    val gridState = rememberLazyGridState()
+    // 文件夹列表与文件夹内的视频网格是两份不同内容，必须各用一份滚动状态：
+    // 共用一份时，在夹内往下滚会把文件夹列表也带到同样的位置，返回后列表就“跳”了。
+    // 两份状态都由 remember 持有，所以返回文件夹列表时还是离开前的位置。
+    val folderListState = rememberLazyGridState()
+    val folderContentState = rememberLazyGridState()
+    val folderOpen = layout.mode == 0 && content.folderOpen
+    val gridState = if (folderOpen) folderContentState else folderListState
     RegisterScrollTop(gridState, "library")
     if (layout.isActive) TrackTeakPageScroll(gridState)
     LibraryModeEffects(gridState, layout, actions)
     // 收藏/历史/稍后再看共用一份删除爆炸：删卡片时在卡片原位置炸一簇粒子，
     // 列表本身仍按原来的顺序瞬间重排（懒网格不重排就没有动画可言）。
     val particle = rememberTeakParticleBurstState()
+    // 进/出收藏夹是钻取，整页一起横向推入（PiliPlus 二级页那种）：
+    // 进夹从右侧推入、退夹从左侧推入，而不是只有列表里的卡片各自淡入。
+    val drill = rememberFolderDrill(folderOpen)
     Box(modifier = Modifier.fillMaxSize()) {
-        LibraryGrid(content, layout, actions, gridState, particle)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val p = drill.progress
+                    alpha = p
+                    // 位移取容器宽度的一个比例：固定像素在小屏和大屏上观感差太多。
+                    translationX = (1f - p) * size.width * FolderDrillTravelFraction * drill.direction
+                },
+        ) {
+            LibraryGrid(content, layout, actions, gridState, particle)
+        }
         TeakParticleBurstLayer(particle)
     }
+}
+
+/** 收藏夹钻取过渡的进度与方向。1 = 已到位；0 = 刚从侧面进来。 */
+internal class FolderDrillState {
+    var progress by mutableFloatStateOf(1f)
+    /** +1 从右侧推入（进夹），-1 从左侧推入（退夹）。 */
+    var direction by mutableFloatStateOf(1f)
+}
+
+/** 位移占屏宽的比例：0.18 与 MIUI 二级页的推入距离接近，再多就会显得逐不出。 */
+private const val FolderDrillTravelFraction = 0.18f
+private const val FolderDrillDurationMs = 300
+
+/**
+ * 只在「是否在收藏夹内」发生变化时重播一次钻取过渡；
+ * 首次组合不播（否则从其它页签切回来也会滑一下）。
+ */
+@Composable
+private fun rememberFolderDrill(folderOpen: Boolean): FolderDrillState {
+    val state = remember { FolderDrillState() }
+    var last by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(folderOpen) {
+        val before = last
+        last = folderOpen
+        if (before == null || before == folderOpen) {
+            state.progress = 1f
+            return@LaunchedEffect
+        }
+        state.direction = if (folderOpen) 1f else -1f
+        state.progress = 0f
+        androidx.compose.animation.core.animate(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = androidx.compose.animation.core.tween(
+                durationMillis = FolderDrillDurationMs,
+                easing = androidx.compose.animation.core.LinearOutSlowInEasing,
+            ),
+        ) { value, _ -> state.progress = value }
+    }
+    return state
 }
 
 @Composable
@@ -81,6 +143,7 @@ private fun LibraryGridBody(
     var historyCategory by remember { mutableStateOf(HistoryCategory.All) }
     // 收藏夹/历史分类切换的滑动方向：按标签索引差给出，内容从切换那一侧滑进来。
     var switchDirection by remember { mutableStateOf(1) }
+    // 标签切换的内容过渡。进/出收藏夹的推入动画不走这里，而是整个页面一起推（见 LibraryModePage）。
     val switch = rememberContentSwitch(
         Triple(layout.mode, content.folderIndex, historyCategory), switchDirection,
     )

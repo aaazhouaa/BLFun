@@ -9,12 +9,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.blfun.core.model.comment.CommentItem
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -65,7 +59,8 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
             mentionColor = colors.primary,
             replyTargetMentionColor = if (replyPrefix) colors.primary else null,
             vipMentionColor = colors.primary,
-            trailingWidth = 26.sp,
+            // 占位宽度要能装下 4 个汉字加 Latin 的「UP赞过」；只有 upLiked 时才会用到。
+            trailingWidth = if (reply.upLiked) 40.sp else 0.sp,
         ),
         modifier = Modifier.weight(1f),
         decorations = EmoteTextDecorations(
@@ -75,13 +70,16 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
         } else {
             null
         },
-            trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // UP 赞过：放在正文右侧（主题色，深色模式自动 80% 不透明度）。
-                if (reply.upLiked) {
-                    UpActionBadge("UP赞过", Modifier.offset(y = (-1).dp))
-                }
+            // 只有真的需要画「UP赞过」时才占位。
+            // 之前无条件传了 trailingContent，富文本一定会插入一个 26sp 宽的 InlineTextContent，
+            // 即使里面什么都不画也会占满行尾：短正文被提前挤到下一行，长正文最后一行为它多留一行空白，
+            // 这就是“楼中楼预览逆间距忽大忽小”的真因。
+            trailingContent = if (reply.upLiked) {
+            {
+                UpActionBadge("UP赞过")
             }
+        } else {
+            null
         },
             // 折叠预览里作者名也是入口：点名字直接进主页，和主评论行一致。
             onPrefixClick = if (reply.mid > 0L) {
