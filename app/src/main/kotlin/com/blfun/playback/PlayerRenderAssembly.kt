@@ -75,6 +75,10 @@ internal fun rememberPlayerRenderPorts(
         seekThumbnail = { position, modifier ->
             PlayerSeekThumbnail(media.bvid, presentation.fullscreenInfo.currentCid, position, modifier)
         },
+        relatedCard = { video, modifier, onClick ->
+            VideoGridCard(video, onClick = onClick, modifier = modifier)
+        },
+        showFullscreenRecommendations = { settings.showFullscreenRecommendations },
         cover = { cover, modifier -> InlinePlayerCover(cover, modifier) },
         inlineAppearance = ::inlinePlayerAppearance,
         fullscreenVisuals = {

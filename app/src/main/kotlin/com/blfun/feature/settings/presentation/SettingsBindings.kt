@@ -130,6 +130,7 @@ open class SettingsBindings internal constructor(
     override var defaultPlaybackSpeed: Float by projection.property("defaultPlaybackSpeedState", { controller.defaultPlaybackSpeed }, { controller.defaultPlaybackSpeed = it })
     override var boostDefaultSpeed: Float by projection.property("boostDefaultSpeedState", { controller.boostDefaultSpeed }, { controller.boostDefaultSpeed = it })
     override var showFullscreenTime: Boolean by projection.property("showFullscreenTimeState", { controller.showFullscreenTime }, { controller.showFullscreenTime = it })
+    override var showFullscreenRecommendations: Boolean by projection.property("showFullscreenRecommendationsState", { controller.showFullscreenRecommendations }, { controller.showFullscreenRecommendations = it })
     override var showFullscreenActions: Boolean by projection.property("showFullscreenActionsState", { controller.showFullscreenActions }, { controller.showFullscreenActions = it })
     override var showFullscreenQuickActions: Boolean by projection.property("showFullscreenQuickActionsState", { controller.showFullscreenQuickActions }, { controller.showFullscreenQuickActions = it })
     override var showCommentCount: Boolean by projection.property("showCommentCountState", { controller.showCommentCount }, { controller.showCommentCount = it })

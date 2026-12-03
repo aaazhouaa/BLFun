@@ -22,6 +22,7 @@ class VideoPlayerUiStateHolder(
     val usingOriginal = mutableStateOf(false)
     val lastProgressSaveAt = mutableLongStateOf(0L)
     val controlsVisible = mutableStateOf(false)
+    internal val recommendationDrawer = mutableStateOf(RecommendationDrawerMotion())
     val speed = mutableFloatStateOf(initialSpeed)
     val speedMenu = mutableStateOf(false)
     val qualityMenu = mutableStateOf(false)

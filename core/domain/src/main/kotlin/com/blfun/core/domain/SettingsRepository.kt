@@ -84,6 +84,8 @@ interface PlaybackSettings {
     var defaultPlaybackSpeed: Float
     var boostDefaultSpeed: Float
     var showFullscreenTime: Boolean
+    /** 全屏右侧显示相关推荐，向左拉出展开全部。 */
+    var showFullscreenRecommendations: Boolean
     var showFullscreenActions: Boolean
     /** 全屏顶栏的快捷按钮：小窗播放 / 听视频 / 稍后再看 / 投屏。关闭后这四项收进「更多」面板。 */
     var showFullscreenQuickActions: Boolean

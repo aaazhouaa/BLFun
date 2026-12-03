@@ -84,6 +84,7 @@ fun VideoPlayerLayout(
 
         ports.inlineMore()
         if (!presentation.pictureInPicture) ports.danmakuOverlays(this, danmakuVisible)
+        FullscreenRecommendations(media, presentation, actions.navigation, ui, ports)
     }
 }
 

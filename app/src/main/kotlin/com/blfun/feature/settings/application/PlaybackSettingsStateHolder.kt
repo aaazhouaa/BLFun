@@ -105,6 +105,9 @@ internal class PlaybackSettingsStateHolder(
 
     private val showFullscreenTimeState = stateCell("showFullscreenTimeState", prefs.getBoolean("show_fullscreen_time", true))
 
+    private val showFullscreenRecommendationsState =
+        stateCell("showFullscreenRecommendationsState", prefs.getBoolean("show_fullscreen_recommendations", true))
+
     private val showFullscreenActionsState =
         stateCell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", false))
 
@@ -326,6 +329,13 @@ internal class PlaybackSettingsStateHolder(
         set(value) {
             showFullscreenTimeState.value = value
             prefs.edit().putBoolean("show_fullscreen_time", value).apply()
+        }
+
+    override var showFullscreenRecommendations: Boolean
+        get() = showFullscreenRecommendationsState.value
+        set(value) {
+            showFullscreenRecommendationsState.value = value
+            prefs.edit().putBoolean("show_fullscreen_recommendations", value).apply()
         }
 
     override var showFullscreenActions: Boolean

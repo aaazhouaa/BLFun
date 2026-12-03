@@ -2,6 +2,7 @@ package com.blfun.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.blfun.core.model.video.VideoItem
 
 class PlayerGestureOptions(
     val verticalGesturesEnabled: () -> Boolean,
@@ -33,6 +34,9 @@ class PlayerRenderPorts(
     val surface: PlayerSurfaceSlots,
     val buffering: @Composable (Modifier) -> Unit,
     val seekThumbnail: @Composable (Long, Modifier) -> Boolean,
+    /** 全屏推荐抽屉里的视频卡：由 app 层提供，模块只管布局。 */
+    val relatedCard: @Composable (VideoItem, Modifier, () -> Unit) -> Unit,
+    val showFullscreenRecommendations: () -> Boolean,
     val cover: @Composable (String, Modifier) -> Unit,
     val inlineAppearance: () -> InlinePlayerAppearance,
     val fullscreenVisuals: @Composable () -> PlayerFullscreenVisuals,

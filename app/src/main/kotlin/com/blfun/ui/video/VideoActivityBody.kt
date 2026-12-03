@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.blfun.ui.CommentScreen
 import com.blfun.ui.VideoScreen
+import com.blfun.navigateToVideo
 import kotlinx.coroutines.launch
 
 @Composable
@@ -32,6 +33,7 @@ internal fun VideoActivityBody(
     contentBackdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop? = null,
 ) {
     val VideoPageBus = LocalVideoPageState.current
+    val navigateContext = androidx.compose.ui.platform.LocalContext.current
     val PlayerUiState = VideoPageBus.playerUi
     val pipMode = layout.pictureInPicture
     val pageFullscreen = layout.fullscreen
@@ -84,6 +86,10 @@ internal fun VideoActivityBody(
                 onBack = { host.onBack() },
                 // Tab 条在覆盖层，通过这个单向通道拿到详情里的 stat.reply。
                 onCommentCount = { ui.commentCount.value = it },
+                onOpenRelated = { item ->
+                    VideoPageBus.pauseAll()
+                    navigateToVideo(navigateContext, item, fromVideoPage = true)
+                },
             ),
             pager = pager,
         )

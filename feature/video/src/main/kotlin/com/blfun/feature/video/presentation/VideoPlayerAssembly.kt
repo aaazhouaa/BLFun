@@ -15,6 +15,8 @@ data class VideoPlayerContent(
     val danmakuCid: Long = 0L,
     /** 合集订阅状态（null = 未登录/非合集/未读到），播放器合集面板据此显示订阅按钮。 */
     val seasonFav: Boolean? = null,
+    /** 相关推荐（全屏右侧抽屉用）。 */
+    val related: List<VideoItem> = emptyList(),
 )
 data class VideoPlayerFlags(val fullscreen: Boolean, val immersiveStatusBar: Boolean, val pictureInPicture: Boolean)
 data class VideoPlayerAssembly(val media: VideoMediaInput, val presentation: VideoPlayerPresentation)
@@ -32,6 +34,7 @@ fun assembleVideoPlayer(content: VideoPlayerContent, flags: VideoPlayerFlags): V
         fullscreenInfo = fullscreenPlayerInfo(content), fullscreen = flags.fullscreen,
         resumePositionMs = content.selection.resumePositionMs, immersiveStatusBar = flags.immersiveStatusBar,
         pictureInPicture = flags.pictureInPicture,
+        related = content.related,
     ))
 }
 

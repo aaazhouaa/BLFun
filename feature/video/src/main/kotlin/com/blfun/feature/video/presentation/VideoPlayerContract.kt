@@ -13,6 +13,7 @@ data class VideoMediaInput(
 data class VideoPlayerPresentation(
     val fullscreenInfo: FullscreenPlayerInfo, val fullscreen: Boolean,
     val resumePositionMs: Long, val immersiveStatusBar: Boolean, val pictureInPicture: Boolean,
+    val related: List<VideoItem> = emptyList(),
 )
 class VideoTransportActions(
     val onPlayStateChanged: (Boolean) -> Unit, val onPageSelected: (VideoPage) -> Unit,
@@ -33,6 +34,8 @@ class VideoInteractionActions(
 )
 class VideoNavigationActions(
     val onToggleFullscreen: () -> Unit, val onBackClick: () -> Unit, val onHomeClick: () -> Unit,
+    /** 打开相关推荐；返回 true 表示已接管转场。 */
+    val onRelatedClick: (VideoItem) -> Boolean = { false },
 )
 class VideoPlayerActions(
     val transport: VideoTransportActions, val interaction: VideoInteractionActions, val navigation: VideoNavigationActions,

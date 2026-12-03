@@ -31,4 +31,6 @@ class VideoScreenEvents(
     val onBack: () -> Unit,
     /** 详情接口的 stat.reply 变化时上报，供覆盖层的 Tab 显示评论数。 */
     val onCommentCount: (Long) -> Unit = {},
+    /** 播放器全屏推荐里点开相关视频（与详情页尾部推荐同一入口）。 */
+    val onOpenRelated: (VideoItem) -> Unit = {},
 )

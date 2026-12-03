@@ -53,6 +53,10 @@ class VideoDetailPlayerActionBindings(
             }
         },
         onHomeClick = { actions.openHome() },
+        onRelatedClick = {
+            events.onOpenRelated(it)
+            true
+        },
     ),
 )
 }
