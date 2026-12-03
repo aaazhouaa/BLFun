@@ -42,6 +42,7 @@ import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.aritxonly.teak.common.theme.teakAccentTextColor
 
 /**
  * 分 P 入口：卡片左上角「分P」，右上角 Miuix 右箭头；点开是整页分 P 列表。
@@ -56,6 +57,9 @@ internal fun VideoPagesSection(
 ) {
     var open by remember { mutableStateOf(false) }
     val colors = MiuixTheme.colorScheme
+    // 当前播放到第几 P：按 cid 在 pages 里定位，找不到（cid 未知或是合集入口）就不显示这一段。
+    val currentPage = detail.pages.firstOrNull { it.cid == currentCid }?.page
+    val accent = teakAccentTextColor()
     // 必须自己套一层 Column：调用方把本组件放在 Box 里，Row / Spacer / VideoPageStrip
     // 如果直接作为 Box 的三个子项会全部叠在一起，横向分P条会把头部行盖住、点击也落在条上。
     Column(Modifier.fillMaxWidth()) {
@@ -73,8 +77,17 @@ internal fun VideoPagesSection(
                 color = colors.onBackground,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
-                modifier = Modifier.weight(1f),
             )
+            // 「分P」后面紧跟当前播放到第几 P，用主题色。两段分开是因为只有序号需要上色。
+            if (currentPage != null && currentPage > 0) {
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = "· 第 ${currentPage}P",
+                    color = accent,
+                    fontSize = 12.sp,
+                )
+            }
+            Spacer(Modifier.weight(1f))
             Text(
                 text = "${detail.pages.size} 个",
                 color = colors.onBackgroundVariant,
@@ -191,6 +204,8 @@ private fun VideoPageRow(
     coverSlot: @Composable (String, Modifier) -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    // 序号不跟随选中态变颜色，只看主题色：选中与否靠标题与底色区分就够。
+    val accent = teakAccentTextColor()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -224,12 +239,25 @@ private fun VideoPageRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(4.dp))
-            Text(
-                text = "P${index + 1} · ${formatVideoDate(publishDate)} · ${formatPlayTime(page.duration * 1000L)}",
-                color = colors.onBackgroundVariant,
-                fontSize = 11.5.sp,
-                maxLines = 1,
-            )
+            // 日期与时长留在左下，第几 P 贴标题块右下角。
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${formatVideoDate(publishDate)} · ${formatPlayTime(page.duration * 1000L)}",
+                    color = colors.onBackgroundVariant,
+                    fontSize = 11.5.sp,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "第 ${index + 1}P",
+                    color = accent,
+                    fontSize = 11.5.sp,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

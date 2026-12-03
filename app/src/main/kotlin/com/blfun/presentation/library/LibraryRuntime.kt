@@ -59,6 +59,11 @@ internal class LibraryRuntime(
             }
         }
     }
+    /** 关闭搜索层；收藏夹内搜索还需要把接口关键词清掉，否则退出后列表仍是搜索结果。 */
+    fun closeSearch() {
+        interaction.closeSearch()
+        if (data.state.value.favorites.openFolder) scope.launch { data.clearFolderKeyword() }
+    }
     fun batchAction(key: String) {
         val selected = interaction.batchAction(key, currentMode, data.state.value) ?: return
         scope.launch {

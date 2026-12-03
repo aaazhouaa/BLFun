@@ -106,12 +106,13 @@ internal fun VideoCollectionSheet(
 private fun CollectionScrollButton(icon: Int, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(24.dp)
+            .size(36.dp)
             .clip(CircleShape)
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        AppGlyph(icon, MiuixTheme.colorScheme.onBackgroundVariant, size = 14.dp)
+        // 与合集横栏用同一套图标尺寸，面板标题行的三个按钮不再显得细小。
+        AppGlyph(icon, MiuixTheme.colorScheme.onBackgroundVariant, size = 22.dp)
     }
 }
 

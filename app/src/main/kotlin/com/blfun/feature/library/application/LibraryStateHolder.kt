@@ -22,7 +22,18 @@ internal data class FavoriteUiState(
     val revision: Int = 0,
     /** 是否已点进某个收藏夹的二级视频页；false 时 mode 0 显示文件夹列表。 */
     val openFolder: Boolean = false,
+    /** 接口参数：排序与内容类型筛选；切夹时回到默认（最近收藏 / 全部）。 */
+    val sort: FavoriteSort = FavoriteSort.Recent,
+    val contentType: FavoriteContentType = FavoriteContentType.All,
+    /** 接口关键词：收藏夹内搜索走服务端 keyword，避免只过滤已加载的前几页。 */
+    val keyword: String = "",
+    /** 仅翻转已加载列表的展示顺序，不改分页游标。 */
+    val descending: Boolean = false,
 )
+
+/** 二级页实际展示的视频：倒序只影响显示，不动接口翻页。 */
+internal val FavoriteUiState.displayVideos: List<VideoItem>
+    get() = if (descending) videos.asReversed() else videos
 internal data class HistoryUiState(
     val entries: List<HistoryItem> = emptyList(), val max: Long = 0, val viewAt: Long = 0,
     val business: String = "", val hasMore: Boolean = false, val loadingMore: Boolean = false,
@@ -109,6 +120,11 @@ internal class LibraryStateHolder(
                             folders = result.value,
                             index = 0,
                             openFolder = false,
+                            // 回到文件夹列表就是重新开始：查询条件不能跨账号/跨刷新残留。
+                            sort = FavoriteSort.Recent,
+                            contentType = FavoriteContentType.All,
+                            keyword = "",
+                            descending = false,
                         ),
                     ) }
                     if (result.value.isEmpty()) error(0, "还没有收藏夹") else loadFolder(0)
@@ -180,7 +196,9 @@ internal class LibraryStateHolder(
         ) }
         loading(0, true); error(0, null)
         try {
-            when (val result = request { repository.videos(folder.id, 1) }) {
+            when (val result = request {
+                repository.videos(folder.id, 1, initial.sort, initial.contentType, initial.keyword)
+            }) {
                 is Outcome.Success -> updateFavorite(revision) { it.copy(videos = result.value.first,
                     page = 1, hasMore = result.value.second, ready = true) }
                 is Outcome.Failure -> if (mutable.value.favorites.revision == revision) {
@@ -191,11 +209,15 @@ internal class LibraryStateHolder(
         } finally { if (mutable.value.favorites.revision == revision) loading(0, false) }
     }
 
-    /** 点开某个收藏夹：进入二级视频页并加载首屏。 */
+    /** 点开某个收藏夹：进入二级视频页并加载首屏。每次进入都从默认查询开始，避免沿用上个夹的筛选。 */
     suspend fun openFolder(index: Int) {
         if (!isActive) return
         val folder = mutable.value.favorites.folders.getOrNull(index) ?: return
-        mutable.update { it.copy(favorites = it.favorites.copy(openFolder = true, index = index)) }
+        mutable.update { it.copy(favorites = it.favorites.copy(
+            openFolder = true, index = index,
+            sort = FavoriteSort.Recent, contentType = FavoriteContentType.All,
+            keyword = "", descending = false,
+        )) }
         loadFolder(index)
     }
 
@@ -203,6 +225,49 @@ internal class LibraryStateHolder(
     fun closeFolder() {
         if (!isActive) return
         mutable.update { it.copy(favorites = it.favorites.copy(openFolder = false)) }
+    }
+
+    /** 切换排序：接口参数变化，必须重拉第一页；本地已加载的旧排序数据不能继续翻页。 */
+    suspend fun setFolderSort(sort: FavoriteSort) {
+        if (!isActive) return
+        val current = mutable.value.favorites
+        if (current.sort == sort) return
+        mutable.update { it.copy(favorites = it.favorites.copy(sort = sort)) }
+        loadFolder(current.index)
+    }
+
+    /** 切换内容类型筛选：同样是接口参数，重拉第一页。 */
+    suspend fun setFolderContentType(type: FavoriteContentType) {
+        if (!isActive) return
+        val current = mutable.value.favorites
+        if (current.contentType == type) return
+        mutable.update { it.copy(favorites = it.favorites.copy(contentType = type)) }
+        loadFolder(current.index)
+    }
+
+    /** 收藏夹内搜索：关键词交给接口，只过滤本地已加载的几页会漏结果。 */
+    suspend fun searchFolder(keyword: String) {
+        if (!isActive) return
+        val current = mutable.value.favorites
+        val word = keyword.trim()
+        if (!current.openFolder || current.keyword == word) return
+        mutable.update { it.copy(favorites = it.favorites.copy(keyword = word)) }
+        loadFolder(current.index)
+    }
+
+    /** 退出收藏夹内搜索：清掉关键词并按当前排序重拉，列表恢复完整。 */
+    suspend fun clearFolderKeyword() {
+        if (!isActive) return
+        val current = mutable.value.favorites
+        if (current.keyword.isBlank()) return
+        mutable.update { it.copy(favorites = it.favorites.copy(keyword = "")) }
+        loadFolder(current.index)
+    }
+
+    /** 正序/倒序只翻已加载列表的显示顺序，不动接口游标，翻页仍按接口原始顺序追加。 */
+    fun toggleFolderDescending() {
+        if (!isActive) return
+        mutable.update { it.copy(favorites = it.favorites.copy(descending = !it.favorites.descending)) }
     }
 
     /**
@@ -246,7 +311,9 @@ internal class LibraryStateHolder(
         val folder = initial.folders.getOrNull(initial.index) ?: return
         updateFavorite(initial.revision) { it.copy(loadingMore = true) }
         try {
-            when (val result = request { repository.videos(folder.id, initial.page + 1) }) {
+            when (val result = request {
+                repository.videos(folder.id, initial.page + 1, initial.sort, initial.contentType, initial.keyword)
+            }) {
                 is Outcome.Success -> updateFavorite(initial.revision) { it.copy(
                     videos = (it.videos + result.value.first).distinctBy { video -> video.bvid },
                     page = initial.page + 1, hasMore = result.value.second,

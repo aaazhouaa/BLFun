@@ -88,7 +88,9 @@ internal class AppContainer(
     val playbackProgress: PlaybackProgressRepository = com.blfun.infra.storage.AndroidPlaybackProgressRepository(context)
     val playbackTrackingRepository = com.blfun.infra.bili.BiliPlaybackTrackingRepository(api)
     val videoEntryRepository: VideoEntryRepository = com.blfun.infra.bili.BiliVideoEntryRepository(api::view, api::viewByAid)
-    val videoRepository: VideoRepository = BiliVideoRepository(api::view, api::related, api::pgcVideoDetail)
+    val videoRepository: VideoRepository = BiliVideoRepository(
+        api::view, api::related, api::pgcVideoDetail, api::seasonFavState, api::setSeasonFav,
+    )
     val videoMetadataRepository: VideoMetadataRepository = com.blfun.infra.bili.BiliVideoMetadataRepository(api)
     val videoActionsRepository: VideoActionsRepository = com.blfun.infra.bili.BiliVideoActionsRepository(api)
     val videoPlaybackRepository: VideoPlaybackRepository = com.blfun.infra.bili.BiliVideoPlaybackRepository(

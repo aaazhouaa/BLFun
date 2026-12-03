@@ -27,6 +27,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun androidx.compose.foundation.layout.BoxScope.CommentThreadFades(
     background: androidx.compose.ui.graphics.Color, headerHeight: androidx.compose.ui.unit.Dp,
     transient: CommentThreadPresentationStateHolder, callbacks: ThreadSheetCallbacks,
+    dialogue: Boolean = false,
 ) {
     val colors = MiuixTheme.colorScheme
     // 顶部渐变从「评论详情」标题的垂直中线开始，往下渐隐到透明；
@@ -55,7 +56,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommentThreadFades(
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
-            text = "评论详情",
+            text = if (dialogue) "对话详情" else "评论详情",
             color = colors.onBackground,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,

@@ -5,6 +5,8 @@ import com.blfun.core.model.comment.CommentItem
 internal data class ThreadSheetContent(
     val comment: CommentItem, val allReplies: List<CommentItem>, val extraCount: Int,
     val loading: Boolean, val end: Boolean, val sortHot: Boolean,
+    /** 查看对话层：只列一条对话链，不再展示整楼的排序与根评论入口。 */
+    val dialogue: Boolean = false,
 )
 internal data class ThreadSheetLayout(
     val progress: Float, val minTopPx: Float, val playerBottomDp: androidx.compose.ui.unit.Dp?,

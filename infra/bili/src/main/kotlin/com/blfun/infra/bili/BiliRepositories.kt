@@ -15,10 +15,14 @@ class BiliVideoRepository(
     private val detail: suspend (String) -> VideoDetail,
     private val relatedVideos: suspend (String) -> List<VideoItem>,
     private val pgcDetail: suspend (Long, Long) -> VideoDetail = { _, _ -> throw UnsupportedOperationException("未配置番剧数据源") },
+    private val seasonFav: suspend (String, Long) -> Boolean = { _, _ -> throw UnsupportedOperationException("未配置合集订阅") },
+    private val setSeasonFav: suspend (Long, Boolean) -> Unit = { _, _ -> throw UnsupportedOperationException("未配置合集订阅") },
 ) : VideoRepository {
     override suspend fun videoDetail(bvid: String) = biliOutcome { detail(bvid) }
     override suspend fun related(bvid: String) = biliOutcome { relatedVideos(bvid) }
     override suspend fun pgcEpisode(epId: Long, seasonId: Long) = biliOutcome { pgcDetail(epId, seasonId) }
+    override suspend fun seasonFavState(bvid: String, aid: Long) = biliOutcome { seasonFav(bvid, aid) }
+    override suspend fun seasonFav(seasonId: Long, fav: Boolean) = biliOutcome { setSeasonFav(seasonId, fav) }
 }
 
 class BiliCommentRepository(

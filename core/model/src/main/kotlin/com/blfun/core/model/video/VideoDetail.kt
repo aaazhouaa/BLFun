@@ -35,6 +35,12 @@ data class VideoDetail(
     val epId get() = info.epId
     val seasonId get() = info.seasonId
     val isPgc get() = info.epId > 0L
+    /**
+     * UGC 合集：带 season_id 且确实有多集。
+     *
+     * 番剧也有 season_id，但它走追番而不是合集订阅；本地「稍后再看」拼出来的合集没有 season_id。
+     */
+    val hasUgcSeason get() = !isPgc && info.seasonId > 0L && info.episodes.size > 1
     val isFollowed get() = interaction.isFollowed
     val liked get() = interaction.liked
     val coined get() = interaction.coined

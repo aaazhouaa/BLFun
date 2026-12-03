@@ -6,6 +6,8 @@ internal data class VideoDetailDto(
     val description: String, val owner: VideoOwnerDto, val stats: VideoStatsDto,
     val timing: VideoTimingDto, val category: String, val collection: VideoCollectionDto,
     val interaction: VideoInteractionDto, val copyright: Int = 0,
+    /** UGC 合集标识；普通稿件为 0。 */
+    val seasonId: Long = 0L,
 )
 internal data class VideoOwnerDto(val name: String, val face: String, val mid: Long)
 internal data class VideoStatsDto(

@@ -1,5 +1,6 @@
 package com.blfun.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -103,7 +104,10 @@ fun PlayerSurface(
             )) {
             AndroidView(
                 factory = { ctx -> PlayerOutputHost(ctx) },
+                // 画面未出帧（小窗比例变化重建 SurfaceTexture）时保持黑色，
+                // 否则会透出 Activity 窗口背景，表现为切小窗先白一帧。
                 modifier = Modifier.fillMaxSize()
+                    .background(Color.Black)
                     .onGloballyPositioned { coords ->
                         // 小窗转场从画面矩形开始，而不是拿整个窗口缩放。
                         val topLeft = coords.localToWindow(androidx.compose.ui.geometry.Offset.Zero)

@@ -68,6 +68,8 @@ internal class CommentListViewActions(
     val onToggleAllReplies: () -> Unit = {},
     val isRepliesCollapsed: (Long) -> Boolean = { false },
     val onToggleReplies: (Long) -> Unit = {},
+    /** 查看对话：叠一层只列该条回复所在的对话链（与 PiliPlus 一致）。 */
+    val onViewDialog: (CommentItem) -> Unit = {},
 )
 
 @Composable

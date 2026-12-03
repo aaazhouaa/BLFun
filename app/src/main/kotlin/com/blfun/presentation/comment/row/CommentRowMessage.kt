@@ -23,6 +23,7 @@ internal fun CommentRowMessage(item: CommentItem, onSeek: ((Int) -> Unit)? = nul
         content = EmoteTextContent(
             text = item.message,
             extraEmotes = item.emotes,
+            extraEmoteSizes = item.emoteSizes,
             // 评论区 @ 不再用蓝色：普通用户灰、大会员主题色，和用户名同一套规则。
             mentions = remember(item.mentions) {
             item.mentions.associate { it.name to it.mid }

@@ -21,6 +21,7 @@ internal fun readVideoDetail(data: JSONObject): VideoDetailDto {
         timing = VideoTimingDto(data.l("pubdate"), data.optInt("duration", 0), data.l("cid")),
         category = data.s("tname"), collection = readCollection(data),
         copyright = data.optInt("copyright", 0),
+        seasonId = data.optLong("season_id", 0L),
         interaction = VideoInteractionDto(
             req?.optInt("like", 0) == 1,
             (req?.optInt("coin", 0) ?: 0) > 0,
@@ -68,6 +69,8 @@ internal fun mapVideoDetail(dto: VideoDetailDto, cleanHtml: (String) -> String):
     },
         seasonTitle = dto.collection.title,
         copyright = dto.copyright,
+        // 合集订阅只认 season_id；UGC 详情里它和 ugc_season.id 同值，没有合集时为 0。
+        seasonId = dto.seasonId,
     ),
     interaction = VideoDetailInteraction(
         liked = dto.interaction.liked,

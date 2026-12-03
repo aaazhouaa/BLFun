@@ -121,19 +121,33 @@ internal suspend fun BiliApiContext.favoriteFolders(): List<FavoriteFolder> = wi
 internal suspend fun BiliApiContext.favoriteVideos(folderId: Long): List<VideoItem> =
     favoriteVideosPage(folderId, 1).first
 
-internal suspend fun BiliApiContext.favoriteVideosPage(folderId: Long, page: Int): Pair<List<VideoItem>, Boolean> =
+/**
+ * 收藏夹内容分页。
+ *
+ * `order` 取 mtime / view / pubtime，`type` 取 0 / 2 / 12 / 21，`tid` 恒为 0；
+ * 参数含义来自 PiliPlus 的 `userFavFolderDetail`，不要凭字段名猜。
+ */
+internal suspend fun BiliApiContext.favoriteVideosPage(
+    folderId: Long,
+    page: Int,
+    order: FavoriteSort = FavoriteSort.Recent,
+    type: FavoriteContentType = FavoriteContentType.All,
+    keyword: String = "",
+): Pair<List<VideoItem>, Boolean> =
     withContext(Dispatchers.IO) {
         val data = dataRequest(
             "/x/v3/fav/resource/list",
-            mapOf(
-                "media_id" to folderId.toString(),
-                "pn" to page.toString(),
-                "ps" to "20",
-                "order" to "mtime",
-                "type" to "0",
-                "tid" to "0",
-                "platform" to "web",
-            ),
+            buildMap {
+                put("media_id", folderId.toString())
+                put("pn", page.toString())
+                put("ps", "20")
+                put("order", order.value)
+                put("type", type.value.toString())
+                put("tid", "0")
+                put("platform", "web")
+                // 空关键词不发：保持无搜索时请求与旧版完全一致。
+                if (keyword.isNotBlank()) put("keyword", keyword)
+            },
         )
         mapFavoriteVideos(data)
     }
@@ -147,8 +161,8 @@ internal suspend fun BiliApiContext.latestFolderCover(folderId: Long): String = 
                 "media_id" to folderId.toString(),
                 "pn" to "1",
                 "ps" to "1",
-                "order" to "mtime",
-                "type" to "0",
+                "order" to FavoriteSort.Recent.value,
+                "type" to FavoriteContentType.All.value.toString(),
                 "tid" to "0",
                 "platform" to "web",
             ),

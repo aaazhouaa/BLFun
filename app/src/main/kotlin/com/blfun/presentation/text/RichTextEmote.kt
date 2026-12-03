@@ -19,14 +19,19 @@ import coil.compose.AsyncImage
 import com.blfun.core.application.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
+/** 普通表情占正文的 1.25 倍，大表情按官方客户端约两倍行高显示。 */
+private fun emoteScale(size: Int): Float = if (size >= 2) 2f else 1.25f
+
 internal fun AnnotatedString.Builder.appendRichEmote(runtime: RichTextRenderContext, inline: MutableMap<String, InlineTextContent>, hit: RichTextHit, key: String) {
     val fontSize = runtime.style.fontSize
     val token = hit.emoteToken.orEmpty()
+    // 占位高度同时决定行高：大表情不把 Placeholder 撑到两倍就会被上一行裁掉。
+    val edge = fontSize * emoteScale(hit.emoteSize)
     appendInlineContent(key, "[$token]")
     inline[key] = InlineTextContent(
         Placeholder(
-            width = fontSize * 1.25f,
-            height = fontSize * 1.25f,
+            width = edge,
+            height = edge,
             placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
         ),
     ) { _ ->

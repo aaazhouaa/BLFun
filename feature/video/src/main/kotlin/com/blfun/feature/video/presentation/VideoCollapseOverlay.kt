@@ -31,7 +31,7 @@ import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
     fullscreen: Boolean, collapseProgress: Float, playerBlockHeight: Dp, statusTop: Dp,
-    accentColor: Color, playIcon: Int, onRestorePlay: () -> Unit, onBack: () -> Unit,
+    playIcon: Int, onRestorePlay: () -> Unit, onBack: () -> Unit,
     onHome: () -> Unit,
     /** 收起到底时是否盖住画面并显示收起态工具条：播放中的竖屏视频只压缩显示区域，不遮不显。 */
     hidesPicture: Boolean = true,
@@ -39,37 +39,40 @@ fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
     ended: Boolean = false,
 ) {
     // 随着收起进度给整个播放器盖一层遮罩；收满时完全不透明。
-    // 深色模式用 #262626 的深灰替代主题色，避免收起态整块发粉；浅色仍用主题强调色。
+    // 遮罩取视频页整页铺的底色（LocalTeakContentColors，浅色纯白 / 深色 #1E1E1E），
+    // 而不是主题强调色，也不再用 #262626 那种自定义灰：收满后这一块就应该和
+    // 页面本身同色。MiuixTheme.background 浅色是 #F3F3F3，与页面纯白对不上，
+    // 用它会在遮罩与下方内容之间留一道色差。
+    val background = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.background
+    // 页面底色上白字 / 黑字都够对比：深色 #1E1E1E 沿用白色（与原效果一致），
+    // 浅色白底改用 onBackground，否则原本硬编码的白字压在白底上完全看不见。
+    val darkTheme = background.luminance() < 0.5f
+    val contentColor = if (darkTheme) Color.White
+        else top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackground
     if (!fullscreen && hidesPicture && collapseProgress > 0.001f) {
-        val darkTheme = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.luminance() < 0.5f
-        val maskColor = if (darkTheme) {
-            androidx.compose.ui.graphics.Color(0xFF262626)
-        } else {
-            accentColor
-        }
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(playerBlockHeight)
-                .background(maskColor.copy(alpha = collapseProgress)),
+                .background(background.copy(alpha = collapseProgress)),
         )
     }
 
     // 收起态顶栏只在画面被收起（横屏视频，或暂停/播完的竖屏视频）时出现，
     // 播放中的竖屏视频只缩显示区域，压到最小也不出工具栏。
-    val darkTheme = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.luminance() < 0.5f
     val collapsedPlayAlpha = (((collapseProgress - 0.85f) / 0.15f).coerceIn(0f, 1f)) *
         (if (darkTheme) 0.69f else 1f)
     if (!fullscreen && hidesPicture && collapsedPlayAlpha > 0.01f) {
-        CollapsedChromeBar(statusTop, collapsedPlayAlpha, playIcon, ended, onRestorePlay, onBack, onHome)
+        CollapsedChromeBar(statusTop, collapsedPlayAlpha, contentColor, playIcon, ended,
+            onRestorePlay, onBack, onHome)
     }
 }
 
 /** 收起态顶栏：中间恢复播放，左侧返回 + 回首页，三个入口共用同一行。 */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
-    statusTop: Dp, alpha: Float, playIcon: Int, ended: Boolean,
+    statusTop: Dp, alpha: Float, contentColor: Color, playIcon: Int, ended: Boolean,
     onRestorePlay: () -> Unit, onBack: () -> Unit, onHome: () -> Unit,
 ) {
     Box(
@@ -95,12 +98,12 @@ private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
                 modifier = Modifier.size(18.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                PlayGlyph(playIcon, tint = Color.White, size = 16.dp)
+                PlayGlyph(playIcon, tint = contentColor, size = 16.dp)
             }
             Spacer(Modifier.width(7.dp))
             Text(
                 text = if (ended) "重新播放" else "继续播放",
-                color = Color.White,
+                color = contentColor,
                 fontSize = 15.sp,
             )
         }
@@ -122,7 +125,7 @@ private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
                 Icon(
                     imageVector = MiuixIcons.ChevronBackward,
                     contentDescription = "返回",
-                    tint = Color.White,
+                    tint = contentColor,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -135,7 +138,7 @@ private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                InlineHomeGlyph(tint = Color.White)
+                InlineHomeGlyph(tint = contentColor)
             }
         }
     }

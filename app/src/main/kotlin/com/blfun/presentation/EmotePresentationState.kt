@@ -13,7 +13,14 @@ internal class EmotePresentationState(private val store: EmoteStore, scope: Coro
         private set
     var byText by mutableStateOf(store.state.value.byText)
         private set
+    /** 与 [byText] 同键的表情尺寸；正文渲染靠它区分大表情。 */
+    var sizeByText by mutableStateOf(store.state.value.sizeByText)
+        private set
     init { scope.launch(start = CoroutineStart.UNDISPATCHED) { store.state.collect { refresh() } } }
-    private fun refresh() { items = store.state.value.items; byText = store.state.value.byText }
+    private fun refresh() {
+        items = store.state.value.items
+        byText = store.state.value.byText
+        sizeByText = store.state.value.sizeByText
+    }
     suspend fun ensure() { store.ensure(); refresh() }
 }

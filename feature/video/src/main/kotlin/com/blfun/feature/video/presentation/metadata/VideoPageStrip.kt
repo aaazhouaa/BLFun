@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blfun.core.model.video.VideoPage
+import com.aritxonly.teak.common.theme.teakAccentTextColor
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.getValue
@@ -61,8 +62,11 @@ fun VideoPageStrip(
             contentPadding = PaddingValues(horizontal = 0.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(items = pages, key = { it.cid }) { page ->
+            itemsIndexed(items = pages, key = { _, page -> page.cid }) { index, page ->
                 val active = page.cid == currentCid
+                // 卡片只有 150x54dp，标题占两行，「第 3P」会把标题挤成一字一行；
+                // 这里只放纯序号，位置与 sheet 行一致（右下角）。
+                val accent = teakAccentTextColor()
                 Box(
                     modifier = Modifier
                         .width(150.dp)
@@ -71,7 +75,6 @@ fun VideoPageStrip(
                         .background(LocalTeakContentColors.current.groupedBackground)
                         .clickable(interactionSource = null, indication = null) { onSelect(page) }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.CenterStart,
                 ) {
                     Text(
                         text = page.part.ifBlank { "P${page.page}" },
@@ -80,6 +83,16 @@ fun VideoPageStrip(
                         lineHeight = 16.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        // 给右下角的序号留出 14dp，标题不会压到序号上。
+                        modifier = Modifier.align(Alignment.CenterStart).padding(end = 14.dp),
+                    )
+                    Text(
+                        text = "${index + 1}",
+                        color = accent,
+                        fontSize = 10.sp,
+                        lineHeight = 11.sp,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.BottomEnd),
                     )
                 }
             }

@@ -107,6 +107,15 @@ internal fun LibraryPagerPage(
             onOpenFolder = runtime::openFolder,
             onCloseFolder = runtime::closeFolder,
             onDeleteFolder = { folder -> deleteTarget = folder },
+            onSearchFolder = {
+                // 搜索走 interaction.searching 这条既有路径。先打开搜索层再清旧关键词：
+                // 倒过来会等上一个收藏夹的结果回来才弹出搜索页。
+                runtime.interaction.toggleSearch()
+                runtime.scope.launch { runtime.data.clearFolderKeyword() }
+            },
+            onSortFolder = { sort -> runtime.scope.launch { runtime.data.setFolderSort(sort) } },
+            onToggleFolderDescending = runtime.data::toggleFolderDescending,
+            onFilterFolder = { type -> runtime.scope.launch { runtime.data.setFolderContentType(type) } },
         ),
     )
     com.blfun.feature.library.presentation.CreateFolderDialog(
@@ -137,15 +146,25 @@ internal fun LibraryPagerPage(
 }
 internal fun libraryModeContent(
     interaction: LibraryInteractionStateHolder, data: LibraryUiState, ui: LibraryInteractionState, mode: Int,
-) = LibraryModeContent(
-    data.favorites.folders, data.favorites.ready, data.favorites.index,
-    interaction.visibleVideos(data.favorites.videos), interaction.visibleEntries(data.history.entries),
-    interaction.visibleEntries(data.watchLater).take(ui.watchLaterVisibleCount), data.loading[mode] == true,
-    data.errors[mode], ui.batchMode, ui.selected,
-    when(mode) { 0 -> data.favorites.hasMore; 1 -> data.history.hasMore; else -> ui.watchLaterVisibleCount < data.watchLater.size },
-    allWatchLater = data.watchLater.map { it.toVideoItem() },
-    folderOpen = data.favorites.openFolder,
-)
+): LibraryModeContent {
+    val favorites = data.favorites
+    // 二级页搜索走接口 keyword，结果已经是服务端过滤过的；再按本地关键词过一遍会把
+    // 命中简介/标签的内容滤掉。文件夹列表页没有接口级搜索，仍用本地过滤。
+    val folderVideos = if (favorites.openFolder) favorites.displayVideos
+        else interaction.visibleVideos(favorites.displayVideos)
+    return LibraryModeContent(
+        favorites.folders, favorites.ready, favorites.index,
+        folderVideos, interaction.visibleEntries(data.history.entries),
+        interaction.visibleEntries(data.watchLater).take(ui.watchLaterVisibleCount), data.loading[mode] == true,
+        data.errors[mode], ui.batchMode, ui.selected,
+        when(mode) { 0 -> favorites.hasMore; 1 -> data.history.hasMore; else -> ui.watchLaterVisibleCount < data.watchLater.size },
+        allWatchLater = data.watchLater.map { it.toVideoItem() },
+        folderOpen = favorites.openFolder,
+        folderSort = favorites.sort,
+        folderContentType = favorites.contentType,
+        folderDescending = favorites.descending,
+    )
+}
 
 @Composable
 internal fun LibrarySearchOverlay(
@@ -158,10 +177,16 @@ internal fun LibrarySearchOverlay(
     // 避免每帧对整页收藏/历史做一遍 filter + map。
     val results = remember(
         mode, ui.query, ui.watchLaterVisibleCount,
-        data.favorites.videos, data.history.entries, data.watchLater,
+        data.favorites.videos, data.favorites.descending, data.favorites.openFolder,
+        data.history.entries, data.watchLater,
     ) {
         when (mode) {
-            0 -> interaction.visibleVideos(data.favorites.videos)
+            // 收藏夹内搜索走接口 keyword，结果已经是服务端过滤过的，再按标题过滤一次会漏掉匹配简介的内容。
+            0 -> if (data.favorites.openFolder) {
+                data.favorites.displayVideos
+            } else {
+                interaction.visibleVideos(data.favorites.displayVideos)
+            }
             1 -> interaction.visibleEntries(data.history.entries).map { it.toVideoItem() }
             else -> interaction.visibleEntries(data.watchLater).take(ui.watchLaterVisibleCount).map { it.toVideoItem() }
         }
@@ -169,10 +194,19 @@ internal fun LibrarySearchOverlay(
     LibrarySearchPage(
         LibrarySearchContent(runtime.request.title, ui.searchHistory, results, data.loading[mode] == true, data.errors[mode]),
         // 搜索结果里点开的视频同样先准备队列，否则播完没有下一集可连。
-        LibrarySearchActions(interaction::clearSearchHistory, interaction::submitQuery, interaction::closeSearch) { video ->
-            runtime.dependencies.playbackQueue.set(results, video.bvid)
-            runtime.navigation.onOpenVideo(video)
-        },
+        LibrarySearchActions(
+            onClearHistory = interaction::clearSearchHistory,
+            onSubmit = { word ->
+                interaction.submitQuery(word)
+                // 收藏夹内搜索交给接口：只过滤本地已加载的几页会漏结果。
+                if (mode == 0 && data.favorites.openFolder) runtime.scope.launch { runtime.data.searchFolder(word) }
+            },
+            onBack = runtime::closeSearch,
+            onOpenVideo = { video ->
+                runtime.dependencies.playbackQueue.set(results, video.bvid)
+                runtime.navigation.onOpenVideo(video)
+            },
+        ),
         windowAlpha = windowAlpha,
         maskAlpha = maskAlpha,
         contentAlpha = contentAlpha,

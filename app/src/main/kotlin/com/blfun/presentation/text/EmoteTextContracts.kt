@@ -12,7 +12,10 @@ import com.blfun.core.model.video.ResolvedVideoLink
 
 @androidx.compose.runtime.Immutable
 internal data class EmoteTextContent(val text: String, val prefix: String? = null,
-    val extraEmotes: Map<String, String> = emptyMap(), val mentions: Map<String, Long> = emptyMap(),
+    val extraEmotes: Map<String, String> = emptyMap(),
+    /** 与 [extraEmotes] 同键的尺寸（2 为大表情）；全局表情包的尺寸另由 EmoteStore 提供。 */
+    val extraEmoteSizes: Map<String, Int> = emptyMap(),
+    val mentions: Map<String, Long> = emptyMap(),
     /** 被 @ 的大会员名字：折叠回复里的引用目标要跟着用主题色，而不是灰色。 */
     val vipMentions: Set<String> = emptySet())
 @androidx.compose.runtime.Immutable

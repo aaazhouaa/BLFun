@@ -3,6 +3,7 @@ package com.blfun.feature.video.application
 import com.blfun.core.common.*
 import com.blfun.core.domain.*
 import com.blfun.core.model.video.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,9 @@ data class VideoDetailReadState(
     val loading: Boolean = true,
     val error: AppError? = null,
     val playError: AppError? = null,
+    /** 合集订阅状态；null = 未知（无合集、未登录或还没请求到）。 */
+    val seasonFav: Boolean? = null,
+    val seasonFavBusy: Boolean = false,
 )
 
 /** 缓存与离线数据由入口提供；首屏播放就绪后，推荐和弹幕继续并行补齐。 */
@@ -70,7 +74,55 @@ class VideoDetailStateHolder(
     }
 
     fun restoreDetail(detail: VideoDetail) {
-        publish { it.copy(detail = detail) }
+        publish {
+            val sameCollection = detail.hasUgcSeason && it.detail?.seasonId == detail.seasonId
+            it.copy(
+                detail = detail,
+                // 合集内换集时 season_id 不变，订阅状态跟着保留；换到别的视频才清空。
+                seasonFav = if (sameCollection) it.seasonFav else null,
+                seasonFavBusy = if (sameCollection) it.seasonFavBusy else false,
+            )
+        }
+    }
+
+    /**
+     * 读一次合集订阅状态。
+     *
+     * 详情接口不带该字段，只能单独读；未登录或不是 UGC 合集时直接跳过，界面据此不显示按钮。
+     */
+    suspend fun loadSeasonFav(loggedIn: Boolean) {
+        val current = mutableState.value
+        val detail = current.detail ?: return
+        if (!loggedIn || !detail.hasUgcSeason || current.seasonFav != null) return
+        val result = repository.seasonFavState(detail.bvid, detail.aid)
+        if (result !is Outcome.Success) return
+        // 请求期间可能已换视频：只回写给同一合集。
+        publish { state ->
+            if (state.detail?.seasonId != detail.seasonId) state else state.copy(seasonFav = result.value)
+        }
+    }
+
+    /** 订阅 / 取消订阅合集：先翻转本地状态，失败回滚并返回提示。 */
+    suspend fun toggleSeasonFav(): String? {
+        val before = mutableState.value
+        val seasonId = before.detail?.takeIf { it.hasUgcSeason }?.seasonId ?: return null
+        val fav = before.seasonFav ?: return null
+        if (before.seasonFavBusy) return null
+        publish { it.copy(seasonFav = !fav, seasonFavBusy = true) }
+        val result = try {
+            repository.seasonFav(seasonId, !fav)
+        } catch (cancelled: CancellationException) {
+            publish { it.copy(seasonFav = fav, seasonFavBusy = false) }
+            throw cancelled
+        }
+        publish { state ->
+            if (state.detail?.seasonId != seasonId) state
+            else state.copy(seasonFav = if (result is Outcome.Success) !fav else fav, seasonFavBusy = false)
+        }
+        return when (result) {
+            is Outcome.Success -> if (fav) "取消订阅成功" else "订阅成功"
+            is Outcome.Failure -> result.error.messageOr("操作失败")
+        }
     }
 
     fun restoreRelated(related: List<VideoItem>) {

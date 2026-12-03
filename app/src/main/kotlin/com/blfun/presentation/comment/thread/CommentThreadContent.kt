@@ -57,6 +57,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.CommentThreadPane(
         val headerHeight = 46.dp
         CommentThreadList(render)
 
-        CommentThreadFades(background, headerHeight, transient, callbacks)
+        CommentThreadFades(background, headerHeight, transient, callbacks, render.content.dialogue)
     }
 }

@@ -35,6 +35,7 @@ internal fun CommentThreadSheetFor(runtime: CommentPageRuntime, layout: CommentS
         with(density) { layout.threadPlayerBottom.toPx() }
     } else if (layout.bare) with(density) { (statusTop + 56.dp).toPx() } else 0f
     val sheetTarget = ui.replySheetTarget
+    val dialogueReply = ui.dialogueReply
     if (sheetTarget != null && !layout.playerFullscreen) {
         CommentThreadSheet(
             input = CommentThreadInput(
@@ -42,6 +43,8 @@ internal fun CommentThreadSheetFor(runtime: CommentPageRuntime, layout: CommentS
                 loading = state.loading || state.loadingMore, end = state.end,
                 commentOid = request.commentOid, commentType = request.commentType,
                 bvid = request.bvid, videoTitle = request.title, sortHot = state.query.sortHot,
+                // 查看对话：只列该条所在的对话链，不重新请求。
+                dialogueRoot = dialogueReply,
             ),
             viewport = CommentThreadViewport(
                 focusRpid = ui.replySheetFocusRpid.takeIf { it > 0L }
@@ -56,9 +59,14 @@ internal fun CommentThreadSheetFor(runtime: CommentPageRuntime, layout: CommentS
                 } },
                 onLoadMore = { runtime.loadReplySheetPage(sheetTarget, state.page + 1, state.query.sortHot) },
                 onDismiss = {
-                    // 保留 target，等待原面板退场弹簧结束。
-                    ui.replySheetVisible = false
-                    ui.replySheetFocusRpid = 0L
+                    // 对话层只退这一层；主楼中楼还在时回到它。
+                    if (dialogueReply != null) {
+                        runtime.closeDialogue()
+                    } else {
+                        // 保留 target，等待原面板退场弹簧结束。
+                        ui.replySheetVisible = false
+                        ui.replySheetFocusRpid = 0L
+                    }
                 },
             ),
             runtime = runtime,

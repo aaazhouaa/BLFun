@@ -18,4 +18,16 @@ interface VideoRepository {
      */
     suspend fun pgcEpisode(epId: Long, seasonId: Long = 0L): Outcome<VideoDetail> =
         Outcome.Failure(AppError.Unknown("当前数据源不支持番剧"))
+
+    /**
+     * UGC 合集是否已订阅。
+     *
+     * 状态只挂在合集上，不在详情响应里，必须单独读一次；未登录时接口会直接拒绝。
+     */
+    suspend fun seasonFavState(bvid: String, aid: Long): Outcome<Boolean> =
+        Outcome.Failure(AppError.Unknown("当前数据源不支持合集订阅"))
+
+    /** 订阅 / 取消订阅 UGC 合集。 */
+    suspend fun seasonFav(seasonId: Long, fav: Boolean): Outcome<Unit> =
+        Outcome.Failure(AppError.Unknown("当前数据源不支持合集订阅"))
 }

@@ -26,9 +26,13 @@ class VideoDetailStateHolderTest {
         var relatedResult: Outcome<List<VideoItem>> = Outcome.Success(emptyList())
         var detailResult: Outcome<VideoDetail> = Outcome.Failure(AppError.Network("offline"))
         var pgcResult: Outcome<VideoDetail> = Outcome.Failure(AppError.Network("offline"))
+        var favState: Outcome<Boolean> = Outcome.Failure(AppError.Network("offline"))
+        var favResult: Outcome<Unit> = Outcome.Failure(AppError.Network("offline"))
         var cancel = false
         val requests = mutableListOf<String>()
         val pgcRequests = mutableListOf<Pair<Long, Long>>()
+        val favStateRequests = mutableListOf<Pair<String, Long>>()
+        val favRequests = mutableListOf<Pair<Long, Boolean>>()
         override suspend fun videoDetail(bvid: String): Outcome<VideoDetail> {
             requests += bvid
             if (cancel) throw CancellationException()
@@ -44,7 +48,26 @@ class VideoDetailStateHolderTest {
             if (cancel) throw CancellationException()
             return pgcResult
         }
+        override suspend fun seasonFavState(bvid: String, aid: Long): Outcome<Boolean> {
+            favStateRequests += bvid to aid
+            return favState
+        }
+        override suspend fun seasonFav(seasonId: Long, fav: Boolean): Outcome<Unit> {
+            favRequests += seasonId to fav
+            return favResult
+        }
     }
+
+    private fun ugcDetail(seasonId: Long = 88L) = VideoDetail(
+        bvid = "one", aid = 42, title = "标题", cover = "", desc = "",
+        owner = VideoDetailOwner("UP", "", 7, ""),
+        counts = VideoDetailCounts(0, 0, 0, 0, 0, 0, 0),
+        info = VideoDetailInfo(0, 10, 12, "", pages = emptyList(),
+            episodes = listOf(
+                VideoEpisode("one", 42, 12, "第一集", "", 10, 0, 0, 0),
+                VideoEpisode("two", 43, 13, "第二集", "", 10, 0, 0, 0),
+            ), seasonTitle = "合集", seasonId = seasonId),
+    )
 
     @Test fun cachedRecommendationsAreAvailableBeforeNetwork() {
         val items = mutableListOf(video)
@@ -147,5 +170,54 @@ class VideoDetailStateHolderTest {
         assertEquals(detail, holder.state.value.detail)
         // 详情本身有 bvid，仍会补一次相关推荐；不应再按空 bvid 查详情。
         assertEquals(listOf(detail.bvid), repository.requests)
+    }
+
+    /** 合集订阅只读一次：换集（season_id 不变）时重复触发也不重复请求。 */
+    @Test fun seasonFavStateIsRequestedOncePerCollection() = runBlocking {
+        val repository = Fake().apply { favState = Outcome.Success(true) }
+        val holder = holder(repository)
+        holder.restoreDetail(ugcDetail())
+        holder.loadSeasonFav(loggedIn = true)
+        assertEquals(true, holder.state.value.seasonFav)
+        assertEquals(listOf("one" to 42L), repository.favStateRequests)
+        holder.loadSeasonFav(loggedIn = true)
+        assertEquals(1, repository.favStateRequests.size)
+    }
+
+    /** 未登录或不是 UGC 合集都不发请求，界面上也就不会出现订阅按钮。 */
+    @Test fun seasonFavStateIsSkippedWithoutLoginOrSeason() = runBlocking {
+        val repository = Fake().apply { favState = Outcome.Success(true) }
+        val holder = holder(repository)
+        holder.restoreDetail(ugcDetail())
+        holder.loadSeasonFav(loggedIn = false)
+        holder.restoreDetail(ugcDetail(seasonId = 0L))
+        holder.loadSeasonFav(loggedIn = true)
+        assertTrue(repository.favStateRequests.isEmpty())
+        assertNull(holder.state.value.seasonFav)
+    }
+
+    /** 订阅成功：本地状态立即翻转，提示按操作前状态给文案。 */
+    @Test fun toggleSeasonFavFlipsStateAndReports() = runBlocking {
+        val repository = Fake().apply { favState = Outcome.Success(false); favResult = Outcome.Success(Unit) }
+        val holder = holder(repository)
+        holder.restoreDetail(ugcDetail())
+        holder.loadSeasonFav(loggedIn = true)
+        assertEquals("订阅成功", holder.toggleSeasonFav())
+        assertEquals(true, holder.state.value.seasonFav)
+        assertEquals(listOf(88L to true), repository.favRequests)
+        assertEquals("取消订阅成功", holder.toggleSeasonFav())
+        assertEquals(false, holder.state.value.seasonFav)
+        assertTrue(repository.favRequests.last() == (88L to false))
+    }
+
+    /** 订阅失败要回滚，不能把失败当成已订阅留在界面上。 */
+    @Test fun failedSeasonFavRollsBack() = runBlocking {
+        val repository = Fake().apply { favState = Outcome.Success(false) }
+        val holder = holder(repository)
+        holder.restoreDetail(ugcDetail())
+        holder.loadSeasonFav(loggedIn = true)
+        assertNotNull(holder.toggleSeasonFav())
+        assertEquals(false, holder.state.value.seasonFav)
+        assertFalse(holder.state.value.seasonFavBusy)
     }
 }

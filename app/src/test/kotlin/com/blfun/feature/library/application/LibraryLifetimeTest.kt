@@ -16,7 +16,7 @@ class LibraryLifetimeTest {
         val entries=(1..2).map { HistoryItem("BV$it","title","","UP",0,0,10,aid=it.toLong()) }
         private suspend fun hit(key:String) { calls+=key; hook(key) }
         override suspend fun folders():Outcome<List<FavoriteFolder>> { hit("folders"); return Outcome.Success(listOf(FavoriteFolder(1,"source",2,""),FavoriteFolder(2,"target",2,""))) }
-        override suspend fun videos(folderId:Long,page:Int):Outcome<Pair<List<VideoItem>,Boolean>> { hit("videos"); return Outcome.Success(videos to true) }
+        override suspend fun videos(folderId:Long,page:Int,order:FavoriteSort,type:FavoriteContentType,keyword:String):Outcome<Pair<List<VideoItem>,Boolean>> { hit("videos"); return Outcome.Success(videos to true) }
         override suspend fun history(max:Long,viewAt:Long,business:String):Outcome<HistoryPage> { hit("history"); return Outcome.Success(HistoryPage(entries,10,20,"archive",true)) }
         override suspend fun enrich(items:List<HistoryItem>):Outcome<List<HistoryItem>> { hit("enrich"); return Outcome.Success(items) }
         override suspend fun watchLater():Outcome<List<HistoryItem>> { hit("later"); return Outcome.Success(entries) }

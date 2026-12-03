@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.update
 
 data class EmoteState(
     val items: List<EmoteItem> = emptyList(), val byText: Map<String, String> = emptyMap(),
+    /** 与 [byText] 同键的尺寸表（`EmoteItem.size`）：正文渲染靠它区分大表情。 */
+    val sizeByText: Map<String, Int> = emptyMap(),
     val loading: Boolean = false, val error: AppError? = null,
 )
 
@@ -60,8 +62,14 @@ class EmoteStore(
         } finally { if (version == revision) mutableState.update { it.copy(loading = false) } }
     }
     private fun publish(items: List<EmoteItem>, loading: Boolean) {
-        mutableState.value = EmoteState(items,
-            items.filter { it.type != 4 && it.url.isNotBlank() }.associate { it.text to it.url }, loading)
+        val usable = items.filter { it.type != 4 && it.url.isNotBlank() }
+        mutableState.value = EmoteState(
+            items = items,
+            byText = usable.associate { it.text to it.url },
+            // 尺寸必须和 byText 一起发布：只留 url 的话正文就分不出大表情，只能按普通字号显示。
+            sizeByText = usable.associate { it.text to it.size },
+            loading = loading,
+        )
     }
     companion object { private const val CACHE_TTL = 24 * 60 * 60 * 1000L }
 }

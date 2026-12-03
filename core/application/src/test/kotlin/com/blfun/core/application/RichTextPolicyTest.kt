@@ -23,6 +23,14 @@ class RichTextPolicyTest {
         assertEquals("[包_a+b.*]".length, plan.hits.single().end)
     }
 
+    @Test fun emoteSizesAreCarriedIntoHitsAndDefaultToOne() {
+        val plan = analyzeRichText(
+            "[big][small]", mapOf("big" to "big-url", "small" to "small-url"), emptyMap(), false,
+            emoteSizes = mapOf("big" to 2),
+        )
+        assertEquals(listOf(2, 1), plan.hits.map { it.emoteSize })
+    }
+
     @Test fun longPackageEmoteNamesAreRecognizedWithoutTruncation() {
         val token = "这是一个超过十二个字符的表情包名称_开心"
         val hit = analyzeRichText("[$token]", mapOf(token to "url"), emptyMap(), false).hits.single()

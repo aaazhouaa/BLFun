@@ -25,6 +25,7 @@ data class VideoItem(
     val isCharge get() = extras.isCharge
     val partLabel get() = extras.partLabel
     val historyProgressMs get() = extras.historyProgressMs
+    val historyCoverBadge get() = extras.historyCoverBadge
 }
 
 /** 列表来源/跳转与推荐扩展；不改变各字段的存储键与默认值。 */
@@ -49,4 +50,6 @@ data class VideoItemExtras(
      * 优先级高于本地续播，用它会把用户刚看的位置退回去。
      */
     val historyProgressMs: Long = 0L,
+    /** 历史页封面角标「P3 · 12:34/45:00」；空表示不显示。只在历史列表展示，由调用方显式开启。 */
+    val historyCoverBadge: String = "",
 )

@@ -15,12 +15,17 @@ internal fun parseComment(
     val content = reply.optJSONObject("content")
     val mid = member?.l("mid") ?: 0
     val emotes = mutableMapOf<String, String>()
+    val emoteSizes = mutableMapOf<String, Int>()
     content?.optJSONObject("emote")?.let { obj ->
         obj.keys().forEach { rawKey ->
             // 接口里的 key 是 "[doge]"，正文里是 [doge]，统一成不带括号的 "doge"
             val key = rawKey.removeSurrounding("[", "]").trim()
-            val url = obj.optJSONObject(rawKey)?.s("url").orEmpty()
-            if (key.isNotBlank() && url.isNotBlank()) emotes[key] = url
+            val emote = obj.optJSONObject(rawKey)
+            val url = emote?.s("url").orEmpty()
+            if (key.isNotBlank() && url.isNotBlank()) {
+                emotes[key] = url
+                emoteSizes[key] = emote?.optJSONObject("meta")?.optInt("size", 1) ?: 1
+            }
         }
     }
     val pictures = content?.optJSONArray("pictures")?.objects()?.mapNotNull { pic ->
@@ -64,7 +69,9 @@ internal fun parseComment(
             oid = reply.l("oid"),
             root = reply.l("root"),
             parent = reply.l("parent"),
+            dialog = reply.l("dialog"),
             emotes = emotes,
+            emoteSizes = emoteSizes,
             ipLocation = replyControl?.s("location").orEmpty(),
             // UP 主操作标记：老接口在 up_action，新版在 reply_control.up_like / up_reply。
             upLiked = upAction?.optBoolean("like", false) == true ||

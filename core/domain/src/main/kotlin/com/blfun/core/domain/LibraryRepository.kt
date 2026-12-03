@@ -6,7 +6,16 @@ import com.blfun.core.model.video.VideoItem
 
 interface LibraryRepository {
     suspend fun folders(): Outcome<List<FavoriteFolder>>
-    suspend fun videos(folderId: Long, page: Int): Outcome<Pair<List<VideoItem>, Boolean>>
+    /**
+     * 收藏夹内容分页。[order]、[type]、[keyword] 直接透传给接口，默认值与旧行为一致（最近收藏、全部类型、不搜索）。
+     */
+    suspend fun videos(
+        folderId: Long,
+        page: Int,
+        order: FavoriteSort = FavoriteSort.Recent,
+        type: FavoriteContentType = FavoriteContentType.All,
+        keyword: String = "",
+    ): Outcome<Pair<List<VideoItem>, Boolean>>
     suspend fun history(max: Long, viewAt: Long, business: String): Outcome<HistoryPage>
     suspend fun enrich(items: List<HistoryItem>): Outcome<List<HistoryItem>>
     suspend fun watchLater(): Outcome<List<HistoryItem>>

@@ -2,9 +2,11 @@ package com.blfun.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import com.blfun.core.model.comment.CommentItem
 
 @Composable
@@ -21,6 +23,7 @@ internal fun CommentThreadReplyCard(
             .fillMaxWidth()
             .commentFlash(reply.rpid),
     ) {
+        androidx.compose.foundation.layout.Column {
         CommentRow(
             item = reply.copy(
                 liked = likes.isLiked(reply),
@@ -48,5 +51,18 @@ internal fun CommentThreadReplyCard(
                 },
             ),
         )
+        // 回复行没有折叠预览块，入口单独画在正文下方，与头像对齐缩进。
+        // 已经在「查看对话」层里就不再给入口，否则会无限套一层。
+        if (runtime.ui.dialogueReply == null) {
+            CommentPreviewDialogLink(
+                reply = reply,
+                actions = CommentPreviewActions(
+                    onOpen = {}, onReplyToReply = {}, onLongPressReply = { _, _, _ -> },
+                    onPreviewLike = {}, onViewDialog = runtime::openDialogue,
+                ),
+                modifier = Modifier.padding(start = 41.dp, end = 12.dp),
+            )
+        }
+        }
     }
 }

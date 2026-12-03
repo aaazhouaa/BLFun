@@ -12,6 +12,8 @@ class CommentMapperTest {
         val item = parseComment(reply, 0, false)
         assertEquals(setOf("吃瓜", "打call", "滑稽"), item.emotes.keys)
         assertTrue(item.emotes.values.all { it.startsWith("https://") && !it.contains("@") })
+        // 正文自带的表情字典也带尺寸：这三条都是 size=1，缺省不能当大表情。
+        assertEquals(setOf(1), item.emoteSizes.values.toSet())
         assertTrue(item.message.contains("[吃瓜]"))
     }
 

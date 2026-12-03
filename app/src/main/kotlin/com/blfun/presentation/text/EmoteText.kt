@@ -26,9 +26,15 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
     val map = remember(dependencies.emotes.byText, content.extraEmotes) {
         if (content.extraEmotes.isEmpty()) dependencies.emotes.byText else dependencies.emotes.byText + content.extraEmotes
     }
-    val analysis = remember(text, map, content.mentions, onMentionClick != null, onSeek != null) {
+    // 尺寸同样合并：评论自带字典优先（它才是这条正文真实用到的表情包），
+    // 全局表情快照只用来补充面板插入的 token。
+    val sizes = remember(dependencies.emotes.sizeByText, content.extraEmoteSizes) {
+        if (content.extraEmoteSizes.isEmpty()) dependencies.emotes.sizeByText
+        else dependencies.emotes.sizeByText + content.extraEmoteSizes
+    }
+    val analysis = remember(text, map, sizes, content.mentions, onMentionClick != null, onSeek != null) {
         analyzeRichText(text, map, content.mentions, onMentionClick != null,
-            timestampClick = onSeek != null, videoTokens = videoTokens)
+            timestampClick = onSeek != null, videoTokens = videoTokens, emoteSizes = sizes)
     }
     if (analysis.plainText(decorations.trailingContent != null || decorations.onPrefixClick != null)) {
         PlainEmoteText(text, style, modifier)
@@ -38,7 +44,7 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
     val runtime = RichTextRenderContext(content, style, decorations,
         RichTextActions({ dependencies.openVideo(context, it) }, { uriHandler.openUri(it) }, onMentionClick, onSeek),
         linkColor, biliTitles, analysis)
-    val annotated = remember(map, text, content.prefix, style.prefixColor, style.prefixWeight,
+    val annotated = remember(map, sizes, text, content.prefix, style.prefixColor, style.prefixWeight,
         decorations.prefixBadge != null, decorations.prefixColon, decorations.onPrefixClick != null, style.fontSize, decorations.trailingContent != null,
         analysis.mentionList, style.mentionColor, style.replyTargetMentionColor, style.vipMentionColor,
         content.vipMentions, onMentionClick != null, analysis.hasUrl, linkColor, biliTitles, onSeek != null) {

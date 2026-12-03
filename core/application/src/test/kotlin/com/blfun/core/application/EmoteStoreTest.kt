@@ -21,6 +21,7 @@ class EmoteStoreTest {
         store.ensure(); assertEquals(1, fake.calls)
         fake.gate!!.complete(Unit); job.join()
         assertEquals("url", store.state.value.byText["[doge]"])
+        assertEquals(1, store.state.value.sizeByText["[doge]"])
         store.ensure(); assertEquals(1, fake.calls)
     }
     @Test fun cancellationUnlocksPreloadWithoutNetworkError() = runBlocking {
@@ -48,5 +49,15 @@ class EmoteStoreTest {
         fake.result = Outcome.Success(listOf(EmoteItem("[doge]", "url")))
         store.ensure()
         assertEquals("url", store.state.value.byText["[doge]"])
+    }
+
+    @Test fun largeEmoteSizeSurvivesPublish() = runBlocking {
+        val fake = Fake().apply {
+            result = Outcome.Success(listOf(EmoteItem("[big]", "big-url", size = 2)))
+        }
+        val store = EmoteStore(fake)
+        store.ensure()
+        assertEquals("big-url", store.state.value.byText["[big]"])
+        assertEquals(2, store.state.value.sizeByText["[big]"])
     }
 }

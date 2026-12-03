@@ -62,7 +62,6 @@ fun VideoDetailLayout(
                 collapseProgress = viewport.collapseProgress,
                 playerBlockHeight = playerBlockHeight,
                 statusTop = statusTop,
-                accentColor = slots.accentColor,
                 playIcon = slots.playIcon,
                 hidesPicture = inlineLayout.hidesPictureOnCollapse,
                 ended = ended,

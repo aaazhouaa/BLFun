@@ -39,7 +39,8 @@ fun BindVideoDetailEffects(
         }
     }
     LoadInitialVideo(request.video, request.defaultQuality, request.epId, request.seasonId, controllers, ui, load)
-    BindVideoPageMetadata(detail, currentCid, content.loggedIn, holders.metadata, controllers.interaction, ui)
+    BindVideoPageMetadata(detail, currentCid, content.loggedIn, holders.metadata, controllers.interaction,
+        controllers.detail, ui)
     RegisterVideoDanmakuSender(detail, currentCid, holders.metadata, controllers.detail, ports)
     BindVideoFullscreenState(ui, ports.publishFullscreen, autoRotate, pictureInPicture, ports.restoreFullscreen,
         ports.consumedFullscreenRestore, ports.onFullscreenRestoreConsumed, ports.portraitVideo)

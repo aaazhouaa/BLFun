@@ -21,3 +21,23 @@ internal fun mergeThreadReplies(
     }
     return merged
 }
+
+/**
+ * 「查看对话」只留该条回复所在的一条链：从对话起点沿着 parent 一路走到目标回复。
+ *
+ * 接口给的是整楼平铺回复，没有对话链 id 可查，只能靠 parent 反推；
+ * 中途某条被删除时链会断开，此时至少保留目标本身，避免抽屉空白。
+ */
+internal fun dialogueChain(replies: List<CommentItem>, target: CommentItem): List<CommentItem> {
+    val byId = replies.associateBy { it.rpid }
+    val chain = ArrayDeque<CommentItem>()
+    var current: CommentItem? = byId[target.rpid] ?: target
+    val seen = HashSet<Long>()
+    while (current != null && seen.add(current.rpid)) {
+        chain.addFirst(current)
+        // 走到直接回复楼主的那条就停：它的 parent 是根评论，不属于这条链。
+        if (current.parent == current.root || current.parent <= 0L) break
+        current = byId[current.parent]
+    }
+    return chain.toList()
+}

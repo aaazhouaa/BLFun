@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Density
 import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.aritxonly.teak.common.material.TeakMaterialFineTuning
@@ -120,4 +122,16 @@ fun TeakTheme(
             }
         }
     }
+}
+
+/**
+ * 主题色强调文字（分P 序号、历史卡片的「多少P · 共多少P」）。
+ *
+ * 深色下 primary 铺在 OLED 黑底上过亮，统一压到 80%。深色判定与这个透明度只在这里维护，
+ * 调用方不要再各自写 `luminance() < 0.5f` 与 `0.8f`。
+ */
+@Composable
+fun teakAccentTextColor(): Color {
+    val colors = MiuixTheme.colorScheme
+    return if (colors.background.luminance() < 0.5f) colors.primary.copy(alpha = 0.8f) else colors.primary
 }

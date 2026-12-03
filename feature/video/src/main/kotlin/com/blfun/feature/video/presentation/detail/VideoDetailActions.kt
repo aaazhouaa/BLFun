@@ -102,6 +102,12 @@ class VideoDetailViewActions(
         if (detail == null || !ensureLogin()) return
         favSheet = true
     }
+
+    /** 合集订阅：接口失败时状态由容器自己回滚，这里只负责提示。 */
+    fun toggleSeasonFav() {
+        if (!ensureLogin()) return
+        scope.launch { detailController.toggleSeasonFav()?.let { host.showToast(it) } }
+    }
     fun tripleAction() = performInteraction { interactionController.tripleAction() }
     fun toggleFolder(folderId: Long) = performInteraction { interactionController.toggleFolder(folderId) }
 

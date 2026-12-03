@@ -24,7 +24,9 @@ class MinePreviewStateHolderTest {
         }
         override suspend fun folders(): Outcome<List<FavoriteFolder>> { calls += "favorites"; return folderResult }
         override suspend fun watchLater(): Outcome<List<HistoryItem>> { calls += "later"; return laterResult }
-        override suspend fun videos(folderId: Long, page: Int): Outcome<Pair<List<VideoItem>, Boolean>> {
+        override suspend fun videos(
+            folderId: Long, page: Int, order: FavoriteSort, type: FavoriteContentType, keyword: String,
+        ): Outcome<Pair<List<VideoItem>, Boolean>> {
             calls += "videos:$folderId:$page"; beforeVideos(folderId)
             return pages[folderId] ?: Outcome.Success(emptyList<VideoItem>() to false)
         }

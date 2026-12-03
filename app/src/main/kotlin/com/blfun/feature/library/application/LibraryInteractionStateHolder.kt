@@ -73,7 +73,9 @@ internal class LibraryInteractionStateHolder(
         }
     }
     fun idsOf(mode: Int, data: LibraryUiState): List<String> = when (mode) {
-        0 -> visibleVideos(data.favorites.videos).map { it.bvid }
+        // 二级页列表本身就是接口 keyword 的结果，不能再按本地关键词过一遍，否则全选会漏项。
+        0 -> (if (data.favorites.openFolder) data.favorites.displayVideos
+            else visibleVideos(data.favorites.videos)).map { it.bvid }
         1 -> visibleEntries(data.history.entries).map { it.bvid }
         else -> visibleEntries(data.watchLater).map { it.bvid }
     }

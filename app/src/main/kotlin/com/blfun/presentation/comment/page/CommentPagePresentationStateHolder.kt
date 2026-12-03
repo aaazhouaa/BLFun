@@ -12,6 +12,11 @@ internal class CommentPagePresentationStateHolder {
     var replySheetTarget by mutableStateOf<CommentItem?>(null)
     var replySheetVisible by mutableStateOf(false)
     var replySheetFocusRpid by mutableStateOf(0L)
+    /**
+     * 正在「查看对话」的回复：非空时在其所在楼中楼之上再叠一层，只列这一条对话链。
+     * 与 PiliPlus 一致：点「查看对话」不再只是滚动定位，而是新开一层只看该链。
+     */
+    var dialogueReply by mutableStateOf<CommentItem?>(null)
     val disliked = mutableStateMapOf<Long, Boolean>()
 
     /**

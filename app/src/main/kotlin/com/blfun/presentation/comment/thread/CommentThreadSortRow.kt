@@ -13,5 +13,7 @@ internal fun CommentThreadSortRow(
         sortHot = content.sortHot,
         onSort = onToggleSort,
         flatList = flatList,
+        // 对话链只有一条路径，没有排序意义。
+        compactSpacing = content.dialogue,
     )
 }

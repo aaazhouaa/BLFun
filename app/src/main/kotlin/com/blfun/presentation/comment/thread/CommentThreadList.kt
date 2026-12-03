@@ -39,14 +39,15 @@ internal fun CommentThreadList(render: CommentThreadRender) {
             bottom = 88.dp,
         ),
     ) {
-        item(key = "thread-op") {
-            CommentThreadParentCard(content.comment, content.comment, runtime, transient, callbacks)
-        }
+        if (!content.dialogue) {
+            item(key = "thread-op") {
+                CommentThreadParentCard(content.comment, content.comment, runtime, transient, callbacks)
+            }
 
-        item(key = "thread-head") {
-            CommentThreadSortRow(content, callbacks.onToggleSort, flatList = render.layout.flatList)
+            item(key = "thread-head") {
+                CommentThreadSortRow(content, callbacks.onToggleSort, flatList = render.layout.flatList)
+            }
         }
-
         itemsIndexed(allReplies, key = { _, r -> r.rpid }) { _, reply ->
             CommentThreadReplyCard(reply, content.comment, runtime, transient, callbacks)
         }

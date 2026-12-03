@@ -10,7 +10,7 @@ class VideoDetailLayoutSlots(
     val pager: @Composable BoxScope.() -> Unit,
     val player: @Composable BoxScope.(VideoPlayerViewport) -> Unit,
     val loading: @Composable (Modifier, Color) -> Unit,
-    val togglePlayback: () -> Unit, val accentColor: Color, val playIcon: Int,
+    val togglePlayback: () -> Unit, val playIcon: Int,
     val onBack: () -> Unit, val onHome: () -> Unit,
 )
 class VideoCollapseHost(

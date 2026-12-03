@@ -20,8 +20,13 @@ class LibraryStateHolderTest {
         val added = mutableListOf<Pair<Long, Long>>()
         var requestedCursor: Triple<Long, Long, String>? = null
         var loadingVideo: (suspend (Long) -> Unit)? = null
+        /** 最近一次 videos 请求的查询参数，用来验证排序/筛选/关键词确实传到了仓储。 */
+        var lastQuery: Triple<FavoriteSort, FavoriteContentType, String>? = null
         override suspend fun folders() = Outcome.Success(listOf(FavoriteFolder(1, "原夹", 2, ""), FavoriteFolder(2, "目标夹", 2, "")))
-        override suspend fun videos(folderId: Long, page: Int): Outcome<Pair<List<VideoItem>, Boolean>> {
+        override suspend fun videos(
+            folderId: Long, page: Int, order: FavoriteSort, type: FavoriteContentType, keyword: String,
+        ): Outcome<Pair<List<VideoItem>, Boolean>> {
+            lastQuery = Triple(order, type, keyword)
             loadingVideo?.invoke(folderId)
             return Outcome.Success(videos to (page == 1))
         }
@@ -151,5 +156,29 @@ class LibraryStateHolderTest {
         job.cancelAndJoin()
         assertFalse(holder.state.value.favorites.loadingMore)
         assertTrue(holder.state.value.favorites.hasMore)
+    }
+
+    @Test fun sortAndFilterAreReloadedAsInterfaceParameters() = runBlocking {
+        val source = Fake(); source.videos = listOf(video(1))
+        val holder = LibraryStateHolder(source); holder.loadFavorites(); holder.openFolder(0)
+        assertEquals(Triple(FavoriteSort.Recent, FavoriteContentType.All, ""), source.lastQuery)
+        holder.setFolderSort(FavoriteSort.MostPlayed)
+        assertEquals(Triple(FavoriteSort.MostPlayed, FavoriteContentType.All, ""), source.lastQuery)
+        holder.setFolderContentType(FavoriteContentType.Video)
+        assertEquals(Triple(FavoriteSort.MostPlayed, FavoriteContentType.Video, ""), source.lastQuery)
+        // 分页必须沿用同一套查询参数，否则第二页会回到默认排序。
+        holder.loadMoreFolders()
+        assertEquals(Triple(FavoriteSort.MostPlayed, FavoriteContentType.Video, ""), source.lastQuery)
+    }
+
+    @Test fun descendingOnlyReversesDisplayAndResetsWhenSwitchingFolder() = runBlocking {
+        val source = Fake(); source.videos = listOf(video(1), video(2))
+        val holder = LibraryStateHolder(source); holder.loadFavorites(); holder.openFolder(0)
+        holder.toggleFolderDescending()
+        assertEquals(listOf("BV2", "BV1"), holder.state.value.favorites.displayVideos.map { it.bvid })
+        // 数据本身仍是接口顺序，翻页游标不受影响。
+        assertEquals(listOf("BV1", "BV2"), holder.state.value.favorites.videos.map { it.bvid })
+        holder.closeFolder(); holder.openFolder(1)
+        assertFalse(holder.state.value.favorites.descending)
     }
 }

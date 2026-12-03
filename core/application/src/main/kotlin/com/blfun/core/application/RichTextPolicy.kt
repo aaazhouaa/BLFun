@@ -11,6 +11,8 @@ data class RichTextHit(
     val mentionName: String? = null, val mentionMid: Long = 0L, val linkUrl: String? = null, val video: Boolean = false,
     /** 评论里的时间点（如 13:10）：点了跳到视频对应进度。 */
     val timestampSeconds: Int? = null,
+    /** 表情尺寸（1 普通、2 大表情）；渲染按它决定占位大小。 */
+    val emoteSize: Int = 1,
 )
 data class RichTextAnalysis(
     val hits: List<RichTextHit>, val hasEmote: Boolean, val hasMention: Boolean, val hasUrl: Boolean,
@@ -58,6 +60,8 @@ fun analyzeRichText(
     /** 只有当前页面能把时间点转成 seek 时才标色；动态详情等无播放器的地方保持纯文本。 */
     timestampClick: Boolean = false,
     videoTokens: List<String> = videoTextTokens(text),
+    /** 表情尺寸表（与 emotes 同键，2 为大表情）；不传时全部按普通表情渲染。 */
+    emoteSizes: Map<String, Int> = emptyMap(),
 ): RichTextAnalysis {
     val compiled = mentionPattern(mentions, mentionClick)
     val mentionRegex = compiled.pattern
@@ -65,7 +69,7 @@ fun analyzeRichText(
     val hits = mutableListOf<RichTextHit>()
     val hasUrl = addRichLinks(hits, text, videoTokens)
     val mayHaveEmote = emotes.isNotEmpty() && '[' in text && ']' in text
-    if (mayHaveEmote) addRichEmotes(hits, text, emotes)
+    if (mayHaveEmote) addRichEmotes(hits, text, emotes, emoteSizes)
     if (mentionRegex != null) addRichMentions(hits, text, mentionRegex, mentions)
     if (timestampClick) addRichTimestamps(hits, text)
     if (hits.size > 1) hits.sortBy { it.start }
@@ -119,14 +123,16 @@ private fun emotePattern(emotes: Map<String, String>): Regex? {
     return pattern
 }
 
-private fun addRichEmotes(hits: MutableList<RichTextHit>, text: String, emotes: Map<String, String>) {
+private fun addRichEmotes(
+    hits: MutableList<RichTextHit>, text: String, emotes: Map<String, String>, sizes: Map<String, Int>,
+) {
     val pattern = emotePattern(emotes) ?: return
     for (match in pattern.findAll(text)) {
         val token = match.value.removeSurrounding("[", "]")
         val url = emotes[token] ?: emotes[match.value] ?: continue
         val start = match.range.first; val end = match.range.last + 1
         if (hits.any { it.start < end && start < it.end }) continue
-        hits += RichTextHit(start, end, emoteToken = token, emoteUrl = url)
+        hits += RichTextHit(start, end, emoteToken = token, emoteUrl = url, emoteSize = sizes[token] ?: 1)
     }
 }
 

@@ -78,6 +78,8 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
         api.playInfo(detail, preferredQuality, cid, durationSec, codecPreference, cdnService)
     }
     suspend fun related(bvid: String) = api.related(bvid)
+    suspend fun seasonFavState(bvid: String, aid: Long) = api.seasonFavState(bvid, aid)
+    suspend fun setSeasonFav(seasonId: Long, fav: Boolean) = api.setSeasonFav(seasonId, fav)
     suspend fun videoTags(bvid: String) = api.videoTags(bvid)
     suspend fun danmaku(cid: Long, durationSec: Int = 0) = api.danmaku(cid, durationSec)
 
@@ -126,7 +128,12 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun watchLater() = api.watchLater()
     suspend fun favoriteFolders() = api.favoriteFolders()
     suspend fun favoriteVideos(folderId: Long) = api.favoriteVideos(folderId)
-    suspend fun favoriteVideosPage(folderId: Long, page: Int) = api.favoriteVideosPage(folderId, page)
+    suspend fun favoriteVideosPage(
+        folderId: Long, page: Int,
+        order: FavoriteSort = FavoriteSort.Recent,
+        type: FavoriteContentType = FavoriteContentType.All,
+        keyword: String = "",
+    ) = api.favoriteVideosPage(folderId, page, order, type, keyword)
     suspend fun userFeeds(mid: Long, offset: String = "") = api.userFeeds(mid, offset)
     suspend fun upVideoCount(mid: Long) = api.upVideoCount(mid)
     suspend fun onlineTotal(aid: Long, cid: Long) = api.onlineTotal(aid, cid)

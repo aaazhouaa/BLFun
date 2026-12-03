@@ -16,7 +16,8 @@ import com.blfun.core.model.video.VideoPage
  * 点击弹出整表选集面板；不再内嵌展开列表。
  */
 internal fun androidx.compose.foundation.lazy.LazyListScope.videoDetailCollection(
-    detail: VideoDetail?, metaReady: Boolean, currentCid: Long, onPage: (VideoPage) -> Unit,
+    detail: VideoDetail?, seasonFav: Boolean?, metaReady: Boolean, currentCid: Long,
+    onToggleSeasonFav: () -> Unit, onPage: (VideoPage) -> Unit,
     slots: VideoDetailTailSlots, maxSheetHeight: androidx.compose.ui.unit.Dp,
 ) {
     // 首屏加载统一由元信息区的一个加载图标承担，这里不再重复出现。
@@ -37,6 +38,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoDetailCollectio
                     count = detail.episodes.size,
                     currentIndex = currentIndex.coerceAtLeast(0),
                     expanded = open,
+                    seasonFav = seasonFav,
+                    onToggleSeasonFav = onToggleSeasonFav,
                     onClick = { open = true },
                 )
             }

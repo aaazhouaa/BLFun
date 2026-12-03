@@ -63,6 +63,7 @@ private fun CommentPageList(
             onToggleAllReplies = ui::toggleAllReplies,
             isRepliesCollapsed = ui::isRepliesCollapsed,
             onToggleReplies = ui::toggleReplies,
+            onViewDialog = runtime::openDialogue,
         ),
         listState = runtime.listState,
     )

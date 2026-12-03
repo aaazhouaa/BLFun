@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.blfun.data.SearchUser
 import com.blfun.data.VideoItem
+import com.aritxonly.teak.common.theme.teakAccentTextColor
 import top.yukonga.miuix.kmp.basic.Checkbox
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -243,16 +244,18 @@ private fun SearchResultInfo(
                         maxLines = 1,
                     )
                 }
-                // 历史聚合后要知道看的是哪一 P：放在同一行尾部，不另开一行挤掉 UP 行。
-                if (video.partLabel.isNotBlank()) {
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = video.partLabel,
-                        color = colors.onBackgroundVariant,
-                        fontSize = 10.sp,
-                        maxLines = 1,
-                    )
-                }
+            }
+            // 历史聚合后要知道看的是哪一 P：单独一行放在播放量下方，
+            // 挤在那一行尾部会被日期挤掉，也看不出是「第几 P · 共几 P」。
+            if (video.partLabel.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = video.partLabel,
+                    color = teakAccentTextColor(),
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    maxLines = 1,
+                )
             }
         }
         if (!metaLabel.isNullOrBlank()) {
@@ -303,7 +306,24 @@ private fun SearchVideoCover(
                 }
             },
         )
-        if (video.duration > 0) {
+        // 「P3 · 12:34/45:00」有就覆盖纯总时长，不再重复叠两条文案。
+        val historyBadge = video.historyCoverBadge
+        if (historyBadge.isNotBlank()) {
+            // 比纯时长长得多，垫一层半透明底才能盖在任意封面上看清。
+            Text(
+                text = historyBadge,
+                color = Color.White,
+                fontSize = 10.sp,
+                lineHeight = 11.sp,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 5.dp, bottom = 4.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+            )
+        } else if (video.duration > 0) {
             Text(
                 text = formatDuration(video.duration),
                 color = Color.White,

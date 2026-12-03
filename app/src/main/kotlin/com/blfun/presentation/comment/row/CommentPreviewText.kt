@@ -42,6 +42,7 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
             text = displayMessage,
             prefix = reply.uname,
             extraEmotes = reply.emotes,
+            extraEmoteSizes = reply.emoteSizes,
             mentions = remember(reply.mentions) {
             reply.mentions.associate { it.name to it.mid }
         },

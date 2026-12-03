@@ -139,6 +139,8 @@ internal fun CommentCardRow(item: CommentItem, disliked: Boolean, actions: Comme
                                 onSeek = actions.onSeek,
                                 repliesCollapsed = actions.isRepliesCollapsed(item.rpid),
                                 onToggleReplies = { actions.onToggleReplies(item.rpid) },
+                                // 「查看对话」：叠一层只列该条所在的对话链。
+                                onViewDialog = { reply -> actions.onViewDialog(reply) },
                             ),
                         )
 }

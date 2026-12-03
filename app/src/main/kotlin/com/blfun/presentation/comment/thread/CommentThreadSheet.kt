@@ -46,7 +46,15 @@ internal fun CommentThreadSheet(
     val allReplies = remember(input.replies, state.extra, state.deleted) {
         mergeThreadReplies(input.replies, state.extra, state.deleted)
     }
-    CommentThreadEffects(thread, input, viewport, allReplies, navigation)
+    // 查看对话层：从已加载的整楼回复里反推出目标所在的链，不额外请求。
+    // 根卡片换成链的起点（直接回复楼主的那条），目标回复固定在链尾。
+    val dialogueRoot = input.dialogueRoot
+    val chain = remember(dialogueRoot, allReplies) {
+        dialogueRoot?.let { dialogueChain(allReplies, it) }.orEmpty()
+    }
+    val threadRoot = chain.firstOrNull() ?: input.comment
+    val visibleReplies = if (dialogueRoot == null) allReplies else chain
+    CommentThreadEffects(thread, input, viewport, visibleReplies, navigation)
     // 展开页里的根评论、回复行共用同一个高亮目标；定位失败时也能退化到根评论。
     androidx.compose.runtime.CompositionLocalProvider(
         LocalCommentFlashTarget provides CommentFlashTarget(
@@ -55,8 +63,8 @@ internal fun CommentThreadSheet(
     ) {
         CommentThreadDialog(
             runtime = runtime,
-            content = ThreadSheetContent(input.comment, allReplies, state.extra.size, input.loading, input.end,
-                input.sortHot),
+            content = ThreadSheetContent(threadRoot, visibleReplies, state.extra.size, input.loading, input.end,
+                input.sortHot, dialogue = dialogueRoot != null),
             layout = ThreadSheetLayout(progress, viewport.minTopPx, viewport.playerBottomDp, viewport.paneWidth,
                 imeVisible, navBottom, flatList),
             transient = thread.transient, listState = thread.listState, playerCollapseConnection = connection,

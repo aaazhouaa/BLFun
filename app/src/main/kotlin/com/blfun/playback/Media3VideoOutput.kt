@@ -32,6 +32,10 @@ internal class Media3VideoOutput(
         }
 
     init {
+        // 宿主本身也要不透明底：PlayerView 在首帧/比例重建期间是透明的，
+        // 这层不铺黑就会把 Activity 窗口背景（浅色主题为浅灰）透出来，
+        // 小窗进入时先白一帧。SurfaceView 不透明，杜比视界路径不受影响。
+        view.setBackgroundColor(Color.BLACK)
         controller.attachVideoOutput(this)
     }
 

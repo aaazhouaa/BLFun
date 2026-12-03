@@ -1,5 +1,6 @@
 package com.blfun.feature.library.application
 
+import com.blfun.core.common.formatDuration
 import com.blfun.core.model.library.HistoryItem
 import com.blfun.core.model.video.VideoItem
 import com.blfun.core.model.video.VideoItemExtras
@@ -26,8 +27,32 @@ internal fun HistoryItem.toVideoItem(): VideoItem = VideoItem(
         cid = cid,
         partLabel = historyPartLabel(),
         historyProgressMs = historyResumePositionMs(progress, duration),
+        historyCoverBadge = historyCoverBadge(),
     ),
 )
+
+/**
+ * 封面角标「P3 · 12:34/45:00」：第几P + 已看到哪里 / 总时长。
+ *
+ * 直接用接口的 progress / duration：historyResumePositionMs 在起点与「已看完」（progress = -1）
+ * 都返回 0，拿它算进度会把看完的记录显示成没看过。
+ * 尚未开始看或总时长未知时不给进度段，封面继续显示原来的纯总时长。
+ *
+ * 历史、稍后再看、收藏、搜索的列表行共用同一套渲染规则：有角标就显示，没有就继续显示纯总时长。
+ * 各接口能给的字段不同（收藏与搜索不带进度与分P），这里只负责把拿得到的数据拼好。
+ */
+internal fun HistoryItem.historyCoverBadge(): String {
+    if (duration <= 0) return ""
+    // 官方 progress = -1 是「已看完」，按满进度显示，与其它条目保持同一种「进度/总时长」格式。
+    val watched = when {
+        progress < 0 -> duration
+        progress == 0 -> return ""
+        // 理论上不会超过总时长，超过时取满，避免出现 45:10/45:00。
+        else -> progress.coerceAtMost(duration)
+    }
+    val progressText = "${formatDuration(watched)}/${formatDuration(duration)}"
+    return if (part > 0) "P$part · $progressText" else progressText
+}
 
 /**
  * 「P3 · 共 12P」：只显示已知且真的多 P 的稿件；单 P 或字段缺失时不占位置。

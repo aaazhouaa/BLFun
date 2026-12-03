@@ -63,6 +63,8 @@ internal class CommentPageRuntime(
     fun openReplySheet(target: CommentItem, focusRpid: Long = 0L) {
         if (!actions.isActive) return
         ui.replySheetTarget = target
+        // 同一条回复可能被重复定位（点整行 / 查看对话），清掉已消费标记才能重新滚动并闪灰。
+        ui.consumedFocusKey = ""
         ui.replySheetFocusRpid = focusRpid
         ui.replySheetVisible = true
         scope.launch { replies.reset(request.query(target.rpid)) }
@@ -72,6 +74,18 @@ internal class CommentPageRuntime(
             if (next <= 1) replies.reset(request.query(target.rpid, sortHot))
             else replies.loadMore()
         }
+    }
+    /**
+     * 「查看对话」：在该条回复所在楼中楼之上再叠一层，只列它所属的对话链。
+     * 对话链由已加载的整楼回复按 parent 反推，不额外请求。
+     */
+    fun openDialogue(reply: CommentItem) {
+        if (!actions.isActive) return
+        if (reply.parent <= 0L || reply.parent == reply.root) return
+        ui.dialogueReply = reply
+    }
+    fun closeDialogue() {
+        ui.dialogueReply = null
     }
 }
 internal fun CommentScreenRequest.query(root: Long = 0L, sortHot: Boolean = true) =

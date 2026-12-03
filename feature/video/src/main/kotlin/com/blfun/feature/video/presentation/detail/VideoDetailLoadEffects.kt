@@ -141,8 +141,13 @@ fun BindVideoPageMetadata(
     detail: VideoDetail?, currentCid: Long, loggedIn: Boolean,
     metadataController: com.blfun.feature.video.application.VideoMetadataStateHolder,
     interactionController: com.blfun.feature.video.application.VideoInteractionStateHolder,
+    detailController: com.blfun.feature.video.application.VideoDetailStateHolder,
     ui: VideoDetailUiStateHolder,
 ) {
+    // 合集订阅状态：详情接口不带，只在 UGC 合集且已登录时单独读一次；换集不重复请求。
+    LaunchedEffect(detail?.seasonId, loggedIn) {
+        if (detail != null) detailController.loadSeasonFav(loggedIn)
+    }
     // 当前同时观看人数
     LaunchedEffect(detail?.aid, currentCid) {
         val d = detail ?: return@LaunchedEffect

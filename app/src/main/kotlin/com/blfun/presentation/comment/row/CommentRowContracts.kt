@@ -18,6 +18,8 @@ internal data class CommentRowActions(
     val repliesCollapsed: Boolean = false,
     /** 就地展开/收起这一楼的回复预览。 */
     val onToggleReplies: () -> Unit = {},
+    /** 折叠预览里「查看对话」：展开这一楼的回复并定位到该条；楼中楼展开页内不提供。 */
+    val onViewDialog: ((CommentItem) -> Unit)? = null,
 )
 internal data class CommentPreviewActions(
     val onOpen: () -> Unit, val onReplyToReply: (CommentItem) -> Unit,
@@ -26,4 +28,5 @@ internal data class CommentPreviewActions(
     val onSeek: ((Int) -> Unit)? = null,
     val repliesCollapsed: Boolean = false,
     val onToggleReplies: () -> Unit = {},
+    val onViewDialog: ((CommentItem) -> Unit)? = null,
 )
