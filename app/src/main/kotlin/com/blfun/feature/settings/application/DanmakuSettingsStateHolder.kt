@@ -28,7 +28,7 @@ internal class DanmakuSettingsStateHolder(
 
     private val dmSpeedState = stateCell("dmSpeedState", prefs.getFloat("dm_speed", 1f))
 
-    private val dmAlphaState = stateCell("dmAlphaState", prefs.getFloat("dm_alpha", 1f))
+    private val dmAlphaState = stateCell("dmAlphaState", prefs.getFloat("dm_alpha", 0.8f))
     /** 降低弹幕刷新率（默认开）：限制到 60 帧。 */
 
     private val dmLowRefreshState = stateCell("dmLowRefreshState", prefs.getBoolean("dm_low_refresh", true))
@@ -51,6 +51,12 @@ internal class DanmakuSettingsStateHolder(
     private val dmBlockAdvancedState = stateCell("dmBlockAdvancedState", prefs.getBoolean("dm_block_advanced", false))
 
     private val dmBlockCountState = stateCell("dmBlockCountState", prefs.getBoolean("dm_block_count", false))
+
+    private val dmBlockPureNumberState = stateCell("dmBlockPureNumberState", prefs.getBoolean("dm_block_pure_number", true))
+
+    private val dmBlockPureSymbolState = stateCell("dmBlockPureSymbolState", prefs.getBoolean("dm_block_pure_symbol", true))
+
+    private val dmBlockPureEmoteState = stateCell("dmBlockPureEmoteState", prefs.getBoolean("dm_block_pure_emote", true))
 
     private val dmKeywordFilterState = stateCell("dmKeywordFilterState", prefs.getBoolean("dm_keyword_filter", true))
 
@@ -215,6 +221,27 @@ internal class DanmakuSettingsStateHolder(
         set(value) {
             dmBlockCountState.value = value
             prefs.edit().putBoolean("dm_block_count", value).apply()
+        }
+
+    override var danmakuBlockPureNumber: Boolean
+        get() = dmBlockPureNumberState.value
+        set(value) {
+            dmBlockPureNumberState.value = value
+            prefs.edit().putBoolean("dm_block_pure_number", value).apply()
+        }
+
+    override var danmakuBlockPureSymbol: Boolean
+        get() = dmBlockPureSymbolState.value
+        set(value) {
+            dmBlockPureSymbolState.value = value
+            prefs.edit().putBoolean("dm_block_pure_symbol", value).apply()
+        }
+
+    override var danmakuBlockPureEmote: Boolean
+        get() = dmBlockPureEmoteState.value
+        set(value) {
+            dmBlockPureEmoteState.value = value
+            prefs.edit().putBoolean("dm_block_pure_emote", value).apply()
         }
 
     override var danmakuKeywordFilter: Boolean

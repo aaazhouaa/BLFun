@@ -46,8 +46,13 @@ internal fun WideSpaceProfile(
         SpaceProfileAvatar(content, actions)
         Column(Modifier.fillMaxWidth().offset(y = (-38).dp).trimBottom(24.dp).padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(spaceNameWithIpLocation(profile?.name.orEmpty(), content.snapshot.profile.space?.ipLocation.orEmpty(), colors.onBackgroundVariant, 21.sp), color = colors.primary, fontSize = 21.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Medium)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(profile?.name.orEmpty(), color = colors.primary, fontSize = 21.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Medium)
+                val ipLocation = content.snapshot.profile.space?.ipLocation.orEmpty()
+                if (ipLocation.isNotBlank()) Text("IP属地：$ipLocation", color = colors.onBackgroundVariant,
+                    fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
             SpaceProfileBadges(content, actions)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 SpaceStat("粉丝", profile?.follower ?: 0, Modifier.weight(1f).clickable { RelationActivity.open(context, mid, true) })

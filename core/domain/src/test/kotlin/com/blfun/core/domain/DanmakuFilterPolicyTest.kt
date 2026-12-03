@@ -44,4 +44,33 @@ class DanmakuFilterPolicyTest {
         val input = (1..9).map { item("$it", it) }
         assertEquals(filterDanmaku(input, options), filterDanmaku(input, options.copy(blockAdvanced = true, blockCount = true)))
     }
+
+    @Test fun pureNumberBlockKeepsMixedText() {
+        val input = listOf(item("2333"), item("１２３"), item("123木头人"), item("A-1"), item("太好听了"))
+        assertEquals(listOf("123木头人", "A-1", "太好听了"),
+            filterDanmaku(input, options.copy(blockPureNumber = true)).map { it.text })
+    }
+
+    @Test fun pureEmoteBlockRemovesBracketEmotesAndKaomoji() {
+        val input = listOf(item("[doge]"), item("[doge][笑哭]"), item("太好听了[doge]"),
+            item("(╯°□°）╯"), item("哈哈"))
+        assertEquals(listOf("太好听了[doge]", "哈哈"),
+            filterDanmaku(input, options.copy(blockPureEmote = true)).map { it.text })
+        assertTrue(isPureDanmakuEmote("[doge]"))
+        assertFalse(isPureDanmakuEmote("太好听了[doge]"))
+    }
+
+    @Test fun pureSymbolBlockRemovesPunctuationOnlyAndLeavesEmoteTextToItsOwnSwitch() {
+        val input = listOf(item("!!!"), item("。。。"), item("233"), item("abc"), item("[doge]"), item("前排"))
+        assertEquals(listOf("233", "abc", "[doge]", "前排"),
+            filterDanmaku(input, options.copy(blockPureSymbol = true)).map { it.text })
+    }
+
+    @Test fun pureEmoteFlagTakesPrecedenceOverPureSymbolForKaomoji() {
+        val kao = item("(╯°□°）╯")
+        val symbols = item("...")
+        assertFalse(isPureDanmakuSymbol(kao.text))
+        assertTrue(isPureDanmakuSymbol(symbols.text))
+        assertEquals(listOf(kao.text), filterDanmaku(listOf(kao, symbols), options.copy(blockPureSymbol = true)).map { it.text })
+    }
 }

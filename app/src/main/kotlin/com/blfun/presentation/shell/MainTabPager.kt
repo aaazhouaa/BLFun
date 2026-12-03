@@ -236,6 +236,7 @@ private fun MainMineTab(session: UserProfile?, settings: SettingsBindings, mineL
             { navigateToLogin(context) }, { navigateToSettings(context) },
             { navigateToLibrary(context) }, { navigateToHistory(context) },
             { navigateToWatchLater(context) }, { navigateToCache(context) },
+            { navigateToSubscribedSeasons(context) },
             { navigateToMySent(context) }, { navigateToSpace(context, it) },
             { mid, fans -> RelationActivity.open(context, mid, fans) }, { navigateToVideo(context, it) },
         ),

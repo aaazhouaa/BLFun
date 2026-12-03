@@ -46,6 +46,8 @@ internal class LibraryRuntime(
     fun openFolder(index: Int) { interaction.selectFolder(); scope.launch { data.openFolder(index) } }
     /** 二级页返回文件夹列表。 */
     fun closeFolder() { interaction.pageChanged(); data.closeFolder() }
+    /** 返回键在批量态下只退出批量：不回到文件夹列表，也不清搜索关键词。 */
+    fun exitBatchMode() { interaction.exitBatch() }
     /** 删除收藏夹：成功后回到文件夹列表，当前选中改为相邻夹。 */
     fun deleteFolder(folder: FavoriteFolder) {
         scope.launch {

@@ -40,7 +40,9 @@ import com.aritxonly.teak.common.navigation.TeakPagerTabs
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun LibraryModePage(content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions) {
+internal fun LibraryModePage(
+    content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions,
+) {
     val gridState = rememberLazyGridState()
     RegisterScrollTop(gridState, "library")
     if (layout.isActive) TrackTeakPageScroll(gridState)
@@ -48,29 +50,8 @@ internal fun LibraryModePage(content: LibraryModeContent, layout: LibraryModeLay
     // 收藏/历史/稍后再看共用一份删除爆炸：删卡片时在卡片原位置炸一簇粒子，
     // 列表本身仍按原来的顺序瞬间重排（懒网格不重排就没有动画可言）。
     val particle = rememberTeakParticleBurstState()
-    // 菜单状态与锚点放在懒网格之外：按钮只在点击时上报一次自身窗口坐标，
-    // 菜单开关不会写进任何 item 的快照状态，也就不会因为展开/收起触发布局变化。
-    val folderMenu = remember { LibraryFolderMenuHandle() }
-    // 回调只依赖这个稳定的 handle：否则每次重组都会给列表换一份新的 lambda 引用。
-    val openFolderMenu = remember(folderMenu) {
-        { menu: LibraryFolderMenu, anchor: androidx.compose.ui.geometry.Rect -> folderMenu.open(menu, anchor) }
-    }
-    // 退出二级页或切标签时菜单不能隔着页面继续挂着，否则下次进入会莫名弹开。
-    LaunchedEffect(content.folderOpen, layout.mode) {
-        if (!content.folderOpen || layout.mode != 0) folderMenu.dismiss()
-    }
     Box(modifier = Modifier.fillMaxSize()) {
-        LibraryGrid(content, layout, actions, gridState, particle, openFolderMenu)
-        if (layout.mode == 0 && content.folderOpen) {
-            LibraryFolderMenuHost(
-                handle = folderMenu,
-                sort = content.folderSort,
-                contentType = content.folderContentType,
-                onSort = actions.onSortFolder,
-                onContentType = actions.onFilterFolder,
-                onDelete = { content.folders.getOrNull(content.folderIndex)?.let(actions.onDeleteFolder) },
-            )
-        }
+        LibraryGrid(content, layout, actions, gridState, particle)
         TeakParticleBurstLayer(particle)
     }
 }
@@ -79,14 +60,13 @@ internal fun LibraryModePage(content: LibraryModeContent, layout: LibraryModeLay
 private fun LibraryGrid(content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions,
     gridState: androidx.compose.foundation.lazy.grid.LazyGridState,
     particle: TeakParticleBurstState,
-    onFolderMenu: (LibraryFolderMenu, androidx.compose.ui.geometry.Rect) -> Unit,
 ) {
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // 和热门页/搜索结果完全同一套：一列视频行，宽屏用有界网格；
         // 骨架、分页尾巴也直接复用那两份实现，不再单独维护一套卡片。
         val wide = maxWidth >= 600.dp
-        LibraryGridBody(content, layout, actions, gridState, wide, statusBarTop, particle, onFolderMenu)
+        LibraryGridBody(content, layout, actions, gridState, wide, statusBarTop, particle)
     }
 }
 
@@ -97,7 +77,6 @@ private fun LibraryGridBody(
     gridState: androidx.compose.foundation.lazy.grid.LazyGridState, wide: Boolean,
     statusBarTop: androidx.compose.ui.unit.Dp,
     particle: TeakParticleBurstState,
-    onFolderMenu: (LibraryFolderMenu, androidx.compose.ui.geometry.Rect) -> Unit,
 ) {
     var historyCategory by remember { mutableStateOf(HistoryCategory.All) }
     // 收藏夹/历史分类切换的滑动方向：按标签索引差给出，内容从切换那一侧滑进来。
@@ -142,7 +121,7 @@ private fun LibraryGridBody(
                 bottom = if (content.batchMode) 92.dp else TeakChromeDefaults.ContentBottomPadding),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            libraryGridHeader(content, layout, actions, historyCategory, onFolderMenu,
+            libraryGridHeader(content, layout, actions, historyCategory,
                 onHistoryCategory = { category ->
                     val from = HistoryCategory.entries.indexOf(historyCategory)
                     val to = HistoryCategory.entries.indexOf(category)
@@ -201,7 +180,6 @@ internal fun LibraryModeEffects(
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHeader(
     content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions,
     historyCategory: HistoryCategory = HistoryCategory.All,
-    onFolderMenu: (LibraryFolderMenu, androidx.compose.ui.geometry.Rect) -> Unit = { _, _ -> },
     onHistoryCategory: (HistoryCategory) -> Unit = {},
 ) {
     val title = layout.title; val mode = layout.mode; val showModeTabs = layout.showModeTabs
@@ -262,14 +240,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
     val openFolderMeta = if (mode == 0 && content.folderOpen) folders.getOrNull(content.folderIndex) else null
     if (openFolderMeta != null) {
         item(key = "folder-toolbar", span = { GridItemSpan(maxLineSpan) }) {
-            LibraryFolderToolbar(
-                folder = openFolderMeta,
-                descending = content.folderDescending,
-                onBack = actions.onCloseFolder,
-                onSearch = actions.onSearchFolder,
-                onToggleDescending = actions.onToggleFolderDescending,
-                onOpenMenu = onFolderMenu,
-            )
+            LibraryFolderToolbar(folder = openFolderMeta)
         }
     }
 }

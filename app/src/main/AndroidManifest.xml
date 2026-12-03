@@ -135,6 +135,10 @@
         <activity
             android:name=".CacheActivity"
             android:exported="false" />
+        <activity
+            android:name=".SubscribedSeasonsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize|density" />
         <activity android:name=".UpdateActivity" android:exported="false" />
         <service
             android:name=".data.CacheService"

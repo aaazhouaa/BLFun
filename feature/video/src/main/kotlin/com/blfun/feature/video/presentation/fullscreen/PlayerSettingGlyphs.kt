@@ -62,6 +62,12 @@ fun DanmakuSettingGlyph(tint: Color = Color.White) {
     AppGlyph(MiuixIcons.Tune, tint, size = 22.dp)
 }
 
+/** 画质切换入口：用画面图标，与缓存画质的仪表盘图标区分。 */
+@Composable
+fun QualityGlyph(tint: Color = Color.White) {
+    AppGlyph(MiuixIcons.Image, tint, size = 22.dp)
+}
+
 /** CDN 设置入口：和设置页的测速同义，用仪表盘图标。 */
 @Composable
 fun CdnSettingGlyph(tint: Color = Color.White) {

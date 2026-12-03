@@ -23,7 +23,10 @@ fun VideoPageBody(
     /** Tab 玻璃专用：只录播放器以下的渐变与内容，不含视频层。 */
     contentBackdrop: LayerBackdrop? = null,
 ) {
-    Box(modifier = Modifier.fillMaxSize().background(LocalTeakContentColors.current.background)) {
+    // 小窗里只留画面：页面底色改成黑，否则进小窗那一帧 Surface 未就绪时会露白。
+    val pageBackdrop = if (layout.pictureInPicture) androidx.compose.ui.graphics.Color.Black
+        else LocalTeakContentColors.current.background
+    Box(modifier = Modifier.fillMaxSize().background(pageBackdrop)) {
         detail()
         // 小窗只有画面：渐变、底片录制、评论都不参与测量。
         if (layout.pictureInPicture) return@Box

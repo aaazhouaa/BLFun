@@ -57,7 +57,7 @@ internal class LibraryModeActions(
     val onSearchFolder: () -> Unit = {},
     /** 收藏 tab 二级页：切换排序（接口 order 参数，重拉第一页）。 */
     val onSortFolder: (FavoriteSort) -> Unit = {},
-    /** 收藏 tab 二级页：正序/倒序，只翻转已加载列表的显示顺序。 */
+    /** 收藏 tab 二级页：正序/倒序，只翻转已加载列表的显示顺序（顶栏按钮用）。 */
     val onToggleFolderDescending: () -> Unit = {},
     /** 收藏 tab 二级页：按内容类型筛选（接口 type 参数，重拉第一页）。 */
     val onFilterFolder: (FavoriteContentType) -> Unit = {},

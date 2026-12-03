@@ -109,6 +109,9 @@ fun PlayerSurface(
                 modifier = Modifier.fillMaxSize()
                     .background(Color.Black)
                     .onGloballyPositioned { coords ->
+                        // 小窗期间量到的是小窗内坐标：上报上去会被当成 sourceRectHint 使用，
+                        // 并在参数刷新时反复重设宽高比，表现为切小窗后画面重建一下才正常。
+                        if (presentation.pictureInPicture) return@onGloballyPositioned
                         // 小窗转场从画面矩形开始，而不是拿整个窗口缩放。
                         val topLeft = coords.localToWindow(androidx.compose.ui.geometry.Offset.Zero)
                         val rect = listOf(

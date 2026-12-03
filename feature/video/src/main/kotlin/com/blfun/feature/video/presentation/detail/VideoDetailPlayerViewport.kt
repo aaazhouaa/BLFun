@@ -53,7 +53,11 @@ private fun androidx.compose.foundation.layout.BoxScope.videoDetailViewportModif
     val playerBlockHeight = inlineLayout.playerBlockHeight
     val playerTopInset = viewport.playerTopInset
     return if (fullscreen || pictureInPicture) {
-        Modifier.fillMaxSize()
+        Modifier
+            .fillMaxSize()
+            // 小窗进入瞬间 PlayerView 的 Surface 还在重建，这里不铺黑就会露出
+            // 页面底色（浅色主题接近白），看起来就是「先白一下再正常」。
+            .background(Color.Black)
     } else if (splitPanes) {
         Modifier.align(Alignment.TopStart)
             .width(paneLayout.playerWidthDp.dp).fillMaxHeight()

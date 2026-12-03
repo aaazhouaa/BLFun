@@ -32,8 +32,8 @@ import top.yukonga.miuix.kmp.icon.glass.NotificationFill
 import top.yukonga.miuix.kmp.icon.glass.NotificationMuted
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** 横栏内的图标尺寸：原来 13–15dp 在一行里过小，与 PiliPlus 的 22 对齐。 */
-private val CollectionIconSize = 22.dp
+/** 横栏与展开面板共用的图标尺寸：原来 13–15dp 在一行里过小，与 PiliPlus 的 22 对齐。 */
+internal val CollectionIconSize = 22.dp
 
 /** 点击热区不小于 32dp；图标本身仍按 [CollectionIconSize] 绘制。 */
 private val CollectionHitSize = 32.dp

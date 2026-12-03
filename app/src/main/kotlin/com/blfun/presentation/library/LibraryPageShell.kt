@@ -15,6 +15,7 @@ import com.blfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
+import kotlinx.coroutines.launch
 
 /** 媒体库搜索「一镜到底」的一条时间线，含义与首页底部搜索一致。 */
 @Immutable
@@ -64,7 +65,15 @@ internal fun LibraryPageShell(
         // 搜索层是整页覆盖，唱片不该浮在搜索页上；等退场动画彻底结束再放回来。
         disc = ActivityDiscOptions(showBackgroundDisc = !overlayVisible),
         slots = ActivityPageSlots(
-            topBarActions = { LibraryTopActions(menuState) },
+            topBarActions = {
+                LibraryTopActions(
+                    menuState = menuState,
+                    folderOpen = searchHost.folderOpen,
+                    descending = searchHost.descending,
+                    onToggleDescending = { searchHost.runtime?.data?.toggleFolderDescending() },
+                    onOpenFolderMenu = { menu, anchor -> searchHost.folderMenu.open(menu, anchor) },
+                )
+            },
             overlay = {
                 LibraryBatchOverlay()
             },
@@ -88,7 +97,30 @@ internal fun LibraryPageShell(
             },
             menuOverlay = {
                 TeakMorphMenuHost(menuState) { dismiss ->
-                    LibraryMorphMenuContent(dismiss)
+                    LibraryMorphMenuContent(
+                        dismiss = dismiss,
+                        folderOpen = searchHost.folderOpen,
+                        canDeleteFolder = searchHost.canDeleteFolder,
+                        onDeleteFolder = searchHost.deleteFolder,
+                    )
+                }
+                // 排序/筛选菜单画在 Activity 层（和顶栏同一个槽），不参与页面重组；
+                // 这样开合时懒网格不会被重测，也就不会抖。
+                val handle = searchHost.folderMenu
+                if (searchHost.folderOpen) {
+                    LibraryFolderMenuHost(
+                        handle = handle,
+                        sort = searchHost.folderSort,
+                        contentType = searchHost.folderContentType,
+                        onSort = { option ->
+                            val runtime = searchHost.runtime
+                            if (runtime != null) runtime.scope.launch { runtime.data.setFolderSort(option) }
+                        },
+                        onContentType = { option ->
+                            val runtime = searchHost.runtime
+                            if (runtime != null) runtime.scope.launch { runtime.data.setFolderContentType(option) }
+                        },
+                    )
                 }
             },
         ),

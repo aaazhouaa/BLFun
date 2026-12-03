@@ -16,6 +16,7 @@ internal fun CommentRowBody(
     item: CommentItem, disliked: Boolean, liked: Boolean, like: Int,
     bounds: CardBoundsHolder, actions: CommentRowActions,
     menuState: TeakMorphMenuState,
+    footerTrailing: (@Composable () -> Unit)? = null,
 ) {
     Row {
         CommentRowAvatar(item)
@@ -25,7 +26,7 @@ internal fun CommentRowBody(
             Spacer(Modifier.height(12.dp))
             CommentRowMessage(item, actions.onSeek)
             Spacer(Modifier.height(6.dp))
-            CommentRowFooter(item, disliked, liked, like, bounds, actions, menuState)
+            CommentRowFooter(item, disliked, liked, like, bounds, actions, menuState, footerTrailing)
 
             ReplyBlock(item, CommentPreviewActions(actions.onOpenReplies, actions.onReplyToReply,
                 actions.onLongPressReply, actions.onPreviewLike, actions.onSeek,

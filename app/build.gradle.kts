@@ -27,7 +27,7 @@ val sourceRevision: String = runCatching {
 /**
  * 允许命令行临时改包名，用来做实验（比如伪装成系统名单里的某个包）：
  *   gradlew :app:assembleDebug -Ppkg=com.miui.videoplayer
- * 不传就保持原来的 com.blfun。
+ * 不传就使用应用包名 app.islet.client。
  */
 val pkgOverride: String? = (findProperty("pkg") as String?)?.takeIf { it.isNotBlank() }
 
@@ -60,7 +60,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = pkgOverride ?: "com.blfun"
+        applicationId = pkgOverride ?: "app.islet.client"
         // miuix-blur 鐨?RuntimeShader 璺緞鍩虹嚎
         minSdk = 33
         testInstrumentationRunner = "com.blfun.PrivateChatLaunchRegression"

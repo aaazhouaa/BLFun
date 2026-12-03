@@ -47,9 +47,6 @@ internal fun CommentPreviewRow(reply: CommentItem, actions: CommentPreviewAction
         val likeCount by remember(reply.rpid, reply.like) {
             derivedStateOf { likes.countMap[reply.rpid] ?: reply.like }
         }
-        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-            Row(Modifier.fillMaxWidth()) { CommentPreviewText(reply, liked, likeCount, actions) }
-            CommentPreviewDialogLink(reply, actions)
-        }
+        CommentPreviewText(reply, liked, likeCount, actions)
     }
 }

@@ -31,15 +31,11 @@ window.SETTINGS_CATALOG = [
             "pref_name": "color_style",
             "type": "dropdown",
             "title": "色彩风格",
-            "default": 1,
+            "default": 2,
             "options": [
               {
-                "title": "AC 粉",
-                "value": 0
-              },
-              {
-                "title": "Hyper 蓝",
-                "value": 1
+                "title": "自定义",
+                "value": 2
               }
             ]
           },
@@ -49,10 +45,6 @@ window.SETTINGS_CATALOG = [
             "title": "界面风格",
             "default": 0,
             "options": [
-              {
-                "title": "HyperOS 4",
-                "value": 2
-              },
               {
                 "title": "哔哩哔哩",
                 "value": 0
@@ -358,7 +350,7 @@ window.SETTINGS_CATALOG = [
           {
             "pref_name": "wifi_quality",
             "type": "dropdown",
-            "title": "无线网络默认清晰度",
+            "title": "WiFi默认画质",
             "default": 0,
             "options": [
               {
@@ -394,7 +386,7 @@ window.SETTINGS_CATALOG = [
           {
             "pref_name": "cellular_quality",
             "type": "dropdown",
-            "title": "移动网络默认清晰度",
+            "title": "数据流量默认画质",
             "default": 0,
             "options": [
               {
@@ -526,8 +518,17 @@ window.SETTINGS_CATALOG = [
           {
             "pref_name": "background_play",
             "type": "switch",
-            "title": "离开 App 或锁屏后继续播放",
-            "default": true
+            "title": "后台播放",
+            "subtitle": "离开 App 或锁屏后继续播放",
+            "default": false
+          },
+          {
+            "pref_name": "background_pip",
+            "type": "switch",
+            "title": "后台播放默认开启画中画",
+            "subtitle": "退出 App 时自动进入画中画",
+            "default": false,
+            "visible_when": "background_play"
           },
           {
             "pref_name": "show_disc_after_video",
@@ -894,7 +895,7 @@ window.SETTINGS_CATALOG = [
           {
             "pref_name": "app_identity",
             "type": "app_identity",
-            "title": "BLFun",
+            "title": "轻屿",
             "storage": "none",
             "default": ""
           }

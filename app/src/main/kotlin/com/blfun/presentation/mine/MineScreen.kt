@@ -72,6 +72,7 @@ private fun MinePage(
                     Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                         Column(Modifier.weight(0.45f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             MineHero(shown, navigation, wide = true)
+                            MineSubscriptionCard(navigation.onOpenSubscriptions)
                             MineSettingsCard(navigation.onOpenSettings)
                         }
                         Column(Modifier.weight(0.55f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -81,6 +82,7 @@ private fun MinePage(
                 } else {
                     item { MineHero(shown, navigation) }
                     item { MineContentInset { MineShortcuts(navigation) } }
+                    item { MineContentInset { MineSubscriptionCard(navigation.onOpenSubscriptions) } }
                     if (layout.history) item { MineContentInset { MinePreviewCard(MinePreviewKind.History, previews[MinePreviewKind.History], navigation, dependencies.playbackQueue::set) { retry(MinePreviewKind.History) } } }
                     if (layout.favorites) item { MineContentInset { MinePreviewCard(MinePreviewKind.Favorites, previews[MinePreviewKind.Favorites], navigation, dependencies.playbackQueue::set) { retry(MinePreviewKind.Favorites) } } }
                     if (layout.watchLater) item { MineContentInset { MinePreviewCard(MinePreviewKind.WatchLater, previews[MinePreviewKind.WatchLater], navigation, dependencies.playbackQueue::set) { retry(MinePreviewKind.WatchLater) } } }

@@ -170,6 +170,12 @@ internal class VideoFullscreenActionBindings(
         actions.interaction.onAddWatchLater()
     }
 
+    /** 合集订阅：状态与失败回滚都在详情控制器里，这里只转发点击。 */
+    private val onToggleSeasonFav: () -> Unit = {
+        touch()
+        actions.interaction.onToggleSeasonFav()
+    }
+
     private val onPictureInPicture: () -> Unit = {
         runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
@@ -261,6 +267,7 @@ internal class VideoFullscreenActionBindings(
             onRequestFavorites = onRequestFavorites,
             onSendDanmaku = onSendDanmaku,
             onAddWatchLater = onAddWatchLater,
+            onToggleSeasonFav = onToggleSeasonFav,
         ),
         preferences = FullscreenPreferenceActions(
             onAudioOnlyChanged = onAudioOnlyChanged,

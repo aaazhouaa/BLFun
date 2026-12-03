@@ -15,6 +15,7 @@ internal fun CommentRowFooter(
     item: CommentItem, disliked: Boolean, liked: Boolean, like: Int,
     bounds: CardBoundsHolder, actions: CommentRowActions,
     menuState: TeakMorphMenuState,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Spacer(Modifier.weight(1f))
@@ -27,5 +28,9 @@ internal fun CommentRowFooter(
         CommentRowLike(liked, like, actions.onLike)
         Spacer(Modifier.width(18.dp))
         CommentRowDislike(disliked, actions.onDislike)
+        if (trailing != null) {
+            Spacer(Modifier.width(12.dp))
+            trailing()
+        }
     }
 }

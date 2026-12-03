@@ -22,6 +22,7 @@ internal class MineDependencies(val createData: (UserProfile?) -> MineStateHolde
 internal class MineNavigation(
     val onLogin: () -> Unit, val onOpenSettings: () -> Unit, val onOpenLibrary: () -> Unit,
     val onOpenHistory: () -> Unit, val onOpenWatchLater: () -> Unit, val onOpenCache: () -> Unit,
+    val onOpenSubscriptions: () -> Unit,
     val onOpenSentHistory: () -> Unit, val onOpenSpace: (Long) -> Unit,
     val onOpenRelation: (Long, Boolean) -> Unit, val onOpenVideo: (com.blfun.core.model.video.VideoItem) -> Unit,
 ) {

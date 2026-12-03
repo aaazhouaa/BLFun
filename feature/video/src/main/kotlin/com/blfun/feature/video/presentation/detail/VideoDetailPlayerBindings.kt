@@ -42,6 +42,7 @@ class VideoDetailPlayerActionBindings(
         onToggleFolder = { actions.toggleFolder(it) },
         onRequestFavorites = { actions.ensureFavoritesLoaded() },
         onAddWatchLater = { actions.addWatchLater() },
+        onToggleSeasonFav = { actions.toggleSeasonFav() },
     ),
     navigation = VideoNavigationActions(
         onToggleFullscreen = { fullscreen = !fullscreen },

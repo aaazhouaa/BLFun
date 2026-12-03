@@ -19,7 +19,10 @@ import com.blfun.core.model.comment.CommentItem
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun CommentRow(item: CommentItem, disliked: Boolean, actions: CommentRowActions) {
+internal fun CommentRow(
+    item: CommentItem, disliked: Boolean, actions: CommentRowActions,
+    footerTrailing: (@Composable () -> Unit)? = null,
+) {
     val likes = LocalVideoPageState.current.dependencies.comments.likes
     val view = androidx.compose.ui.platform.LocalView.current
     val bounds = remember(view) { CardBoundsHolder(view) }
@@ -66,9 +69,9 @@ internal fun CommentRow(item: CommentItem, disliked: Boolean, actions: CommentRo
             )
             .padding(
                 horizontal = if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) 6.dp else 12.dp,
-                vertical = 10.dp,
+                vertical = 6.dp,
             ),
     ) {
-        CommentRowBody(item, disliked, liked, like, bounds, actions, menuState)
+        CommentRowBody(item, disliked, liked, like, bounds, actions, menuState, footerTrailing)
     }
 }

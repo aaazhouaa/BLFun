@@ -30,6 +30,10 @@ fun navigateToCache(context: Context) {
     context.startActivity(Intent(context, CacheActivity::class.java))
 }
 
+fun navigateToSubscribedSeasons(context: Context) {
+    context.startActivity(Intent(context, SubscribedSeasonsActivity::class.java))
+}
+
 fun navigateToMessages(context: Context) {
     context.startActivity(Intent(context, MessageActivity::class.java))
 }

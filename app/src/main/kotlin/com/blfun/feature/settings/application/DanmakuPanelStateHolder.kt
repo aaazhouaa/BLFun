@@ -32,7 +32,7 @@ internal fun resetDanmakuDefaults(settings: DanmakuSettings) {
     settings.danmakuScaleFullscreen = 1f
     settings.danmakuSpeedPref = 1f
     settings.danmakuArea = 0.25f
-    settings.danmakuOpacity = 1f
+    settings.danmakuOpacity = 0.8f
     settings.danmakuStroke = 1.5f
     settings.danmakuLowRefresh = true
     settings.danmakuDedupe = true
@@ -44,5 +44,8 @@ internal fun resetDanmakuDefaults(settings: DanmakuSettings) {
     settings.danmakuBlockAdvanced = false
     settings.danmakuBlockCount = false
     settings.danmakuKeywordFilter = true
+    settings.danmakuBlockPureNumber = true
+    settings.danmakuBlockPureSymbol = true
+    settings.danmakuBlockPureEmote = true
     settings.danmakuKeywords = emptySet()
 }

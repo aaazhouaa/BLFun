@@ -41,14 +41,23 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
     if (searchOverlayHost != null) {
         // 搜索页挂在 Activity 的 overlay 槽里：这里只交付运行时和展开状态，
         // 数据由搜索页自己 collect，避免闭包残留。
+        val folder = data.favorites.folders.getOrNull(data.favorites.index)
         androidx.compose.runtime.SideEffect {
             searchOverlayHost.runtime = runtime
             searchOverlayHost.searching = interaction.searching
+            searchOverlayHost.folderOpen = data.favorites.openFolder
+            searchOverlayHost.descending = data.favorites.descending
+            searchOverlayHost.folderSort = data.favorites.sort
+            searchOverlayHost.folderContentType = data.favorites.contentType
+            searchOverlayHost.canDeleteFolder = folder?.deletable == true
+            searchOverlayHost.deleteFolder = folder?.let { target -> { runtime.deleteFolder(target) } }
         }
         androidx.compose.runtime.DisposableEffect(searchOverlayHost) {
             onDispose {
                 searchOverlayHost.searching = false
                 searchOverlayHost.runtime = null
+                searchOverlayHost.folderOpen = false
+                searchOverlayHost.deleteFolder = null
             }
         }
     }

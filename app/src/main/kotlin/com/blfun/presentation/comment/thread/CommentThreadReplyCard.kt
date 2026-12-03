@@ -2,11 +2,9 @@ package com.blfun.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.unit.dp
 import com.blfun.core.model.comment.CommentItem
 
 @Composable
@@ -16,6 +14,20 @@ internal fun CommentThreadReplyCard(
 ) {
     val page = LocalVideoPageState.current
     val likes = page.dependencies.comments.likes
+    // 回复行没有折叠预览块，入口和点赞点踩排在同一行；
+    // 已经在「查看对话」层里就不再给入口，否则会无限套一层。
+    val viewDialogLink: (@Composable () -> Unit)? =
+        if (runtime.ui.dialogueReply == null && showsViewDialog(reply)) {
+            {
+                CommentPreviewDialogLink(
+                    reply = reply,
+                    actions = CommentPreviewActions(
+                        onOpen = {}, onReplyToReply = {}, onLongPressReply = { _, _, _ -> },
+                        onPreviewLike = {}, onViewDialog = runtime::openDialogue,
+                    ),
+                )
+            }
+        } else null
     // 与主评论区一致：平铺评论行，没有圆角卡片；高亮从楼中楼共享目标里判断。
     // 长按/省略号也走主评论区同一个形变菜单（锚点从省略号或手指位置展开）。
     Box(
@@ -50,19 +62,8 @@ internal fun CommentThreadReplyCard(
                     { seconds: Int -> action(seconds * 1000L) }
                 },
             ),
+            footerTrailing = viewDialogLink,
         )
-        // 回复行没有折叠预览块，入口单独画在正文下方，与头像对齐缩进。
-        // 已经在「查看对话」层里就不再给入口，否则会无限套一层。
-        if (runtime.ui.dialogueReply == null) {
-            CommentPreviewDialogLink(
-                reply = reply,
-                actions = CommentPreviewActions(
-                    onOpen = {}, onReplyToReply = {}, onLongPressReply = { _, _, _ -> },
-                    onPreviewLike = {}, onViewDialog = runtime::openDialogue,
-                ),
-                modifier = Modifier.padding(start = 41.dp, end = 12.dp),
-            )
-        }
         }
     }
 }

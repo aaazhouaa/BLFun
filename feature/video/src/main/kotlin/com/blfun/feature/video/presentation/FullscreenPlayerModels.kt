@@ -58,6 +58,12 @@ data class FullscreenPlayerInfo(
     val danmakuItems get() = media.danmakuItems
     /** 全屏评论面板用的稿件身份：评论 oid 与标题都从这里取。 */
     val comments get() = media.comments
+    /** 合集条目数；≤1 表示没有可切换的集。 */
+    val collectionTotal get() = media.collectionTotal
+    /** 当前稿件所属 UGC 合集标题；空串表示没有合集（或本地拼接的合集）。 */
+    val collectionTitle get() = media.collectionTitle
+    /** 合集订阅状态；null = 未知（未登录、非 UGC 合集或还没读到），此时不显示按钮。 */
+    val seasonFav get() = media.seasonFav
 }
 
 /**
@@ -106,6 +112,11 @@ data class FullscreenMediaInfo(
     val subtitleCues: List<SubtitleCue>,
     val danmakuItems: List<DanmakuItem> = emptyList(),
     val comments: FullscreenCommentIdentity,
+    /** 合集条目数（不是当前稿件的分 P 数）；合集面板据此判断是否显示订阅按钮。 */
+    val collectionTotal: Int = 0,
+    /** UGC 合集标题；番剧或单集视频为空。 */
+    val collectionTitle: String = "",
+    val seasonFav: Boolean? = null,
 )
 
 
@@ -186,6 +197,7 @@ class FullscreenActions(
     val onSendDanmaku get() = social.onSendDanmaku
     val onToggleDanmaku get() = playback.onToggleDanmaku
     val onAddWatchLater get() = social.onAddWatchLater
+    val onToggleSeasonFav get() = social.onToggleSeasonFav
     val onPictureInPicture get() = navigation.onPictureInPicture
     val onCast get() = navigation.onCast
     val onAudioOnlyChanged get() = preferences.onAudioOnlyChanged
@@ -218,6 +230,8 @@ data class FullscreenSocialActions(
     val onRequestFavorites: () -> Unit,
     val onSendDanmaku: () -> Unit,
     val onAddWatchLater: () -> Unit,
+    /** 播放器内合集订阅：与详情页尾栏共用详情 StateHolder 的状态与回滚，不另建一套。 */
+    val onToggleSeasonFav: () -> Unit = {},
 )
 
 data class FullscreenTransportActions(

@@ -13,6 +13,8 @@ data class VideoPlayerContent(
     val danmaku: List<DanmakuItem>, val selection: VideoPlaybackSelection,
     val interaction: VideoInteractionState, val metadata: VideoMetadataState, val loggedIn: Boolean,
     val danmakuCid: Long = 0L,
+    /** 合集订阅状态（null = 未登录/非合集/未读到），播放器合集面板据此显示订阅按钮。 */
+    val seasonFav: Boolean? = null,
 )
 data class VideoPlayerFlags(val fullscreen: Boolean, val immersiveStatusBar: Boolean, val pictureInPicture: Boolean)
 data class VideoPlayerAssembly(val media: VideoMediaInput, val presentation: VideoPlayerPresentation)
@@ -75,6 +77,10 @@ private fun fullscreenPlayerInfo(content: VideoPlayerContent): FullscreenPlayerI
                 bvid = detail?.bvid ?: content.selection.bvid,
                 upMid = if (detail?.isPgc == true) 0L else detail?.ownerMid ?: 0L,
             ),
+            // 订阅按钮只对 UGC 合集有意义：详情层已经把「未登录/非合集」折算成 null。
+            collectionTotal = detail?.episodes?.size ?: 0,
+            collectionTitle = detail?.takeIf { it.hasUgcSeason }?.seasonTitle.orEmpty(),
+            seasonFav = content.seasonFav,
         ),
     )
 }

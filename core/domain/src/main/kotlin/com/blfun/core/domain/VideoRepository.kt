@@ -3,6 +3,7 @@ package com.blfun.core.domain
 import com.blfun.core.common.AppError
 import com.blfun.core.common.Outcome
 import com.blfun.core.model.video.VideoDetail
+import com.blfun.core.model.video.SubscribedSeason
 import com.blfun.core.model.video.VideoItem
 
 /** 失败通过 Outcome.Failure 返回；取消协程必须继续抛出，避免误显示为网络错误。 */
@@ -29,5 +30,17 @@ interface VideoRepository {
 
     /** 订阅 / 取消订阅 UGC 合集。 */
     suspend fun seasonFav(seasonId: Long, fav: Boolean): Outcome<Unit> =
+        Outcome.Failure(AppError.Unknown("当前数据源不支持合集订阅"))
+
+    /**
+     * 我订阅的合集（type=21）分页列表，第二个值为是否还有下一页。
+     *
+     * [mid] 是订阅者自己的 mid：接口 `/x/v3/fav/folder/collected/list` 用它定位「谁订阅了谁」。
+     */
+    suspend fun subscribedSeasons(mid: Long, page: Int): Outcome<Pair<List<SubscribedSeason>, Boolean>> =
+        Outcome.Failure(AppError.Unknown("当前数据源不支持合集订阅"))
+
+    /** 某个已订阅合集里的视频分页列表（`/x/space/fav/season/list`）。 */
+    suspend fun subscribedSeasonVideos(seasonId: Long, page: Int): Outcome<List<VideoItem>> =
         Outcome.Failure(AppError.Unknown("当前数据源不支持合集订阅"))
 }

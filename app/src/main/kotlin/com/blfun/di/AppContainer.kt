@@ -90,6 +90,9 @@ internal class AppContainer(
     val videoEntryRepository: VideoEntryRepository = com.blfun.infra.bili.BiliVideoEntryRepository(api::view, api::viewByAid)
     val videoRepository: VideoRepository = BiliVideoRepository(
         api::view, api::related, api::pgcVideoDetail, api::seasonFavState, api::setSeasonFav,
+        // 带默认参数的函数引用无法适配二参回调，显式用 lambda 绑定 pageSize。
+        { mid, page -> api.subscribedSeasons(mid, page) },
+        { seasonId, page -> api.subscribedSeasonVideos(seasonId, page) },
     )
     val videoMetadataRepository: VideoMetadataRepository = com.blfun.infra.bili.BiliVideoMetadataRepository(api)
     val videoActionsRepository: VideoActionsRepository = com.blfun.infra.bili.BiliVideoActionsRepository(api)
@@ -323,6 +326,13 @@ internal class AppContainer(
         val identity = sessionController.identity
         return com.blfun.feature.library.application.LibraryStateHolder(
             com.blfun.infra.bili.BiliLibraryRepository(api), { sessionController.identity == identity },
+        )
+    }
+    /** 「我的订阅」页：跟账号身份绑定，切号后旧请求结果不再发布。 */
+    fun subscribedSeasonsStateHolder(): com.blfun.feature.mine.application.SubscribedSeasonsStateHolder {
+        val identity = sessionController.identity
+        return com.blfun.feature.mine.application.SubscribedSeasonsStateHolder(
+            videoRepository, { !closed && sessionController.identity == identity },
         )
     }
     fun spacePageResources(mid: Long) = SessionResourceSlot({ sessionController.identity }, {

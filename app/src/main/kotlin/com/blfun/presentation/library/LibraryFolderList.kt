@@ -25,12 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,14 +35,6 @@ import com.blfun.core.model.library.FavoriteContentType
 import com.blfun.core.model.library.FavoriteFolder
 import com.blfun.core.model.library.FavoriteSort
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
-import top.yukonga.miuix.kmp.icon.extended.ExpandLess
-import top.yukonga.miuix.kmp.icon.extended.ExpandMore
-import top.yukonga.miuix.kmp.icon.extended.Filter
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Search
-import top.yukonga.miuix.kmp.icon.extended.Sort
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -133,16 +120,8 @@ internal fun LibraryCreateFolderRow(onCreate: () -> Unit) {
     }
 }
 
-/** 二级页操作栏会弹出的菜单种类。 */
-internal enum class LibraryFolderMenu { Sort, Filter, More }
-
-/**
- * 操作栏按钮的布局坐标。
- *
- * 用普通字段而不是快照状态：`onGloballyPositioned` 滚动时每帧都会回调，
- * 写进快照状态会让所在 item 每帧重组。坐标只在点击那一刻换算成窗口矩形。
- */
-private class WindowAnchor(var coordinates: LayoutCoordinates? = null)
+/** 二级页顶栏会弹出的菜单种类（删除文件夹已收口到「更多」）。 */
+internal enum class LibraryFolderMenu { Sort, Filter }
 
 /**
  * 操作栏菜单的状态容器。菜单与锚点必须活在懒网格之外，
@@ -163,29 +142,21 @@ internal class LibraryFolderMenuHandle {
 }
 
 /**
- * 收藏夹二级页操作栏：返回 + 标题 + 搜索 / 正倒序 / 排序 / 筛选 / 更多。
+ * 收藏夹二级页信息行：只留文件夹名与内容数。
  *
- * 菜单本体不在这里画：它由 [LibraryModePage] 挂在懒网格之外，
- * 这里只把按钮自身的窗口坐标报上去，锚点始终跟着操作栏，不跟着列表项。
+ * 返回、搜索、正序倒序、排序、筛选与更多全部在 Activity 顶栏，这里不再重复画一组按钮。
  */
 @Composable
 internal fun LibraryFolderToolbar(
     folder: FavoriteFolder?,
-    descending: Boolean,
-    onBack: () -> Unit,
-    onSearch: () -> Unit,
-    onToggleDescending: () -> Unit,
-    onOpenMenu: (LibraryFolderMenu, Rect) -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .padding(horizontal = 4.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ToolbarButton(MiuixIcons.ChevronBackward, "返回收藏夹列表", colors.onBackgroundVariant, onBack)
         Text(
             text = folder?.title.orEmpty(),
             color = colors.onBackground,
@@ -193,33 +164,19 @@ internal fun LibraryFolderToolbar(
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false).padding(start = 2.dp),
+            modifier = Modifier.weight(1f, fill = false),
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         Text(
             text = "${folder?.count ?: 0} 个内容",
             color = colors.onBackgroundVariant,
             fontSize = 12.sp,
             maxLines = 1,
         )
-        Spacer(Modifier.weight(1f))
-        ToolbarButton(MiuixIcons.Search, "搜索收藏夹内容", colors.onBackgroundVariant, onSearch)
-        ToolbarButton(
-            if (descending) MiuixIcons.ExpandMore else MiuixIcons.ExpandLess,
-            if (descending) "倒序" else "正序",
-            colors.onBackgroundVariant,
-            onToggleDescending,
-        )
-        MenuToolbarButton(MiuixIcons.Sort, "排序方式", colors.onBackgroundVariant, LibraryFolderMenu.Sort, onOpenMenu)
-        MenuToolbarButton(MiuixIcons.Filter, "筛选内容类型", colors.onBackgroundVariant, LibraryFolderMenu.Filter, onOpenMenu)
-        // 默认收藏夹不能删：入口直接不显示，和列表期「不可删就不给菜单」保持一致。
-        if (folder?.deletable == true) {
-            MenuToolbarButton(MiuixIcons.More, "更多", colors.onBackgroundVariant, LibraryFolderMenu.More, onOpenMenu)
-        }
     }
 }
 
-/** 操作栏菜单：排序、筛选与删除收藏夹。挂在懒网格之外，锚点来自操作栏按钮。 */
+/** 操作栏菜单：排序与筛选。挂在懒网格之外，锚点来自顶栏按钮。 */
 @Composable
 internal fun LibraryFolderMenuHost(
     handle: LibraryFolderMenuHandle,
@@ -227,7 +184,6 @@ internal fun LibraryFolderMenuHost(
     contentType: FavoriteContentType,
     onSort: (FavoriteSort) -> Unit,
     onContentType: (FavoriteContentType) -> Unit,
-    onDelete: () -> Unit,
 ) {
     val menu = handle.menu
     // 收起后的 480ms 退场动画期间菜单仍要画出内容，否则弹簧会从一张空面板上播放、看起来像闪一下。
@@ -252,11 +208,6 @@ internal fun LibraryFolderMenuHost(
                     onClick = { handle.dismiss(); onContentType(option) },
                 )
             }
-            LibraryFolderMenu.More -> GlassPopupItem(
-                text = "删除收藏夹",
-                onClick = { handle.dismiss(); onDelete() },
-                contentColor = Color(0xFFE5484D),
-            )
             null -> Unit
         }
     }
@@ -277,48 +228,6 @@ private val FavoriteContentType.label: String
         FavoriteContentType.Season -> "合集"
     }
 
-/** 带下拉菜单的操作栏按钮：点击时才把自身位置换算成窗口矩形上报给菜单宿主。 */
-@Composable
-private fun MenuToolbarButton(
-    icon: ImageVector,
-    description: String,
-    tint: Color,
-    menu: LibraryFolderMenu,
-    onOpenMenu: (LibraryFolderMenu, Rect) -> Unit,
-) {
-    val anchor = remember { WindowAnchor() }
-    ToolbarButton(
-        icon = icon,
-        description = description,
-        tint = tint,
-        // item 滚出屏幕后布局坐标会分离，这时不能用它算锚点。
-        onClick = { anchor.coordinates?.takeIf { it.isAttached }?.boundsInWindow()?.let { onOpenMenu(menu, it) } },
-        onPlaced = { anchor.coordinates = it },
-    )
-}
-
-/** 操作栏按钮：热区 32dp（≥30dp），图标统一 20dp，保证同一栏内图标尺寸一致。 */
-@Composable
-private fun ToolbarButton(
-    icon: ImageVector,
-    description: String,
-    tint: Color,
-    onClick: () -> Unit,
-    onPlaced: (LayoutCoordinates) -> Unit = {},
-) {
-    Box(
-        modifier = Modifier
-            .size(32.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .onGloballyPositioned { onPlaced(it) },
-        contentAlignment = Alignment.Center,
-    ) {
-        top.yukonga.miuix.kmp.basic.Icon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = tint,
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
+/**
+ * 带下拉菜单的顶栏按钮在 LibraryChrome 里实现；这里只保留菜单内容与状态容器。
+ */

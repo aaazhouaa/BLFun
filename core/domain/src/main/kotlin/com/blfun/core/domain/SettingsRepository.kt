@@ -119,6 +119,12 @@ interface DanmakuSettings {
     var danmakuBlockColor: Boolean
     var danmakuBlockAdvanced: Boolean
     var danmakuBlockCount: Boolean
+    /** 屏蔽纯数字弹幕（默认开）。 */
+    var danmakuBlockPureNumber: Boolean
+    /** 屏蔽纯符号弹幕（默认开）。 */
+    var danmakuBlockPureSymbol: Boolean
+    /** 屏蔽纯表情弹幕（默认开）。 */
+    var danmakuBlockPureEmote: Boolean
     var danmakuKeywordFilter: Boolean
     var danmakuKeywords: Set<String>
     var hotDanmakuEnabled: Boolean

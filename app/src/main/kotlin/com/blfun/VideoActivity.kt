@@ -397,6 +397,8 @@ class VideoActivity : OneTakeExitActivity() {
         // 同理：旧视频页若还在画中画小窗里，新视频页打开时把它关掉。
         AppGraph.pictureInPicturePages.closeOthers(this)
         applyStatusBarStyle(AppGraph.settings.videoImmersiveStatusBar)
+        // 进小窗时窗口会重建一帧：底色必须一直是黑，否则会先露一帧浅色页面底。
+        applyVideoWindowBackground()
         if (android.os.Build.VERSION.SDK_INT >= 33 && !AppGraph.settings.notifAsked) {
             val granted = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED

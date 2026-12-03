@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,10 +65,13 @@ internal fun VideoCollectionSheet(
     }
     val rows = episodes.size.coerceAtLeast(1)
     val listHeight = 79.dp * rows + 8.dp * (rows - 1)
-    val contentHeight = 56.dp + listHeight + 32.dp
+    // 56dp 内置标题条（title 置空但占位）+ 自绘标题两行 ≈ 50dp + 列表 + 底部留白。
+    // 标题换行时多占的高度由可滚动的列表吸收，不把 sheet 撑高。
+    val contentHeight = 112.dp + listHeight + 32.dp
     MiuixBottomSheet(
         show = show,
-        title = "合集 · $title",
+        // 标题改到 headerContent 自绘：内置标题是居中的，长合集名换行后与右侧滚动按钮挤在一起。
+        title = null,
         onDismissRequest = onDismiss,
         sheetHeight = SheetHeight.MEDIUM,
         maxBodyHeight = minOf(contentHeight, maxBodyHeight),
@@ -81,6 +85,9 @@ internal fun VideoCollectionSheet(
                     scope.launch { listState.animateScrollToItem(currentIndex) }
                 }
             }
+        },
+        headerContent = {
+            CollectionSheetHeader(title = title, currentIndex = currentIndex)
         },
     ) { padding ->
         LazyColumn(
@@ -102,6 +109,36 @@ internal fun VideoCollectionSheet(
     }
 }
 
+/**
+ * 标题靠最左边缘、换行左对齐；独占一整行宽度，不会与右上角的滚动按钮抢位置。
+ */
+@Composable
+private fun CollectionSheetHeader(title: String, currentIndex: Int) {
+    val colors = MiuixTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+    ) {
+        Text(
+            text = "合集 · $title",
+            color = colors.onSurface,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Start,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = "当前第${currentIndex + 1}集",
+            color = colors.primary,
+            fontSize = 11.5.sp,
+            textAlign = TextAlign.Start,
+            maxLines = 1,
+        )
+    }
+}
+
 @Composable
 private fun CollectionScrollButton(icon: Int, onClick: () -> Unit) {
     Box(
@@ -111,12 +148,12 @@ private fun CollectionScrollButton(icon: Int, onClick: () -> Unit) {
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        // 与合集横栏用同一套图标尺寸，面板标题行的三个按钮不再显得细小。
-        AppGlyph(icon, MiuixTheme.colorScheme.onBackgroundVariant, size = 22.dp)
+        // 与合集横栏、列表图标同一尺寸常量，避免标题行按钮与横栏图标大小不一致。
+        AppGlyph(icon, MiuixTheme.colorScheme.onBackgroundVariant, size = CollectionIconSize)
     }
 }
 
-/** 与分 P 行同构：左边封面，右侧标题 + 序号/时长。 */
+/** 左边封面（右下角叠主题色序号），右侧标题 + 时长。 */
 @Composable
 private fun VideoCollectionSheetRow(
     episode: VideoEpisode,
@@ -140,13 +177,26 @@ private fun VideoCollectionSheetRow(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        coverSlot(
-            episode.cover,
-            Modifier
-                .width(112.dp)
-                .height(63.dp)
-                .clip(RoundedCornerShape(8.dp)),
-        )
+        Box {
+            coverSlot(
+                episode.cover,
+                Modifier
+                    .width(112.dp)
+                    .height(63.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+            )
+            // 序号只留数字、压在封面右下角，用主题色（深色下主题色已统一降到 80%）。
+            Text(
+                text = "${index + 1}",
+                color = colors.primary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+            )
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -157,16 +207,15 @@ private fun VideoCollectionSheetRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = buildString {
-                    append("第${index + 1}个")
-                    if (episode.duration > 0) append(" · ${formatDuration(episode.duration)}")
-                },
-                color = colors.onBackgroundVariant,
-                fontSize = 11.5.sp,
-                maxLines = 1,
-            )
+            if (episode.duration > 0) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = formatDuration(episode.duration),
+                    color = colors.onBackgroundVariant,
+                    fontSize = 11.5.sp,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

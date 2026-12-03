@@ -21,6 +21,8 @@ fun MorePanel(
     accentColor: Color,
     /** 顶栏快捷图标是否显示；关掉时这四项没有任何其它入口，只能回收到这里。 */
     showQuickActions: Boolean = true,
+    /** 面板之间的跳转：画质行直接复用已有的 [FullscreenPanel.Quality] 面板。 */
+    onPanelChanged: (FullscreenPanel) -> Unit = {},
 ) {
 
     Column(
@@ -36,7 +38,7 @@ fun MorePanel(
             FullscreenMoreQuickActions(actions, onClose)
             Spacer(Modifier.height(14.dp))
         }
-        FullscreenMoreSettings(playback, actions, accentColor)
+        FullscreenMoreSettings(playback, actions, accentColor, info, onPanelChanged)
         Spacer(Modifier.height(10.dp))
     }
 }
@@ -67,7 +69,10 @@ private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -
 }
 
 @Composable
-private fun FullscreenMoreSettings(playback: FullscreenPlaybackState, actions: FullscreenActions, accentColor: Color) {
+private fun FullscreenMoreSettings(
+    playback: FullscreenPlaybackState, actions: FullscreenActions, accentColor: Color,
+    info: FullscreenPlayerInfo, onPanelChanged: (FullscreenPanel) -> Unit,
+) {
     Column(modifier = Modifier.fillMaxWidth()) {
         MoreIconSwitchRow(
             label = "自动连播",
@@ -82,6 +87,14 @@ private fun FullscreenMoreSettings(playback: FullscreenPlaybackState, actions: F
             accentColor = accentColor,
             onSelect = { actions.onLoopModeChanged(it) },
         )
+        MoreIconChoiceRow(
+            label = "修改当前画质(单次生效)",
+            value = qualityMenuLabel(info.qualityLabel),
+            glyph = { QualityGlyph() },
+        ) {
+            // 复用已有画质面板：切换只改本次播放，画质偏好仍由设置页决定。
+            onPanelChanged(FullscreenPanel.Quality)
+        }
         MoreIconSwitchRow(
             label = "镜像翻转",
             accentColor = accentColor,

@@ -28,6 +28,8 @@ class VideoInteractionActions(
     val onShareClick: () -> Unit, val onOpenSpaceClick: () -> Unit,
     val onCommandFollow: () -> Unit = {}, val onCommandCoin: () -> Unit = {}, val onCommandFavorite: () -> Unit = {},
     val onToggleFolder: (Long) -> Unit, val onRequestFavorites: () -> Unit, val onAddWatchLater: () -> Unit,
+    /** 合集订阅：状态与回滚在详情层，播放器面板只负责把点击传下去。 */
+    val onToggleSeasonFav: () -> Unit = {},
 )
 class VideoNavigationActions(
     val onToggleFullscreen: () -> Unit, val onBackClick: () -> Unit, val onHomeClick: () -> Unit,

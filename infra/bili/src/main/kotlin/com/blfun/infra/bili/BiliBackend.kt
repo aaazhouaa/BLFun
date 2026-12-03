@@ -80,6 +80,8 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun related(bvid: String) = api.related(bvid)
     suspend fun seasonFavState(bvid: String, aid: Long) = api.seasonFavState(bvid, aid)
     suspend fun setSeasonFav(seasonId: Long, fav: Boolean) = api.setSeasonFav(seasonId, fav)
+    suspend fun subscribedSeasons(mid: Long, page: Int) = api.subscribedSeasons(mid, page)
+    suspend fun subscribedSeasonVideos(seasonId: Long, page: Int) = api.subscribedSeasonVideos(seasonId, page)
     suspend fun videoTags(bvid: String) = api.videoTags(bvid)
     suspend fun danmaku(cid: Long, durationSec: Int = 0) = api.danmaku(cid, durationSec)
 

@@ -16,7 +16,8 @@ internal fun currentDanmakuLayerOptions(fullscreen: Boolean): DanmakuLayerOption
     val settings = com.blfun.feature.settings.presentation.LocalSettingsBindings.current
     return DanmakuLayerOptions(DanmakuFilterOptions(settings.danmakuDedupe, settings.danmakuBlockScroll,
         settings.danmakuBlockFixed, settings.danmakuBlockColor, settings.danmakuBlockAdvanced,
-        settings.danmakuBlockCount, settings.danmakuKeywordFilter, settings.danmakuKeywords),
+        settings.danmakuBlockCount, settings.danmakuKeywordFilter, settings.danmakuKeywords,
+        settings.danmakuBlockPureNumber, settings.danmakuBlockPureSymbol, settings.danmakuBlockPureEmote),
         DanmakuLayerDrawing(settings.danmakuOpacity, settings.danmakuArea.coerceIn(0.15f, 1f),
             settings.danmakuSpeedPref.coerceAtLeast(0.1f),
             if (fullscreen) settings.danmakuScaleFullscreen else settings.danmakuScaleInline,

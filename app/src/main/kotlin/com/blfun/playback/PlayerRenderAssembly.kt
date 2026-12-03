@@ -95,6 +95,8 @@ internal fun rememberPlayerRenderPorts(
             }
             DanmakuSelectionActions(playback, presentation.fullscreenInfo.currentCid)
         },
-        inlineMore = { PlayerInlineMore(playback, media, presentation, ui, cdnSettings) },
+        inlineMore = { PlayerInlineMore(playback, media, presentation, ui, cdnSettings) { id ->
+            actions.transport.onQualitySelected(id)
+        } },
     )
 }

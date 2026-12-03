@@ -94,6 +94,14 @@ private fun HalfMoreExtraSettings(
         onToggle = settings.onSubtitlesToggle,
     )
     HalfMoreChoiceRow(
+        label = "修改当前画质(单次生效)",
+        value = state.qualityLabel,
+        glyph = { QualityGlyph(colors.onBackground) },
+    ) {
+        // 只改这一次播放的档位，画质偏好仍由设置页决定。
+        settings.onQualitySettings()
+    }
+    HalfMoreChoiceRow(
         label = "弹幕设置",
         value = "",
         glyph = { DanmakuSettingGlyph(colors.onBackground) },

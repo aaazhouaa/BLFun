@@ -349,7 +349,7 @@
           {
             "pref_name": "wifi_quality",
             "type": "dropdown",
-            "title": "无线网络默认清晰度",
+            "title": "WiFi默认画质",
             "default": 0,
             "options": [
               {
@@ -385,7 +385,7 @@
           {
             "pref_name": "cellular_quality",
             "type": "dropdown",
-            "title": "移动网络默认清晰度",
+            "title": "数据流量默认画质",
             "default": 0,
             "options": [
               {
@@ -894,7 +894,7 @@
           {
             "pref_name": "app_identity",
             "type": "app_identity",
-            "title": "BLFun",
+            "title": "轻屿",
             "storage": "none",
             "default": ""
           }

@@ -61,17 +61,24 @@ internal fun PanelHeader(title: String, onClose: () -> Unit) {
 @Composable
 internal fun PanelCard(
     title: String,
+    /** 标题右侧的补充信息（如「当前第 N 集」）；不传时保持纯标题。 */
+    titleTrailing: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = title,
-            color = Color.White.copy(alpha = 0.92f),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                color = Color.White.copy(alpha = 0.92f),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            titleTrailing?.invoke(this)
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()

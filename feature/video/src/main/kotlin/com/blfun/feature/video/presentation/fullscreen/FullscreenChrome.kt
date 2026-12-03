@@ -99,6 +99,7 @@ fun FullscreenPlayerChrome(
                 danmakuSettings = slots.danmakuSettings,
                 slots = slots,
                 showQuickActions = appearance.showQuickActions,
+                onPanelChanged = onPanelChanged,
             )
         }
     }

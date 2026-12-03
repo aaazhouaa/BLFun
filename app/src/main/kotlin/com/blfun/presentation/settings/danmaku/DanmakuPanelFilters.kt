@@ -32,6 +32,27 @@ internal fun DanmakuPanelFilters(runtime: DanmakuPanelRuntime) {
         Spacer(Modifier.height(6.dp))
         if (!runtime.liveMode) {
             DmSwitchRow(
+                title = "屏蔽纯数字弹幕",
+                description = "只有数字的弹幕会被隐藏",
+                checked = settings.danmakuBlockPureNumber,
+                onInteract = onInteract,
+            ) { settings.danmakuBlockPureNumber = it }
+
+            DmSwitchRow(
+                title = "屏蔽纯符号弹幕",
+                description = "只有标点符号的弹幕会被隐藏",
+                checked = settings.danmakuBlockPureSymbol,
+                onInteract = onInteract,
+            ) { settings.danmakuBlockPureSymbol = it }
+
+            DmSwitchRow(
+                title = "屏蔽纯表情弹幕",
+                description = "只有表情的弹幕会被隐藏",
+                checked = settings.danmakuBlockPureEmote,
+                onInteract = onInteract,
+            ) { settings.danmakuBlockPureEmote = it }
+
+            DmSwitchRow(
                 title = "重复弹幕隐藏",
                 description = "大量内容相同的弹幕会被隐藏",
                 checked = settings.danmakuDedupe,

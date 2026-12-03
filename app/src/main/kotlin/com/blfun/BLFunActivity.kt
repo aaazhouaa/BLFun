@@ -45,6 +45,17 @@ abstract class BLFunActivity : ComponentActivity() {
     }
 
     /**
+     * 视频页专用：窗口底色恒为黑。
+     *
+     * 进入系统小窗时 Activity 的窗口会被重建一次，Compose 还没画出内容的那一帧露的就是这层底色。
+     * 用页面色板铺底时（浅色主题接近白），转场看起来就是「先白一下再正常」。
+     * 视频页无论页面主题如何，画面周围都是黑，窗口只需跟着播放器走。
+     */
+    protected fun applyVideoWindowBackground() {
+        window.setBackgroundDrawable(ColorDrawable(Color.BLACK))
+    }
+
+    /**
      * 系统栏统一入口：透明底色 + 图标明暗跟页面底色走。
      *
      * `enableEdgeToEdge()` 默认按**系统**深浅决定图标明暗，而 App 内可以强制深色/浅色。
