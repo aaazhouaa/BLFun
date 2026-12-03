@@ -86,7 +86,7 @@ private class VideoPlayerGestureBindings(
     private fun seekByTapBurst(zone: PlayerTapZone, count: Int) {
         val snapshot = playback.refresh()
         if (snapshot.durationMs <= 0L) return
-        val forward = zone == PlayerTapZone.Left
+        val forward = zone.seeksForward()
         playback.seekTo(tapSeekTargetMs(snapshot.positionMs, snapshot.durationMs, forward, count))
         ui.tapSeekTip.value = TapSeekTip(
             forward = forward,

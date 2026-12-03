@@ -144,6 +144,11 @@ class PlayerGestureSessionTest {
         assertEquals(PlayerTapZone.Right, playerTapZone(701f, 1000f))
     }
 
+    @Test fun leftZoneRewindsAndRightZoneSeeksForward() {
+        assertFalse(PlayerTapZone.Left.seeksForward())
+        assertTrue(PlayerTapZone.Right.seeksForward())
+    }
+
     @Test fun tapSeekAccumulatesTenSecondsPerTapAndClamps() {
         assertEquals(20_000L, tapSeekTargetMs(10_000L, 60_000L, true, 2))
         assertEquals(30_000L, tapSeekTargetMs(10_000L, 60_000L, true, 3))

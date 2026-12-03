@@ -15,7 +15,7 @@ internal class PlayerTapStateHolder {
     var burstCount = 0
 }
 
-/** 左右 30% 的点击区用于快退/快进，中间 40% 保留双击播放/暂停。 */
+/** 左 30% 点击区用于快退，右 30% 用于快进，中间 40% 保留双击播放/暂停。 */
 internal enum class PlayerTapZone { Left, Center, Right }
 
 internal fun playerTapZone(x: Float, width: Float): PlayerTapZone = when {
@@ -25,6 +25,8 @@ internal fun playerTapZone(x: Float, width: Float): PlayerTapZone = when {
 }
 
 internal const val TAP_SEEK_STEP_MS = 10_000L
+
+internal fun PlayerTapZone.seeksForward(): Boolean = this == PlayerTapZone.Right
 
 /** [taps] 是这一串连击里的总点击次数，第一次双击对应 10 秒，之后每多一次再加 10 秒。 */
 internal fun tapSeekTargetMs(positionMs: Long, durationMs: Long, forward: Boolean, taps: Int): Long {
