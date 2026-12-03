@@ -147,6 +147,8 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun followings() = api.followings()
     suspend fun subtitles(aid: Long, cid: Long) = api.subtitles(aid, cid)
     suspend fun subtitleCues(url: String) = api.subtitleCues(url)
+    suspend fun dynamicUpdateBaseline() = api.dynamicUpdateBaseline()
+    suspend fun dynamicUpdateCount(baseline: String) = api.dynamicUpdateCount(baseline)
     suspend fun dynamics() = api.dynamics()
     override suspend fun dynamicPage(type: String, offset: String, hostMid: Long?) = api.dynamicPage(type, offset, hostMid)
     override suspend fun dynamicPortal() = api.dynamicPortal()

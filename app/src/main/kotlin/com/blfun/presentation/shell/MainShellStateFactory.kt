@@ -48,6 +48,11 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     // 再次点击当前底栏项 → 触发该页刷新
     val appScope = rememberCoroutineScope()
     val unreadMessageCount = rememberMainMessageBadge(AppGraph.session.identity)
+    val dynamicSelected =
+        destinations.getOrNull(tabPagerState.settledPage)?.key == "dynamics"
+    val unreadDynamicCount = if (AppGraph.settings.dynamicUpdateReminder) {
+        rememberDynamicBadge(AppGraph.session.identity, dynamicSelected)
+    } else 0
 
     LaunchedEffect(Unit) {
         AppGraph.refreshSession()
@@ -92,6 +97,9 @@ internal fun rememberMainShellState(background: Color): MainShellState {
             selectedIcon = rememberAntialiasedIconPainter(rememberVectorPainter(destination.icon)),
             unselectedIcon = rememberAntialiasedIconPainter(rememberVectorPainter(destination.icon)),
             iconScale = if (destination.key == "home") 0.95f else 1f,
+            badge = if (destination.key == "dynamics" && unreadDynamicCount > 0) {
+                if (unreadDynamicCount > 99) "99+" else unreadDynamicCount.toString()
+            } else null,
         )
     }
 

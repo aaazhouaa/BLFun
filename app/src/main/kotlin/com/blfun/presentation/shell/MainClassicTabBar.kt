@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
@@ -70,12 +71,20 @@ internal fun ClassicTabBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 ) {
-                    Icon(
-                        painter = if (selected) item.selectedIcon else item.unselectedIcon,
-                        contentDescription = item.label,
-                        tint = if (selected) selectedContentColor else colors.onBackgroundVariant,
-                        modifier = Modifier.size(24.dp),
-                    )
+                    Box {
+                        Icon(
+                            painter = if (selected) item.selectedIcon else item.unselectedIcon,
+                            contentDescription = item.label,
+                            tint = if (selected) selectedContentColor else colors.onBackgroundVariant,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        Box(Modifier.matchParentSize()) {
+                            com.aritxonly.teak.common.navigation.AnimatedFloatingTabBadge(
+                                item.badge,
+                                Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-3).dp),
+                            )
+                        }
+                    }
                     androidx.compose.foundation.layout.Spacer(Modifier.height(2.dp))
                     Text(
                         text = item.label,

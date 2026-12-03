@@ -21,6 +21,8 @@ interface AppearanceSettings {
     var dynamicFeedTabs: Set<String>
     /** 动态页顶部 Tab 的顺序。 */
     var dynamicFeedTabOrder: List<String>
+    /** 动态页有新内容时在底栏显示未读数。 */
+    var dynamicUpdateReminder: Boolean
     var homeCardStyle: Int
     /** 首页大卡自动播放：只在大卡样式下生效，默认关闭（避免首页一进来就耗流量）。 */
     var homeLargeAutoPlay: Boolean
