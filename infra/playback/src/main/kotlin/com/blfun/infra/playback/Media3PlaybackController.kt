@@ -12,6 +12,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.VideoSize
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -226,11 +227,11 @@ class Media3PlaybackController(
         refresh()
     }
 
-    private fun dataSource(source: PlaybackSource): DefaultDataSource.Factory {
+    private fun dataSource(source: PlaybackSource): DataSource.Factory {
         val http = DefaultHttpDataSource.Factory()
             .setConnectTimeoutMs(15_000).setReadTimeoutMs(30_000)
             .setUserAgent(source.userAgent).setDefaultRequestProperties(source.headers)
-        return DefaultDataSource.Factory(appContext, http)
+        return PlaybackReplayCache.wrap(appContext, DefaultDataSource.Factory(appContext, http))
     }
 
     fun attachVideoOutput(output: Media3VideoHandoffOutput) {
@@ -243,7 +244,7 @@ class Media3PlaybackController(
         if (!released) videoHandoff.setEnabled(enabled)
     }
 
-    private fun createProgressiveMediaSource(source: PlaybackSource, data: DefaultDataSource.Factory): MediaSource {
+    private fun createProgressiveMediaSource(source: PlaybackSource, data: DataSource.Factory): MediaSource {
         val video: MediaSource = ProgressiveMediaSource.Factory(data).createMediaSource(MediaItem.fromUri(source.videoUrl))
         val audioUrl = source.audioUrl
         return if (audioUrl.isNullOrBlank()) video else MergingMediaSource(video,
