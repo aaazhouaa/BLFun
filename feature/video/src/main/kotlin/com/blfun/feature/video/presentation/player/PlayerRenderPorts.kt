@@ -32,6 +32,7 @@ class PlayerRenderPorts(
     val picture: VideoPictureSettings,
     val surface: PlayerSurfaceSlots,
     val buffering: @Composable (Modifier) -> Unit,
+    val seekThumbnail: @Composable (Long, Modifier) -> Boolean,
     val cover: @Composable (String, Modifier) -> Unit,
     val inlineAppearance: () -> InlinePlayerAppearance,
     val fullscreenVisuals: @Composable () -> PlayerFullscreenVisuals,

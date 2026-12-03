@@ -57,7 +57,7 @@ fun VideoPlayerLayout(
         // 换 CDN 和清晰度仍由播放器保留上一帧。
 
         PlayerStatusOverlays(
-            ui, fullscreen, durationMs, ports.picture.playIcon, ports.buffering,
+            ui, fullscreen, durationMs, ports.picture.playIcon, ports.buffering, ports.seekThumbnail,
         )
 
         BindPlayerOverlayBackHandling(ui, fullscreen)

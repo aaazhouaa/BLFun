@@ -72,6 +72,9 @@ internal fun rememberPlayerRenderPorts(
         ),
         surface = rememberPlayerSurfaceSlots(),
         buffering = { modifier -> TvBuffering(modifier = modifier, tvSize = 26.4.dp) },
+        seekThumbnail = { position, modifier ->
+            PlayerSeekThumbnail(media.bvid, presentation.fullscreenInfo.currentCid, position, modifier)
+        },
         cover = { cover, modifier -> InlinePlayerCover(cover, modifier) },
         inlineAppearance = ::inlinePlayerAppearance,
         fullscreenVisuals = {

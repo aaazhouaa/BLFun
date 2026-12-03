@@ -3,9 +3,14 @@ package com.blfun.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -15,6 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.shapes.Capsule
@@ -26,6 +35,7 @@ fun BoxScope.PlayerStatusOverlays(
     durationMs: Long,
     playIcon: Int,
     buffering: @Composable (Modifier) -> Unit,
+    seekThumbnail: @Composable (Long, Modifier) -> Boolean,
 ) {
     val showBuffering by ui.showBuffering
     // 超过 1.5s 仍缓冲才显示小电视；首帧前的封面由页面组装层显示。
@@ -38,7 +48,7 @@ fun BoxScope.PlayerStatusOverlays(
     // 播放结束后不再压暗画面、也不再显示「播放完成 / 重新播放」：末帧保持原样，
     // 重播由双击、播放键或媒体键触发（Media3PlaybackController.play() 自带回 0 分支）。
     PlayerBoostOverlay(ui, fullscreen, playIcon)
-    PlayerGestureTips(ui, durationMs)
+    PlayerGestureTips(ui, fullscreen, durationMs, seekThumbnail)
 }
 
 @Composable
@@ -74,7 +84,12 @@ private fun BoxScope.PlayerBoostOverlay(ui: VideoPlayerUiStateHolder, fullscreen
 }
 
 @Composable
-private fun BoxScope.PlayerGestureTips(ui: VideoPlayerUiStateHolder, durationMs: Long) {
+private fun BoxScope.PlayerGestureTips(
+    ui: VideoPlayerUiStateHolder,
+    fullscreen: Boolean,
+    durationMs: Long,
+    seekThumbnail: @Composable (Long, Modifier) -> Boolean,
+) {
     val brightnessTip by ui.brightnessTip
     val volumeTip by ui.volumeTip
     val seekPreviewMs by ui.seekPreviewMs
@@ -94,13 +109,41 @@ private fun BoxScope.PlayerGestureTips(ui: VideoPlayerUiStateHolder, durationMs:
         )
     }
     if (seekPreviewMs >= 0L) {
-        GestureTip(
-            label = "${formatPlayTime(seekPreviewMs)} / ${formatPlayTime(durationMs)}",
-            hint = if (seekCancelArmed) "松手取消" else null,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 24.dp),
-        )
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            val width = minOf(
+                maxWidth * if (fullscreen) 0.23f else 0.35f,
+                maxHeight * 0.68f,
+                236.dp,
+            )
+            val height = width * (9f / 16f)
+            // 取不到 clips 缩略图时退回原来的文字胶囊，不挡住手势反馈。
+            if (seekThumbnail(seekPreviewMs, Modifier.size(width, height))) {
+                Text(
+                    text = "${formatPlayTime(seekPreviewMs)} / ${formatPlayTime(durationMs)}",
+                    modifier = Modifier.offset(y = height / 2 + 10.dp),
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    style = TextStyle(
+                        shadow = Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 2f), 4f),
+                    ),
+                )
+                if (seekCancelArmed) {
+                    Text(
+                        text = "松手取消",
+                        modifier = Modifier.offset(y = height / 2 + 30.dp),
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 10.5.sp,
+                    )
+                }
+            } else {
+                GestureTip(
+                    label = "${formatPlayTime(seekPreviewMs)} / ${formatPlayTime(durationMs)}",
+                    hint = if (seekCancelArmed) "松手取消" else null,
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
+            }
+        }
     }
 
 }
