@@ -62,9 +62,9 @@ private fun handlePlayerLifecycleEvent(
                     val current = playback.refresh()
                     if (!current.ended) playback.play()
                 }
-            } else {
-                page.setPendingResume(null)
             }
+            // 已经处于暂停（如进主页前手动 pauseAll 登记过续播）时，不要清空已有的 pendingResume；
+            // 否则返回页面时续播意图被抹掉，视频不会自动继续播放。
         }
         androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
             val tick = playback.refresh()
@@ -77,8 +77,6 @@ private fun handlePlayerLifecycleEvent(
                         val current = playback.refresh()
                         if (!current.ended) playback.play()
                     }
-                } else {
-                    page.setPendingResume(null)
                 }
                 playback.pause()
             } else {
@@ -87,8 +85,6 @@ private fun handlePlayerLifecycleEvent(
                         val current = playback.refresh()
                         if (!current.ended && current.playWhenReady) playback.play()
                     }
-                } else {
-                    page.setPendingResume(null)
                 }
             }
         }

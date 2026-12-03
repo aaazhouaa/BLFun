@@ -106,7 +106,9 @@ data class DanmakuRenderConfig(
     val bottomMarginPx: Float = 0f,
     val pinnedDurationMs: Long = 4_000L,
     val playSpeedPercent: Int = 100,
-    val maskEnabled: Boolean = false
+    val maskEnabled: Boolean = false,
+    /** UP 主徽章底色（主题色）；null 时回落到引擎内置的粉色。 */
+    val upBadgeColor: Int? = null
 )
 
 data class DanmakuEngineDiagnostics(

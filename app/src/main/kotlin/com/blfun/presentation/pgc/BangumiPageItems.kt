@@ -212,7 +212,8 @@ private fun bangumiBadgeColor(text: String): Color = when {
  * 动态卡能拿到具体 EP 时一定要把 ep_id 带上，否则详情页只能回退到用户续看/第一集。
  */
 internal fun openBangumi(context: android.content.Context, seasonId: Long, epId: Long = 0L) {
-    if (seasonId <= 0L) return
+    // 番剧链接可能只带 ep 号（seasonId = 0），此时仍可凭 epId 进详情页、由详情解析季号。
+    if (seasonId <= 0L && epId <= 0L) return
     // 快照只用来占位入口标识；标题/封面/剧集在详情返回后替换。
     val snapshot = com.blfun.core.model.video.VideoItem(
         bvid = "",

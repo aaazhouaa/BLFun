@@ -31,6 +31,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.foundation.clickable
 
 @Composable
 private fun rememberCachedAvatarModel(mid: Long, face: String): Any {
@@ -56,10 +57,17 @@ internal fun SpaceProfileAvatar(
     val colors = MiuixTheme.colorScheme
     val profile = content.snapshot.profile.space?.profile
     val avatarModel = rememberCachedAvatarModel(content.mid, profile?.face.orEmpty())
+    val photoViewer = com.blfun.ui.LocalPhotoViewer.current
+    // 大图用不带尺寸后缀的原图：profile.face 可能是 @160w 小尺寸，放大后会糊。
+    val faceUrl = profile?.face.orEmpty().substringBefore("@")
     Box(
         modifier = Modifier
             .offset(y = (-38).dp)
             .size(96.dp)
+            // 点开头像查看大图；SpaceActivity 已包 PhotoViewerRoot，可直接进查看器。
+            .clickable(interactionSource = null, indication = null) {
+                if (faceUrl.isNotBlank()) photoViewer.open(listOf(faceUrl), 0)
+            }
             // 描边画在外侧，头像缩到 86dp：外径仍是原来的 96dp。
             .drawBehind {
                 drawCircle(

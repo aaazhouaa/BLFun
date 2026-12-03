@@ -146,3 +146,25 @@ fun navigateToLiveRoom(context: Context, roomId: Long = 0L) {
     context.startActivity(Intent(context, LiveRoomActivity::class.java)
         .putExtra(LiveRoomActivity.EXTRA_ROOM_ID, roomId))
 }
+
+/**
+ * 正文里点击链接的统一入口：站内链接走 App 内跳转，站外链接用外部浏览器打开。
+ *
+ * 之前所有链接都直接交给系统浏览器，点站内视频、主页、直播也会跳出去。
+ */
+fun openBiliOrExternal(context: Context, url: String) {
+    val target = com.blfun.core.domain.biliInternalLink(url)
+    if (target != null) {
+        when (target) {
+            is com.blfun.core.domain.BiliInternalLink.Video -> navigateToVideoByBvid(context, target.bvid)
+            is com.blfun.core.domain.BiliInternalLink.Space -> navigateToSpace(context, target.mid)
+            is com.blfun.core.domain.BiliInternalLink.Live -> navigateToLiveRoom(context, target.roomId)
+            is com.blfun.core.domain.BiliInternalLink.Bangumi ->
+                com.blfun.presentation.pgc.openBangumi(context, target.seasonId, target.epId)
+        }
+        return
+    }
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+    }.onFailure { context.showToast("无法打开链接") }
+}

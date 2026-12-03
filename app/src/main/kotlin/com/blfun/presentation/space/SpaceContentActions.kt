@@ -36,8 +36,9 @@ internal class SpaceContentActions(runtime: SpaceScreenRuntime, private val cont
     }
 
     fun follow() {
-        if (isSelf) context.showToast("编辑资料暂未接入")
-        else if (!loggedIn) context.showToast("请先登录")
+        if (isSelf) {
+            context.startActivity(android.content.Intent(context, com.blfun.EditProfileActivity::class.java))
+        } else if (!loggedIn) context.showToast("请先登录")
         else if (!followBusy) scope.launch { controller.toggleFollow()?.let { context.showToast(it) } }
     }
 }

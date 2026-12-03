@@ -68,8 +68,9 @@ internal class SpaceStateHolder(
         }
     }
 
-    suspend fun load(isSelf: Boolean, loggedIn: Boolean) {
-        if (!active || bootstrapping) return
+    suspend fun load(isSelf: Boolean, loggedIn: Boolean, force: Boolean = false) {
+        // force：资料刚被编辑过，即使上一轮还在跑也要重新拉，否则返回空间页仍是旧资料。
+        if (!active || (bootstrapping && !force)) return
         bootstrapping = true
         mutable.update { it.copy(profile = it.profile.copy(loading = it.profile.space == null, error = null)) }
         try {

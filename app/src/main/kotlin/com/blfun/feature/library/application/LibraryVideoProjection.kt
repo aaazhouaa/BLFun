@@ -51,7 +51,10 @@ internal fun HistoryItem.historyCoverBadge(): String {
         else -> progress.coerceAtMost(duration)
     }
     val progressText = "${formatDuration(watched)}/${formatDuration(duration)}"
-    return if (part > 0) "P$part · $progressText" else progressText
+    // 只有真的是多 P 才带序号：partCount > 1（已知多 P，含在 P1 时）或 part > 1（当前已是第二 P 及以后）。
+    // 单 P（partCount == 1）不再显示别扭的「P1 ·」。
+    val multiPart = partCount > 1 || part > 1
+    return if (part > 0 && multiPart) "P$part · $progressText" else progressText
 }
 
 /**

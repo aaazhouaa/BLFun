@@ -55,6 +55,9 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun pgcSeason(seasonId: Long) = api.pgcSeason(seasonId)
     suspend fun pgcVideoDetail(epId: Long, seasonId: Long = 0L) = api.pgcVideoDetail(epId, seasonId)
     suspend fun nav() = api.nav()
+    suspend fun myInfo() = api.myInfo()
+    suspend fun updateProfile(field: com.blfun.core.model.user.ProfileField, value: String) = api.updateProfile(field, value)
+    suspend fun updateAvatar(uri: android.net.Uri) = api.updateAvatar(uri)
     suspend fun qrGenerate() = api.qrGenerate()
     suspend fun qrPoll(key: String) = api.qrPoll(key)
     /** 密码 / 短信登录仓储入口：实现在 CredentialsLoginApi.kt。 */

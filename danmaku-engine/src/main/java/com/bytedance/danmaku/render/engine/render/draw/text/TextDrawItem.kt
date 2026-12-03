@@ -128,7 +128,7 @@ open class TextDrawItem: DrawItem<TextData>() {
             )
         }
         if (upBadgeAdvance > 0f) {
-            drawUpBadge(canvas)
+            drawUpBadge(canvas, config)
         }
         drawText(canvas, mTextPaint, config)
         drawUnderline(canvas, mTextPaint, mUnderlinePaint, config)
@@ -151,12 +151,13 @@ open class TextDrawItem: DrawItem<TextData>() {
         return badgeTextWidth + badgeHeight + UP_BADGE_TEXT_GAP_RATIO * textHeight
     }
 
-    private fun drawUpBadge(canvas: Canvas) {
+    private fun drawUpBadge(canvas: Canvas, config: DanmakuConfig) {
         val badgeHeight = upBadgeHeight
         if (badgeHeight <= 0f) return
         // 徽章与文字在行内垂直居中
         val badgeTop = y + (height - badgeHeight) / 2f
-        mUpBadgePaint.color = UP_BADGE_COLOR
+        // 底色走主题色（浅/深色由 App 层传入，深色已压暗 80%），未配置时回落到内置粉色。
+        mUpBadgePaint.color = config.text.upBadgeColor
         mUpBadgeRect.set(x, badgeTop, x + upBadgeWidth, badgeTop + badgeHeight)
         canvas.drawRoundRect(mUpBadgeRect, badgeHeight * 0.22f, badgeHeight * 0.22f, mUpBadgePaint)
         mUpBadgePaint.color = UP_BADGE_TEXT_COLOR
@@ -253,12 +254,12 @@ open class TextDrawItem: DrawItem<TextData>() {
             0xFF8A9FFF.toInt(),
         )
 
-        // UP 主徽章（对齐 B 站官方的粉色徽章样式），随弹幕字号等比缩放。
+        // UP 主徽章（底色取主题色，随弹幕字号等比缩放）。
         const val UP_BADGE_TEXT = "UP"
-        const val UP_BADGE_COLOR = 0xFFFB7299.toInt()
         const val UP_BADGE_TEXT_COLOR = 0xFFFFFFFF.toInt()
-        const val UP_BADGE_HEIGHT_RATIO = 0.42f
-        const val UP_BADGE_TEXT_RATIO = 0.62f
+        // 徽章框高度对齐弹幕字体大小（原 0.42 偏小），UP 字号同步放大一点。
+        const val UP_BADGE_HEIGHT_RATIO = 0.85f
+        const val UP_BADGE_TEXT_RATIO = 0.68f
         const val UP_BADGE_H_PADDING_RATIO = 0.28f
         const val UP_BADGE_TEXT_GAP_RATIO = 0.14f
     }

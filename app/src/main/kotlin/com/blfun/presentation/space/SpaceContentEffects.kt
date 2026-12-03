@@ -3,6 +3,8 @@ package com.blfun
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
@@ -25,6 +27,14 @@ internal fun SpaceContentEffects(
             val dynamics = controller.state.value.dynamics
             com.blfun.data.LogCollector.record("SPACE",
                 "dynamics mid=${content.mid} count=${dynamics.items.size} end=${dynamics.end} error=${dynamics.error}")
+        }
+    }
+    // 编辑资料成功后会递增信号：自己的主页立即重拉资料，不再需要退出重进。
+    if (isSelf) {
+        val revision by com.blfun.AppGraph.profileChanges.collectAsState()
+        LaunchedEffect(controller, revision) {
+            if (revision <= 0L) return@LaunchedEffect
+            controller.load(isSelf, loggedIn, force = true)
         }
     }
     LaunchedEffect(controller, snapshot.profile.settled, profile) {

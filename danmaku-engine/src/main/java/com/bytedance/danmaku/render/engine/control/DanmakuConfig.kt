@@ -46,6 +46,7 @@ class DanmakuConfig : AbsConfig() {
         const val TYPE_TEXT_STROKE_WIDTH = 1203
         const val TYPE_TEXT_STROKE_COLOR = 1204
         const val TYPE_TEXT_INCLUDE_FONT_PADDING = 1205
+        const val TYPE_TEXT_UP_BADGE_COLOR = 1206
 
         const val TYPE_UNDERLINE_WIDTH = 1300
         const val TYPE_UNDERLINE_COLOR = 1301
@@ -287,6 +288,15 @@ class DanmakuConfig : AbsConfig() {
             set(value) {
                 field = value
                 config.notifyConfigChanged(TYPE_TEXT_INCLUDE_FONT_PADDING)
+            }
+
+        /**
+         * UP 主徽章底色（主题色）。默认 B 站官方粉色，浅色/深色主题会覆盖成主题色。
+         */
+        var upBadgeColor = Color.parseColor("#FB7299")
+            set(value) {
+                field = value
+                config.notifyConfigChanged(TYPE_TEXT_UP_BADGE_COLOR)
             }
     }
 

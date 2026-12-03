@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import coil.compose.AsyncImage
 import com.blfun.BrandPink
 import com.blfun.R
@@ -42,11 +41,10 @@ internal fun rememberVideoMetadataAssembly(): VideoMetadataAssembly {
             links = { text, linkColor ->
                 val titles = rememberBiliLinkTitles(text)
                 val linkContext = LocalContext.current
-                val uriHandler = LocalUriHandler.current
                 VideoDescriptionLinks(titles) { segment ->
                     linkifyText(segment, linkColor, titles,
                         onOpenVideo = { navigateToVideoByBvid(linkContext, it) },
-                        onOpen = { uriHandler.openUri(it) })
+                        onOpen = { com.blfun.openBiliOrExternal(linkContext, it) })
                 }
             },
             copyDescription = { text ->

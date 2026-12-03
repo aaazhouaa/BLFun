@@ -69,7 +69,9 @@ internal fun CommentRow(
             )
             .padding(
                 horizontal = if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) 6.dp else 12.dp,
-                vertical = 6.dp,
+                // 竖直内边距 6dp → 4dp：相邻两条净空从 12dp 收到 8dp，同屏多出 1~2 条，
+                // 对齐 PiliPlus 更紧凑的密度；水平与其他间距不动。
+                vertical = 4.dp,
             ),
     ) {
         CommentRowBody(item, disliked, liked, like, bounds, actions, menuState, footerLeading)

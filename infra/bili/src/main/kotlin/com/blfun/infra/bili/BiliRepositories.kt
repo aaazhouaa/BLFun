@@ -54,11 +54,17 @@ class BiliAccountRepository(
     private val createQr: suspend () -> QrLogin,
     private val queryQr: suspend (String) -> QrPoll,
     private val clearSession: () -> Unit,
+    private val loadMyInfo: suspend () -> AccountMyInfo = { throw UnsupportedOperationException("未配置账号资料") },
+    private val submitProfile: suspend (ProfileField, String) -> AccountMyInfo = { _, _ -> throw UnsupportedOperationException("未配置资料修改") },
+    private val submitAvatar: suspend (String) -> String = { throw UnsupportedOperationException("未配置头像上传") },
 ) : AccountRepository {
     override suspend fun profile() = biliOutcome { loadProfile() }
     override suspend fun generateQr() = biliOutcome { createQr() }
     override suspend fun pollQr(key: String) = biliOutcome { queryQr(key) }
     override fun logout() = clearSession()
+    override suspend fun myInfo() = biliOutcome { loadMyInfo() }
+    override suspend fun updateProfile(field: ProfileField, value: String) = biliOutcome { submitProfile(field, value) }
+    override suspend fun updateAvatar(uri: String) = biliOutcome { submitAvatar(uri) }
 }
 
 internal suspend fun <T> biliOutcome(block: suspend () -> T): Outcome<T> = try {

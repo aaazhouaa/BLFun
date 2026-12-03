@@ -21,7 +21,7 @@ internal fun CommentRowFooter(
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // 楼中楼的「查看对话」贴在行首（左侧），点赞点踩仍靠右。
+            // 楼中楼的「查看对话」贴在行首（左侧），点赞点踩靠右。
             if (leading != null) {
                 leading()
                 Spacer(Modifier.width(12.dp))
@@ -38,9 +38,8 @@ internal fun CommentRowFooter(
             CommentRowDislike(disliked, actions.onDislike)
         }
         // 带「查看对话」的回复行：末梢是 12sp 文字链接，不是 16dp 图标。
-        // 文字底离 footer 底还有 2dp → 到下一行只有 2+6+6 = 14dp，比普通回复的 34dp 少 20dp；
-        // 再算上普通评论那 34dp 里 16dp 是图标本体、文字链接更轻，这里给到 28dp：
-        // 2+28+6+6 = 42dp，与灰框那条同一标准。
-        if (leading != null) Spacer(Modifier.height(28.dp))
+        // 行竖直内边距已由 6dp 收到 4dp，这里同步收紧补偿值，保持与普通回复的末梢对齐：
+        // 2 + 26 + 4 + 4 = 36dp，与整体收紧后的行距一致。
+        if (leading != null) Spacer(Modifier.height(26.dp))
     }
 }

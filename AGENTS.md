@@ -17,7 +17,7 @@
 ## 1. 项目是什么
 
 - **BLFun**：第三方哔哩哔哩 Android 客户端（非官方，仅学习研究）。
-- **包名**：`com.blfun`（debug 构建会自动加 `.debug` 后缀，两者可共存）。
+- **包名**：`app.islet.client`（debug 构建会自动加 `.debug` 后缀，即 `app.islet.client.debug`，两者可共存）。代码 namespace 是 `com.blfun`。
 - **技术栈**：Kotlin 2.4.21 + Jetpack Compose 1.13.0-rc01 + Miuix 0.9.5-rc01（HyperOS 风格组件库）+ OkHttp + Media3/ExoPlayer + Coil。
 - **系统要求**：`minSdk 33` / `compileSdk 37` / JDK 21。
 - **界面语言**：简体中文，文案直接写在 Kotlin 里（**历史现状，暂不引入 `strings.xml`**，见 §5）。
@@ -38,7 +38,7 @@ gradlew.bat :danmaku-engine:test
 
 1. 本项目用**本地 Miuix 源码**参与 composite build。源码固定在上游 `bc1024d78a154f5167efff262ae5ed66264c481e`（0.9.5 线，AGP 9.5.3 / Kotlin 2.4.21 / Compose 1.13.0-rc01），放在 `../miuix-src/miuix-bc1024d78a154f5167efff262ae5ed66264c481e`，或用环境变量 `MIUIX_SOURCE` 指定。也可运行 `python3 tools/setup-miuix.py` 准备 `.local/` 下的固定快照；找不到时回退到 Maven 依赖，但**版本必须对齐**（AGP 9.5.3 不能和别的 AGP 混用）。composite build 不继承主工程的 `local.properties`，快照目录需要单独的 `sdk.dir`，`setup-miuix.py` 会按 `ANDROID_HOME` / 根工程 `local.properties` 自动写入。
 2. 每次构建会把时间戳写进 `BuildConfig.BUILD_STAMP` 和 `versionName`，所以**每次构建产物的版本号都不同**，这是故意的，别当 bug 修。
-3. 可以用 `-Ppkg=com.example.app` 覆盖包名做实验，不加时 debug 包名是 `com.blfun.debug`。
+3. 可以用 `-Ppkg=com.example.app` 覆盖包名做实验，不加时 debug 包名是 `app.islet.client.debug`。
 
 ---
 
@@ -194,7 +194,7 @@ infra:playback         ExoPlayer 适配、后台播放 Service、媒体通知、
 | Miuix 版本锁 | composite build 不能混 AGP 版本，升级 Miuix 要同时对齐 AGP / Kotlin / Compose |
 | 主界面限帧 | `MainActivity` 按设置把窗口钉在固定刷新率（默认 120Hz，可选 60/自适应；自适应 = 0）。底栏玻璃每帧要录整屏，**别删这段**，否则会掉帧 |
 | `BUILD_STAMP` | 每次构建都变，导致 `versionName` 变化。是特性，不是 bug |
-| debug 包名 | 自动加 `.debug` 后缀；`-Ppkg=` 会覆盖并**取消**该后缀 |
+| debug 包名 | 自动加 `.debug` 后缀（`app.islet.client` → `app.islet.client.debug`）；`-Ppkg=` 会覆盖并**取消**该后缀 |
 | `minSdk 33` | 不要加降级兼容代码；也不要用 34+ 才有的 API 而不做版本判断 |
 | `FreezeWatchdog` | 只在 debug 启动（`AppGraph.init`）。别在 release 打开 |
 | `LogCollector` | release 不初始化、不写文件；只有 debug 有崩溃记录 |

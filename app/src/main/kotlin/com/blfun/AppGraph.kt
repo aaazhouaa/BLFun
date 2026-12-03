@@ -96,7 +96,11 @@ object AppGraph {
     /** 登录态：MainActivity 与 LoginActivity 共享，登录成功直接写这里。 */
     internal val mainTabRequests get() = checkNotNull(container) { "AppGraph 尚未初始化" }.mainTabRequests
     val session get() = checkNotNull(container) { "AppGraph 尚未初始化" }.session
+    internal val accountRepository get() = checkNotNull(container) { "AppGraph 尚未初始化" }.accountRepository
     internal suspend fun refreshSession() = checkNotNull(container) { "AppGraph 尚未初始化" }.sessionController.refresh()
+    /** 编辑资料成功：刷新会话（「我的」/顶栏）并通知空间页重拉资料。 */
+    internal fun notifyProfileChanged() = checkNotNull(container) { "AppGraph 尚未初始化" }.notifyProfileChanged()
+    internal val profileChanges get() = checkNotNull(container) { "AppGraph 尚未初始化" }.profileChanges
     internal fun logout() = checkNotNull(container) { "AppGraph 尚未初始化" }.sessionController.logout()
 
     @Synchronized

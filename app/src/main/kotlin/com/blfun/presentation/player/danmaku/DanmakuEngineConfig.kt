@@ -8,6 +8,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.purebilibili.danmaku.engine.DanmakuRenderConfig
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 
 internal const val BASE_TRAVEL_MS = 8_500f
@@ -33,6 +36,21 @@ internal fun danmakuEngineConfig(drawing: DanmakuLayerDrawing, viewSize: IntSize
     val bottomMarginPx = with(density) {
         (64.dp + if (subtitleGuard) 22.dp else 0.dp).toPx()
     }
+    // UP 自弹幕徽章取主题色；深色模式下把底色调暗 80%（保留品牌色相，不再刺眼）。
+    val upBadgeColor = MiuixTheme.colorScheme.primary.let { primary ->
+        val dark = MiuixTheme.colorScheme.background.luminance() < 0.5f
+        val argb = primary.toArgb()
+        if (dark) {
+            val f = 0.2f
+            val a = android.graphics.Color.alpha(argb)
+            val r = (android.graphics.Color.red(argb) * f).toInt()
+            val g = (android.graphics.Color.green(argb) * f).toInt()
+            val b = (android.graphics.Color.blue(argb) * f).toInt()
+            android.graphics.Color.argb(a, r, g, b)
+        } else {
+            argb
+        }
+    }
     return DanmakuRenderConfig(
         alpha = 255,
         textSizePx = baseTextPx,
@@ -53,6 +71,7 @@ internal fun danmakuEngineConfig(drawing: DanmakuLayerDrawing, viewSize: IntSize
         pinnedDurationMs = FIXED_SHOW_MS,
         playSpeedPercent = 100,
         maskEnabled = portraitGuard,
+        upBadgeColor = upBadgeColor,
     )
 
 }

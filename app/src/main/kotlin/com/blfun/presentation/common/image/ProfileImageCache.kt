@@ -29,6 +29,11 @@ internal class ProfileImageCache(context: Context) {
     suspend fun saveAvatar(mid: Long, bitmap: Bitmap) =
         write(avatarFile(mid), bitmap, Bitmap.CompressFormat.PNG, 100)
 
+    /** 资料变更后丢掉旧头像缓存，下一次进入空间页重新拉取。 */
+    fun invalidateAvatar(mid: Long) {
+        runCatching { avatarFile(mid).delete() }
+    }
+
     suspend fun loadBanner(mid: Long): Bitmap? = read(bannerFile(mid))
 
     /** 缓存是否还足够新；太旧的缓存不再阻止默认图覆盖，避免用户换回默认头图后永远显示旧图。 */

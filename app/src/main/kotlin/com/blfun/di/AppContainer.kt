@@ -61,7 +61,12 @@ internal class AppContainer(
         com.blfun.feature.live.application.LiveRoomStateHolder(id, liveFallbackRoom(),
             liveReads, connection, playback, scope,
             { if (loginStatus.isLoggedIn()) session.value?.mid ?: 0L else 0L }, log = { LogCollector.record("LIVE", it) })
-    val accountRepository: AccountRepository = BiliAccountRepository(api::nav, api::qrGenerate, api::qrPoll, api::logout)
+    val accountRepository: AccountRepository = BiliAccountRepository(
+        api::nav, api::qrGenerate, api::qrPoll, api::logout,
+        api::myInfo, api::updateProfile,
+        // 头像上传需要 Uri，仓储契约用 String（避免 domain 层依赖 Android Uri）。
+        { uri -> api.updateAvatar(android.net.Uri.parse(uri)) },
+    )
     fun relationFeedStateHolder(mid: Long, fans: Boolean, frequent: Boolean): com.blfun.feature.relations.application.RelationFeedStateHolder {
         val identity = sessionController.identity
         return com.blfun.feature.relations.application.RelationFeedStateHolder(
@@ -77,6 +82,14 @@ internal class AppContainer(
         api.smsLoginRepository())
     val sessionController = com.blfun.core.application.SessionStateHolder(accountRepository)
     val session = com.blfun.presentation.SessionPresentationStateHolder(sessionController, presentationScope)
+
+    /** 「资料已变更」信号：编辑资料成功后递增，空间页据此重拉自己的资料。 */
+    private val profileRevision = kotlinx.coroutines.flow.MutableStateFlow(0L)
+    val profileChanges: kotlinx.coroutines.flow.StateFlow<Long> = profileRevision
+    fun notifyProfileChanged() {
+        profileRevision.value += 1
+        presentationScope.launch { runCatching { sessionController.refresh() } }
+    }
     val videoReadCache = com.blfun.feature.video.application.VideoReadCache {
         sessionController.state.value.let {
             com.blfun.feature.video.application.VideoReadCacheOwner(it.user?.mid, it.revision)

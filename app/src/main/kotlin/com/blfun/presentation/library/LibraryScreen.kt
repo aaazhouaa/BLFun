@@ -162,11 +162,12 @@ internal fun LibraryPagerPage(
     }
 }
 
-/** 收藏夹二级页的大标题：直接显示当前文件夹名；未进入文件夹时保持原标题。 */
+/** 收藏夹二级页的大标题：直接显示当前文件夹名；未进入文件夹时用当前 mode 的标题。 */
 internal fun libraryFolderTitle(data: LibraryUiState, mode: Int): String {
     val favorites = data.favorites
     val folder = favorites.folders.getOrNull(favorites.index)
-    return if (mode == 0 && favorites.openFolder && folder != null) folder.title else MODES[0]
+    // 之前固定返回 MODES[0]，历史（mode=1）与稍后再看（mode=2）也显示成「收藏」。
+    return if (mode == 0 && favorites.openFolder && folder != null) folder.title else MODES[mode.coerceIn(0, MODES.lastIndex)]
 }
 
 /** 收藏夹二级页大标题的副标题：夹内内容数。 */
