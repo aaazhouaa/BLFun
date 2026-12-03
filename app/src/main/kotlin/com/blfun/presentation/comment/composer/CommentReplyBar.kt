@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -27,6 +29,8 @@ fun CommentReplyBar(
     val runtime = rememberCommentComposerRuntime(page)
     val controller = runtime.controller
     val snapshot by key(controller) { controller.state.collectAsState() }
+    SideEffect { page.replyAuxiliary = snapshot.showEmoji || snapshot.showMentionPicker }
+    DisposableEffect(page) { onDispose { page.replyAuxiliary = false } }
     val presentation = remember(controller) { CommentComposerPresentationStateHolder() }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current

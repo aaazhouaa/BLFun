@@ -2,6 +2,7 @@ package com.blfun.ui
 
 import androidx.compose.runtime.*
 import com.blfun.core.model.comment.CommentMention
+import com.blfun.feature.comment.application.commentPostTarget
 import com.blfun.feature.comment.application.threadReplyMessage
 import kotlinx.coroutines.*
 
@@ -46,8 +47,8 @@ private fun CommentSenderEffect(runtime: CommentPageRuntime) {
     DisposableEffect(runtime.actions, page) {
         if (request.commentType == 1) page.aid = request.aid
         val sender: suspend (String, String?, Boolean, Map<String, Long>) -> Boolean = sender@ { text, pictures, syncToDynamic, selectedMentions ->
-            val root = page.replyTarget.root
-            val parent = page.replyTarget.parent
+            val visibleRoot = ui.replySheetTarget?.rpid?.takeIf { ui.replySheetVisible } ?: 0L
+            val (root, parent) = commentPostTarget(page.replyTarget.root, page.replyTarget.parent, visibleRoot)
             val targetName = page.replyTarget.name
             val targetMid = page.replyTarget.mid
             // 回复楼里的某个人而不是楼主时，正文明确写出对象，否则服务端只会显示成回复楼主。

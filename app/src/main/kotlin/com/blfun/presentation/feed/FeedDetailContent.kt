@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.theme.LocalTeakContentColors
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.blfun.core.model.feed.FeedItem
+import com.blfun.ui.CommentEditorScrim
 import com.blfun.ui.CommentReplyBar
 import com.blfun.ui.LocalVideoPageState
 import com.blfun.ui.TeakActivityScaffold
@@ -62,6 +63,9 @@ internal fun FeedDetailContent(
                     CompositionLocalProvider(
                         LocalTeakBackdrop provides if (threadVisible) threadBackdrop else LocalTeakBackdrop.current,
                     ) {
+                        CommentEditorScrim(pageState.replyEditing, pageState.replyAuxiliary) {
+                            pageState.dismissReply++
+                        }
                         CommentReplyBar(modifier = Modifier.align(Alignment.BottomCenter), expandedVideoStyle = true, showSyncToDynamic = false)
                     }
                 },
