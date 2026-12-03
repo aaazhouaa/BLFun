@@ -23,13 +23,17 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.blfun.BrandPink
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 
 @Composable
-internal fun CommentComposerTextField(content: CommentComposerContent, actions: CommentComposerActions) {
+internal fun CommentComposerTextField(
+    content: CommentComposerContent, actions: CommentComposerActions, expanded: Boolean = false,
+) {
     val colors = MiuixTheme.colorScheme
+    val inputStyle = if (expanded) ComposerTextStyle.copy(fontSize = 14.sp, lineHeight = 20.sp) else ComposerTextStyle
     val draft = content.snapshot.draft
     val pendingPreview = content.pendingPreview
     val focusRequester = content.focusRequester
@@ -52,9 +56,9 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                top = 13.dp, bottom = 13.dp,
+                top = if (expanded) 12.dp else 13.dp, bottom = 13.dp,
                 start = 16.dp,
-                end = (8f + 64f +
+                end = if (expanded) 16.dp else (8f + 64f +
                     (if (pendingPreview != null) 30f else 0f)).dp,
             ),
         contentAlignment = Alignment.CenterStart,
@@ -64,7 +68,9 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
             onValueChange = actions::setDraft,
             singleLine = false,
             maxLines = 5,
-            textStyle = ComposerTextStyle.copy(color = colors.onBackground),
+            textStyle = inputStyle.copy(
+                color = if (expanded) androidx.compose.ui.graphics.Color(0xFF202020) else colors.onBackground,
+            ),
             cursorBrush = SolidColor(BrandPink),
             modifier = Modifier
                 .fillMaxWidth()
@@ -77,7 +83,8 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (draft.isEmpty()) {
                         val placeholderColor =
-                            if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
+                            if (expanded) androidx.compose.ui.graphics.Color(0xFF777777)
+                            else if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
                                 colors.onBackground.copy(alpha = 0.78f)
                             } else colors.onBackgroundVariant
                         val replyName = content.replyName
@@ -86,8 +93,8 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
                                 text = "发一条友善的评论",
                                 color = placeholderColor,
                                 // 和输入态使用同一套字体度量，避免一输入文字就像换了个更细的输入框。
-                                style = ComposerTextStyle,
-                                maxLines = 1,
+                                style = inputStyle,
+                                maxLines = if (expanded) 3 else 1,
                             )
                         } else {
                             // 「回复 @某人：」里的用户名用主题色（深色模式 primary 自身已降到 80%）。
@@ -103,8 +110,8 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
                                         append("：")
                                     }
                                 },
-                                style = ComposerTextStyle,
-                                maxLines = 1,
+                                style = inputStyle,
+                                maxLines = if (expanded) 3 else 1,
                             )
                         }
                     }

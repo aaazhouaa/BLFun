@@ -14,6 +14,7 @@ internal class CommentComposerActions(
     private val focusRequester: FocusRequester,
     private val focusManager: FocusManager,
     private val keyboard: SoftwareKeyboardController?,
+    private val expandedVideoStyle: Boolean = false,
     val pickImage: () -> Unit,
 ) {
     fun setDraft(value: String) = controller.setDraft(value)
@@ -21,7 +22,7 @@ internal class CommentComposerActions(
     fun focusChanged(focused: Boolean) {
         if (focused) {
             controller.setEditing(true); page.replyEditing = true
-        } else if (!controller.state.value.showEmoji) {
+        } else if (!expandedVideoStyle && !controller.state.value.showEmoji) {
             controller.setEditing(false); page.replyEditing = false
         }
     }
@@ -29,11 +30,16 @@ internal class CommentComposerActions(
         runCatching { focusRequester.requestFocus() }
         controller.setEditing(true); page.replyEditing = true
     }
+    fun openEditor() {
+        focusReply()
+        keyboard?.show()
+    }
     fun toggleEmoji() {
         controller.toggleEmoji()
         page.replyEditing = true
         runCatching { focusRequester.requestFocus() }
     }
+    fun toggleEmojiFromBar() = toggleEmoji()
     fun dismiss() {
         controller.dismiss({
             focusManager.clearFocus()
@@ -47,6 +53,10 @@ internal class CommentComposerActions(
      * 图片/表情面板/编辑态清掉，不留下「收起来但还能继续输入」的半开状态。
      */
     fun exit() {
+        if (expandedVideoStyle && controller.state.value.editing) {
+            dismiss()
+            return
+        }
         controller.saveAndDetach()
         focusManager.clearFocus()
         keyboard?.hide()
