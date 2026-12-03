@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -199,7 +198,9 @@ fun TeakFloatingTabBar(
                     highlightScale = if (motion.isPressed) 1.04f else 1f,
                 ),
                 backdrop = backdrop,
-            ) {
+            ) {}
+            // 角标要绘在玻璃底片的裁剪边界外。
+            Box(Modifier.matchParentSize()) {
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxSize()
@@ -379,7 +380,6 @@ private fun FloatingTabItemContent(
 
     val interactionSource = remember { MutableInteractionSource() }
     val itemModifier = modifier
-        .clip(TeakFloatingTabBarDefaults.IndicatorShape)
         .semantics { contentDescription = item.label }
         .selectable(
             selected = selected,
@@ -416,9 +416,9 @@ private fun FloatingTabItemContent(
                         },
                 )
             }
-            item.badge?.let { label ->
-                FloatingTabBadge(
-                    label = label,
+            Box(Modifier.matchParentSize()) {
+                AnimatedFloatingTabBadge(
+                    label = item.badge,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .offset(x = 4.dp, y = (-3).dp),
@@ -466,39 +466,3 @@ private fun FloatingTabItemContent(
     }
 }
 
-@Composable
-private fun FloatingTabBadge(
-    label: String,
-    modifier: Modifier = Modifier,
-) {
-    val shape = TeakFloatingTabBarDefaults.IndicatorShape
-    val colors = MaterialTheme.colorScheme
-    if (label.isEmpty()) {
-        Box(
-            modifier = modifier
-                .size(8.dp)
-                .clip(shape)
-                .background(colors.error),
-        )
-        return
-    }
-
-    Box(
-        modifier = modifier
-            .heightIn(min = 15.dp)
-            .widthIn(min = 15.dp)
-            .clip(shape)
-            .background(colors.error)
-            .padding(horizontal = 4.dp, vertical = 1.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            color = colors.onError,
-            fontSize = 9.sp,
-            lineHeight = 11.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-        )
-    }
-}

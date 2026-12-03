@@ -1,33 +1,42 @@
 package com.blfun.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teak.common.navigation.rememberTeakReactionPress
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun CommentRowLike(liked: Boolean, like: Int, onLike: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val press = rememberTeakReactionPress(interaction)
     val colors = MiuixTheme.colorScheme
     val tint = if (liked) colors.primary else colors.onBackgroundVariant
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clickable(
-                interactionSource = null,
+                interactionSource = interaction,
                 indication = null,
-                onClick = onLike,
+                onClick = {
+                    press.click()
+                    onLike()
+                },
             ),
     ) {
         AppGlyph(
             MiuixReactionIcons.like(liked),
+            modifier = press.visual,
             tint = tint,
             size = 16.dp,
             contentDescription = if (liked) "取消点赞" else "点赞",
