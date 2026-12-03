@@ -1,8 +1,11 @@
 package com.blfun.infra.storage
 
 import com.blfun.core.domain.resumePlaybackProgress
+import com.blfun.core.domain.resumeLastCid
 import com.blfun.core.domain.playbackProgressEvictions
 import com.blfun.core.domain.playbackProgressDecision
+import com.blfun.core.domain.playbackLastCidEvictions
+import com.blfun.core.domain.playbackLastCidKey
 import android.content.Context
 import android.content.SharedPreferences
 import com.blfun.core.domain.*
@@ -27,6 +30,21 @@ class AndroidPlaybackProgressRepository(context: Context?, private val clock: ()
         if (bvid.isBlank()) return 0L
         return resumePlaybackProgress(store.getString("p_$bvid", null))
     }
+    override fun lastCidFor(bvid: String): Long {
+        val store = prefs ?: return 0L
+        if (bvid.isBlank()) return 0L
+        return resumeLastCid(store.getString(playbackLastCidKey(bvid), null))
+    }
+    override fun saveLastCid(bvid: String, cid: Long) {
+        val store = prefs ?: return
+        if (bvid.isBlank() || cid <= 0L) return
+        writer.execute {
+            pruneOnce(store)
+            // 换清晰度/换音轨都会重走起播，同一集不必反复写盘。
+            if (resumeLastCid(store.getString(playbackLastCidKey(bvid), null)) == cid) return@execute
+            store.edit().putString(playbackLastCidKey(bvid), "$cid,${clock()}").apply()
+        }
+    }
     override fun save(bvid: String, positionMs: Long, durationMs: Long) {
         val store = prefs ?: return
         if (bvid.isBlank()) return
@@ -47,9 +65,13 @@ class AndroidPlaybackProgressRepository(context: Context?, private val clock: ()
     private fun prune(store: SharedPreferences) {
         val entries = store.all.filterKeys { it.startsWith("p_") }.mapValues { it.value as? String }
         val keys = playbackProgressEvictions(entries)
-        if (keys.isEmpty()) return
+        // 分 P 记录与进度分开淘汰：两者的值格式不同，混在一次排序里会把分 P 记录当成最旧的一条。
+        val lastEntries = store.all.filterKeys { it.startsWith("l_") }.mapValues { it.value as? String }
+        val lastKeys = playbackLastCidEvictions(lastEntries)
+        if (keys.isEmpty() && lastKeys.isEmpty()) return
         val editor = store.edit()
         keys.forEach { editor.remove(it) }
+        lastKeys.forEach { editor.remove(it) }
         editor.apply()
     }
 }

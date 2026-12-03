@@ -23,4 +23,18 @@ class PictureInPictureAspectTest {
         assertNull(pictureInPictureDisplaySize(1920, 0))
         assertNull(pictureInPictureDisplaySize(-1, 1080))
     }
+
+    @Test fun decodedSizeWinsOverMetadata() {
+        assertEquals(1080 to 1920, pictureInPictureVideoSize(1080, 1920, 720, 1280))
+    }
+
+    @Test fun metadataFillsInBeforeFirstFrame() {
+        // 解码器还没出帧：用播放元数据，竖屏视频不会先开成 16:9。
+        assertEquals(720 to 1280, pictureInPictureVideoSize(0, 0, 720, 1280))
+    }
+
+    @Test fun nothingKnownIsReportedAsNull() {
+        assertNull(pictureInPictureVideoSize(0, 0, 0, 0))
+        assertNull(pictureInPictureVideoSize(0, 0, 1280, 0))
+    }
 }

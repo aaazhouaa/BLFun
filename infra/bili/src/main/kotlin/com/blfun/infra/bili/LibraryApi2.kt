@@ -65,7 +65,11 @@ import com.blfun.infra.bili.biliQualityLabel as qualityLabel
 
 internal suspend fun BiliApiContext.enrichHistoryStats(items: List<HistoryItem>): List<HistoryItem> {
     if (items.isEmpty()) return items
-    val missing = items.map { it.bvid }.distinct().filter { cachedVideoStat(it) == null }
+    // 历史条目自身带 videos（总 P 数）时不必再查；只有播放量或总数缺了才补。
+    val missing = items.map { it.bvid }.distinct().filter { bvid ->
+        cachedVideoStat(bvid) == null ||
+            (cachedVideoPartCount(bvid) == 0 && items.none { it.bvid == bvid && it.partCount > 0 })
+    }
     if (missing.isNotEmpty()) {
         val limiter = Semaphore(6)
         kotlinx.coroutines.coroutineScope {
@@ -77,10 +81,8 @@ internal suspend fun BiliApiContext.enrichHistoryStats(items: List<HistoryItem>)
                                 "/x/web-interface/view",
                                 mapOf("bvid" to bvid),
                             )
-                            val stat = mapLibraryVideoStats(root)
-                            if (stat != null) {
-                                putVideoStat(bvid, stat)
-                            }
+                            mapLibraryVideoStats(root)?.let { putVideoStat(bvid, it) }
+                            mapLibraryVideoPartCount(root).takeIf { it > 0 }?.let { putVideoPartCount(bvid, it) }
                         }
                     }
                 }
@@ -89,10 +91,14 @@ internal suspend fun BiliApiContext.enrichHistoryStats(items: List<HistoryItem>)
     }
     return items.map { item ->
         val cached = cachedVideoStat(item.bvid)
-        if (cached == null) {
-            item
-        } else {
-            item.copy(play = cached.first.toInt(), danmaku = cached.second.toInt())
+        val partCount = maxOf(item.partCount, cachedVideoPartCount(item.bvid))
+        when {
+            cached == null && partCount <= 0 -> item
+            cached == null -> item.copy(partCount = partCount)
+            else -> item.copy(
+                play = cached.first.toInt(), danmaku = cached.second.toInt(),
+                partCount = if (partCount > 0) partCount else item.partCount,
+            )
         }
     }
 }
@@ -131,6 +137,26 @@ internal suspend fun BiliApiContext.favoriteVideosPage(folderId: Long, page: Int
         )
         mapFavoriteVideos(data)
     }
+
+/** 收藏夹封面取「最近收藏的第一条」：ps=1 只拉一条，失败或空夹返回空串，由上层保留原封面。 */
+internal suspend fun BiliApiContext.latestFolderCover(folderId: Long): String = withContext(Dispatchers.IO) {
+    cancellableCatching {
+        val data = dataRequest(
+            "/x/v3/fav/resource/list",
+            mapOf(
+                "media_id" to folderId.toString(),
+                "pn" to "1",
+                "ps" to "1",
+                "order" to "mtime",
+                "type" to "0",
+                "tid" to "0",
+                "platform" to "web",
+            ),
+        )
+        data.optJSONArray("medias").objects().firstOrNull()?.let { media -> image(media.s("cover"), 420) }
+            .orEmpty()
+    }.getOrDefault("")
+}
 
 internal suspend fun BiliApiContext.relationStat(mid: Long): Pair<Long, Long> = withContext(Dispatchers.IO) {
     val data = dataRequest("/x/relation/stat", mapOf("vmid" to mid.toString()))

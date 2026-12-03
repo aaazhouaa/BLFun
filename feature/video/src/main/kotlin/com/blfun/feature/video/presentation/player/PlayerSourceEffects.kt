@@ -83,6 +83,9 @@ fun BindPlayerSource(
             progress.resumeFor(bvid, presentation.fullscreenInfo.currentCid)
         } else 0L
         val target = quality?.videoTarget()
+        // 记下「这个稿件看到哪一集」：历史/搜索等只有 bvid 的入口靠它回得到这一集。
+        // 关掉续播时不写，否则下次开启会跳到很久以前那一集。
+        if (resumePlayback()) progress.saveLastCid(bvid, presentation.fullscreenInfo.currentCid)
         ui.preparedMediaKey.value = mediaKey
         ui.preparedVideoUrl.value = url
         ui.preparedAudioUrl.value = audioUrl
@@ -94,6 +97,9 @@ fun BindPlayerSource(
             castUrl = info?.fallbackUrl?.takeIf { it.isNotBlank() },
             dash = dash,
             videoTarget = target,
+            // 播放元数据给出的宽高：解码器出第一帧前给画中画定比例用。
+            sourceVideoWidth = quality?.width ?: 0,
+            sourceVideoHeight = quality?.height ?: 0,
         ))
     }
 

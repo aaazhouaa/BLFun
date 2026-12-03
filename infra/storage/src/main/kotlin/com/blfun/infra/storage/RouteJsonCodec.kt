@@ -78,6 +78,7 @@ class RouteJsonCodec {
         put("play", v.play); put("danmaku", v.danmaku); put("duration", v.duration); put("pubdate", v.pubdate)
         put("cid", v.cid); put("reason", v.reason); put("isFollowed", v.isFollowed)
         put("startPositionMs", v.startPositionMs); put("categoryName", v.categoryName)
+        put("partLabel", v.partLabel); put("historyProgressMs", v.historyProgressMs)
         put("recommendationTrackId", v.recommendationTrackId); put("appRecommendation", v.appRecommendation)
         put("dislikeReasons", JSONArray(v.dislikeReasons.map { JSONObject().put("id", it.id).put("name", it.name) }))
     }
@@ -100,6 +101,8 @@ class RouteJsonCodec {
             isFollowed = v.optBoolean("isFollowed"),
             startPositionMs = v.optLong("startPositionMs"),
             categoryName = v.optString("categoryName"),
+            partLabel = v.optString("partLabel"),
+            historyProgressMs = v.optLong("historyProgressMs"),
             recommendationTrackId = v.optString("recommendationTrackId"),
             appRecommendation = v.optBoolean("appRecommendation"),
             dislikeReasons = v.optJSONArray("dislikeReasons").objects().map { RecommendationReason(it.getLong("id"), it.getString("name")) },

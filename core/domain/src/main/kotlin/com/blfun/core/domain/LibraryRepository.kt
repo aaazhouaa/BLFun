@@ -14,6 +14,9 @@ interface LibraryRepository {
     suspend fun addFavorite(aid: Long, folderId: Long): Outcome<Boolean>
     /** 新建收藏夹：返回 media_id；privacy 0 公开 / 1 私有。 */
     suspend fun createFolder(title: String, privacy: Int): Outcome<Long>
+    /** 收藏夹最新一条收藏的封面（按 mtime 取第一页第一条）；空收藏夹返回空串。 */
+    suspend fun latestFolderCover(folderId: Long): Outcome<String>
+    suspend fun deleteFolder(folderId: Long): Outcome<Boolean>
     suspend fun deleteHistory(aid: Long): Outcome<Boolean>
     suspend fun deleteWatchLater(aid: Long): Outcome<Boolean>
 }

@@ -5,23 +5,59 @@ import com.blfun.core.domain.LibraryRepository
 import com.blfun.core.model.library.*
 import com.blfun.core.model.video.VideoItem
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 internal data class FavoriteUiState(
     val folders: List<FavoriteFolder> = emptyList(), val index: Int = 0,
     val videos: List<VideoItem> = emptyList(), val page: Int = 1,
     val hasMore: Boolean = false, val loadingMore: Boolean = false, val ready: Boolean = false,
     val revision: Int = 0,
+    /** 是否已点进某个收藏夹的二级视频页；false 时 mode 0 显示文件夹列表。 */
+    val openFolder: Boolean = false,
 )
 internal data class HistoryUiState(
     val entries: List<HistoryItem> = emptyList(), val max: Long = 0, val viewAt: Long = 0,
     val business: String = "", val hasMore: Boolean = false, val loadingMore: Boolean = false,
     val revision: Int = 0,
 )
+
+/**
+ * 同一稿件的多条历史合并为一条：官方接口按分 P 各给一条，列表里应该只看到「那个视频」。
+ *
+ * 保留最新一条的标题/封面/时间与 cid/进度（续播要落到那一 P），总 P 数取各条最大。
+ * 分页追加也要走这里，否则同一稿件跨页出现时后到的那一 P 会被直接丢掉。
+ */
+internal fun mergeHistoryEntries(incoming: List<HistoryItem>, existing: List<HistoryItem>): List<HistoryItem> {
+    if (incoming.isEmpty()) return existing
+    val merged = LinkedHashMap<String, HistoryItem>(existing.size + incoming.size)
+    existing.forEach { merged[it.bvid] = it }
+    incoming.forEach { item ->
+        val previous = merged[item.bvid]
+        merged[item.bvid] = if (previous == null) item else newerHistory(previous, item)
+    }
+    return merged.values.toList()
+}
+
+private fun newerHistory(a: HistoryItem, b: HistoryItem): HistoryItem {
+    val newer = if (b.viewedAt >= a.viewedAt) b else a
+    val older = if (b.viewedAt >= a.viewedAt) a else b
+    // 后到的分页条目可能比已有记录旧：标题/封面仍用新的，但 cid 与进度不能倒退回旧那一 P。
+    // progress 为 -1 是官方「已看完」，不能当缺失值用旧进度盖掉。
+    return newer.copy(
+        partCount = maxOf(a.partCount, b.partCount),
+        progress = if (newer.progress != 0) newer.progress else older.progress,
+        cid = if (newer.cid > 0L) newer.cid else older.cid,
+        part = if (newer.part > 0) newer.part else older.part,
+    )
+}
 internal data class LibraryUiState(
     val favorites: FavoriteUiState = FavoriteUiState(), val history: HistoryUiState = HistoryUiState(),
     val watchLater: List<HistoryItem> = emptyList(), val loading: Map<Int, Boolean> = emptyMap(),
@@ -72,6 +108,7 @@ internal class LibraryStateHolder(
                         favorites = it.favorites.copy(
                             folders = result.value,
                             index = 0,
+                            openFolder = false,
                         ),
                     ) }
                     if (result.value.isEmpty()) error(0, "还没有收藏夹") else loadFolder(0)
@@ -79,6 +116,33 @@ internal class LibraryStateHolder(
                 is Outcome.Failure -> error(0, result.error.messageOr("收藏夹加载失败"))
             }
         } finally { loading(0, false) }
+        // 封面补齐放在 loading 落下之后：文件夹列表先出，补齐期间不把整页压在加载态。
+        hydrateFolderCovers()
+    }
+
+    /**
+     * 用每个收藏夹「最近收藏的一条视频」封面替换接口自带的封面。
+     * 先把文件夹列表显示出来再并发补齐，避免 N 个文件夹串行请求阻塞首屏；
+     * 单个失败保留原封面，不把整页拖进错误态。
+     */
+    private suspend fun hydrateFolderCovers() = coroutineScope {
+        val snapshot = mutable.value.favorites
+        if (!isActive || snapshot.folders.isEmpty()) return@coroutineScope
+        val revision = snapshot.revision
+        val limiter = Semaphore(4)
+        snapshot.folders.map { folder ->
+            launch {
+                limiter.withPermit {
+                    val cover = if (folder.count <= 0) "" else when (val result = request { repository.latestFolderCover(folder.id) }) {
+                        is Outcome.Success -> result.value.ifBlank { folder.cover }
+                        is Outcome.Failure -> folder.cover
+                    }
+                    updateFavorite(revision) { state ->
+                        state.copy(folders = state.folders.map { if (it.id == folder.id) it.copy(cover = cover) else it })
+                    }
+                }
+            }
+        }
     }
 
     /** 移动/复制/删除只影响收藏夹数量：只换收藏夹列表，不动当前列表与滚动位置。 */
@@ -91,7 +155,13 @@ internal class LibraryStateHolder(
                 val index = result.value.indexOfFirst { it.id == currentId }
                     .takeIf { it >= 0 }
                     ?: current.index.coerceIn(0, (result.value.size - 1).coerceAtLeast(0))
-                state.copy(favorites = current.copy(folders = result.value, index = index))
+                // 接口的封面是收藏夹自带图，这里保留已补齐的「最新视频封面」，
+                // 否则每次移动/删除后文件夹列表会闪回旧封面。
+                val covers = current.folders.associate { it.id to it.cover }
+                val folders = result.value.map { folder ->
+                    covers[folder.id]?.takeIf { it.isNotBlank() }?.let { folder.copy(cover = it) } ?: folder
+                }
+                state.copy(favorites = current.copy(folders = folders, index = index))
             }
             is Outcome.Failure -> Unit
         }
@@ -121,6 +191,55 @@ internal class LibraryStateHolder(
         } finally { if (mutable.value.favorites.revision == revision) loading(0, false) }
     }
 
+    /** 点开某个收藏夹：进入二级视频页并加载首屏。 */
+    suspend fun openFolder(index: Int) {
+        if (!isActive) return
+        val folder = mutable.value.favorites.folders.getOrNull(index) ?: return
+        mutable.update { it.copy(favorites = it.favorites.copy(openFolder = true, index = index)) }
+        loadFolder(index)
+    }
+
+    /** 从二级页返回文件夹列表：保留已加载的视频与滚动位置，下次进入先展示旧数据再刷新。 */
+    fun closeFolder() {
+        if (!isActive) return
+        mutable.update { it.copy(favorites = it.favorites.copy(openFolder = false)) }
+    }
+
+    /**
+     * 删除收藏夹：成功后从列表移除并选中相邻文件夹；当前正看着它时退回文件夹列表。
+     * 返回 null 表示成功，其它为提示文案。
+     */
+    suspend fun deleteFolder(folderId: Long): String? {
+        if (!isActive || mutable.value.busy) return null
+        val snapshot = mutable.value.favorites
+        val index = snapshot.folders.indexOfFirst { it.id == folderId }
+        if (index < 0) return null
+        mutable.update { it.copy(busy = true) }
+        try {
+            when (val result = request { repository.deleteFolder(folderId) }) {
+                is Outcome.Success -> {
+                    if (!result.value) return "删除收藏夹失败"
+                    mutable.update { state ->
+                        val current = state.favorites
+                        val remaining = current.folders.filterNot { it.id == folderId }
+                        val nextIndex = index.coerceIn(0, (remaining.size - 1).coerceAtLeast(0))
+                        state.copy(favorites = current.copy(
+                            folders = remaining,
+                            index = nextIndex,
+                            videos = if (current.openFolder) emptyList() else current.videos,
+                            openFolder = false,
+                        ))
+                    }
+                    return null.also {
+                        // 删完最后一个夹后列表为空：给与首次加载一致的提示，不要落到「这个收藏夹还没有视频」。
+                        if (mutable.value.favorites.folders.isEmpty()) error(0, "还没有收藏夹")
+                    }
+                }
+                is Outcome.Failure -> return result.error.messageOr("删除收藏夹失败")
+            }
+        } finally { mutable.update { it.copy(busy = false) } }
+    }
+
     suspend fun loadMoreFolders() {
         val initial = mutable.value.favorites
         if (!isActive || !initial.hasMore || initial.loadingMore || mutable.value.loading[0] == true || mutable.value.busy) return
@@ -147,7 +266,7 @@ internal class LibraryStateHolder(
             when (val result = request { repository.history(0, 0, "") }) {
                 is Outcome.Success -> {
                     val page = result.value
-                    val entries = enrich(page.items)
+                    val entries = mergeHistoryEntries(enrich(page.items), emptyList())
                     updateHistory(revision) { it.copy(entries = entries, max = page.max, viewAt = page.viewAt,
                         business = page.business, hasMore = entries.isNotEmpty()) }
                 }
@@ -165,11 +284,15 @@ internal class LibraryStateHolder(
                 is Outcome.Success -> {
                     val page = result.value
                     val enriched = enrich(page.items)
+                    // 游标始终用接口原始返回值：聚合只影响展示列表，不影响分页位置。
                     updateHistory(initial.revision) {
-                        val existing = it.entries.mapTo(HashSet()) { entry -> entry.bvid }
-                        val added = enriched.filter { entry -> existing.add(entry.bvid) }
-                        it.copy(entries = it.entries + added, max = page.max, viewAt = page.viewAt,
-                            business = page.business, hasMore = added.isNotEmpty())
+                        // 同一稿件的多个分 P 常常连续出现，整页聚合后没有新卡片是正常的，
+                        // 不能因此停止翻页；只有游标真的没前进时才停，否则会无限拉同一页。
+                        val cursorMoved = page.max != initial.max || page.viewAt != initial.viewAt ||
+                            page.business != initial.business
+                        val merged = mergeHistoryEntries(enriched, it.entries)
+                        it.copy(entries = merged, max = page.max, viewAt = page.viewAt,
+                            business = page.business, hasMore = page.hasMore && cursorMoved)
                     }
                 }
                 is Outcome.Failure -> if (mutable.value.history.revision == initial.revision)

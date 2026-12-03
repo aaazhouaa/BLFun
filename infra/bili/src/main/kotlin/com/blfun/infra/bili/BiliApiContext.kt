@@ -128,6 +128,20 @@ internal class BiliApiContext(
         ): Boolean = size > 300
     }
 
+    /** 历史记录聚合要显示「共几 P」：bvid -> videos 总数，与上面同一份缓存生命周期。 */
+    internal val videoPartCountCache = object : LinkedHashMap<String, Int>(300, 0.75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<String, Int>?,
+        ): Boolean = size > 300
+    }
+
+    internal fun cachedVideoPartCount(bvid: String): Int =
+        synchronized(videoPartCountCache) { videoPartCountCache[bvid] ?: 0 }
+
+    internal fun putVideoPartCount(bvid: String, count: Int) {
+        synchronized(videoPartCountCache) { videoPartCountCache[bvid] = count }
+    }
+
     internal fun cachedVideoStat(bvid: String): Pair<Long, Long>? =
         synchronized(videoStatCache) { videoStatCache[bvid] }
 

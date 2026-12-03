@@ -97,6 +97,20 @@ internal suspend fun BiliApiContext.createFavoriteFolder(
     data.optLong("id").takeIf { it > 0 } ?: data.optLong("media_id")
 }
 
+/** 删除收藏夹：/x/v3/fav/folder/del，media_ids 支持逗号分隔多个。 */
+internal suspend fun BiliApiContext.deleteFavoriteFolder(folderId: Long): Boolean = withContext(Dispatchers.IO) {
+    if (folderId <= 0) return@withContext false
+    postRequest(
+        "/x/v3/fav/folder/del",
+        mapOf(
+            "media_ids" to folderId.toString(),
+            "platform" to "web",
+            "csrf" to csrf,
+        ),
+    )
+    true
+}
+
 internal suspend fun BiliApiContext.setFavorite(aid: Long, folderId: Long, add: Boolean): Boolean =
     withContext(Dispatchers.IO) {
         postRequest(

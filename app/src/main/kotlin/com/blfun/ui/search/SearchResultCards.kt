@@ -243,6 +243,16 @@ private fun SearchResultInfo(
                         maxLines = 1,
                     )
                 }
+                // 历史聚合后要知道看的是哪一 P：放在同一行尾部，不另开一行挤掉 UP 行。
+                if (video.partLabel.isNotBlank()) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = video.partLabel,
+                        color = colors.onBackgroundVariant,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                    )
+                }
             }
         }
         if (!metaLabel.isNullOrBlank()) {

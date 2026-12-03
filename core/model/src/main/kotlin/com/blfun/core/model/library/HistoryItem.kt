@@ -16,4 +16,8 @@ data class HistoryItem(
     val cid: Long = 0,
     /** 历史接口的 history.business：archive / article / live / pgc 等，用于分类。 */
     val business: String = "",
+    /** 历史接口 history.page：这条记录是稿件的第几 P，1 起；未知为 0。 */
+    val part: Int = 0,
+    /** 稿件分 P 总数；来自稿件详情接口的 videos 字段，取不到为 0。 */
+    val partCount: Int = 0,
 )

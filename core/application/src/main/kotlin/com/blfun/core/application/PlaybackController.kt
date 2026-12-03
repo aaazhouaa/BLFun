@@ -21,6 +21,11 @@ data class PlaybackSnapshot(
      * 换源的空窗期沿用上一个已知尺寸，避免瞬时归零。
      */
     val videoWidth: Int = 0, val videoHeight: Int = 0,
+    /**
+     * 播放元数据给出的视频宽高：拿到播放地址时就已知，解码器出第一帧前给画中画定比例用。
+     * 为 0 表示还没拿到。
+     */
+    val sourceVideoWidth: Int = 0, val sourceVideoHeight: Int = 0,
 )
 data class PlaybackSource(
     val videoUrl: String, val audioUrl: String? = null,
@@ -32,6 +37,8 @@ data class PlaybackSource(
     /** 非 null 时用本地 MPD 播放：换档只改轨道选择，不重建播放源，音频不会断。 */
     val dash: PlaybackDashSource? = null,
     val videoTarget: PlaybackVideoTarget? = null,
+    /** 播放元数据给出的视频宽高；解码器出帧前给画中画定比例用。 */
+    val sourceVideoWidth: Int = 0, val sourceVideoHeight: Int = 0,
 )
 
 /** 前台、后台和系统媒体控件共享传输控制，不暴露 Media3 或 Android 类型。 */

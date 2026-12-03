@@ -18,6 +18,8 @@ internal fun LazyGridScope.libraryModeGridItems(
     particle: com.aritxonly.teak.common.motion.TeakParticleBurstState? = null,
 ) {
     val emptyFirstLoad = content.loading && rows.isEmpty()
+    // 收藏 tab 停在已加载的文件夹列表时只渲染文件夹行；空列表/首次加载仍走骨架与空态。
+    if (layout.mode == 0 && !content.folderOpen && content.folders.isNotEmpty()) return
     if (emptyFirstLoad) {
         videoResultSkeleton(keyPrefix = "library-skeleton-${layout.mode}")
     }
@@ -52,7 +54,7 @@ internal fun LazyGridScope.libraryModeGridItems(
         particleState = particle,
     )
     if (!emptyFirstLoad && rows.isEmpty() && !content.loading && content.error == null) {
-        libraryEmptyItem(layout.mode, historyCategory)
+        libraryEmptyItem(layout.mode, historyCategory, content.folderOpen)
     }
     libraryGridFooter(content, layout, actions)
 }

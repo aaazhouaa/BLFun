@@ -23,6 +23,8 @@ data class VideoItem(
     val appRecommendation get() = extras.appRecommendation
     val dislikeReasons get() = extras.dislikeReasons
     val isCharge get() = extras.isCharge
+    val partLabel get() = extras.partLabel
+    val historyProgressMs get() = extras.historyProgressMs
 }
 
 /** 列表来源/跳转与推荐扩展；不改变各字段的存储键与默认值。 */
@@ -38,4 +40,13 @@ data class VideoItemExtras(
     val dislikeReasons: List<RecommendationReason> = emptyList(),
     /** 包月充电专属视频：列表封面显示黄色「充电」标识。 */
     val isCharge: Boolean = false,
+    /** 历史聚合后要显示的「P3 · 共 12P」；空表示不显示（非历史入口或只有一 P）。 */
+    val partLabel: String = "",
+    /**
+     * 历史接口给出的续播进度（毫秒），只在本机没有该分 P 的进度记录时兜底。
+     *
+     * 不复用 [startPositionMs]：那个字段是「直接定位到这里」的语义（发送记录/评论定位），
+     * 优先级高于本地续播，用它会把用户刚看的位置退回去。
+     */
+    val historyProgressMs: Long = 0L,
 )

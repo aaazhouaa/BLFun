@@ -196,8 +196,14 @@ class Media3PlaybackController(
         // 换了视频/分 P 就不能再沿用上一个画面的尺寸，否则新视频起播前小窗还是旧视频的形状；
         // 同一视频换档只是重建播放源，尺寸沿用避免闪一次 16:9。
         val sameMedia = mediaKey != null && mediaKey == source.mediaKey
-        mutableState.value = if (sameMedia) mutableState.value.copy(error = null)
-        else mutableState.value.copy(error = null, videoWidth = 0, videoHeight = 0)
+        // 元数据宽高跟着播放源走：换视频/分 P 时立刻更新，解码器出帧前画中画就按它定比例。
+        val sourceSize = source.sourceVideoWidth to source.sourceVideoHeight
+        mutableState.value = if (sameMedia) mutableState.value.copy(
+            error = null, sourceVideoWidth = sourceSize.first, sourceVideoHeight = sourceSize.second,
+        ) else mutableState.value.copy(
+            error = null, videoWidth = 0, videoHeight = 0,
+            sourceVideoWidth = sourceSize.first, sourceVideoHeight = sourceSize.second,
+        )
         // 璧峰浣嶇疆闅忓獟浣撴簮涓€娆℃彁浜わ紝閬垮厤 prepare 鍚庡啀 seek 鐭殏鍙戝竷闆惰繘搴︺€?
         mediaKey = continued.mediaKey
         renderedFirstFrame = false

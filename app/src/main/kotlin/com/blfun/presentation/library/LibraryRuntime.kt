@@ -42,6 +42,23 @@ internal class LibraryRuntime(
         }
     }
     fun selectFolder(index: Int) { interaction.selectFolder(); scope.launch { data.loadFolder(index) } }
+    /** 文件夹列表点进二级页：进入后自动加载该夹视频首屏。 */
+    fun openFolder(index: Int) { interaction.selectFolder(); scope.launch { data.openFolder(index) } }
+    /** 二级页返回文件夹列表。 */
+    fun closeFolder() { interaction.pageChanged(); data.closeFolder() }
+    /** 删除收藏夹：成功后回到文件夹列表，当前选中改为相邻夹。 */
+    fun deleteFolder(folder: FavoriteFolder) {
+        scope.launch {
+            val message = data.deleteFolder(folder.id)
+            if (message != null) {
+                context.showToast(message)
+            } else {
+                context.showToast("已删除「${folder.title}」")
+                // 列表已本地移除；再向服务端校准一次，数量与顺序以接口为准。
+                data.refreshFolderCounts()
+            }
+        }
+    }
     fun batchAction(key: String) {
         val selected = interaction.batchAction(key, currentMode, data.state.value) ?: return
         scope.launch {

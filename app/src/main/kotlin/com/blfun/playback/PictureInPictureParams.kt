@@ -7,15 +7,15 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.graphics.drawable.Icon
-import android.os.Build
 import android.util.Rational
 import com.blfun.R
 import com.blfun.core.application.PlaybackSnapshot
+import com.blfun.core.domain.pictureInPictureVideoSize
 import com.blfun.core.domain.playbackIntentIsPlaying
 import com.blfun.infra.playback.MediaPlaybackSession
 import com.blfun.ui.MediaActionReceiver
 
-/** 解码器还没出第一帧时 `videoWidth`/`videoHeight` 都是 0，此时按横屏给窗口。 */
+/** 解码尺寸还没出来时 `videoWidth`/`videoHeight` 都是 0，此时按横屏给窗口。 */
 private val DefaultAspectRatio = Rational(16, 9)
 
 /**
@@ -48,8 +48,8 @@ internal fun buildPictureInPictureParams(
     if (sourceRect != null && sourceRect.width() > 0 && sourceRect.height() > 0) {
         runCatching { builder.setSourceRectHint(sourceRect) }
     }
-    // 关掉无缝缩放：拖动小窗尺寸时不做逐帧转场，避免动画期间反复重排整页。
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) builder.setSeamlessResizeEnabled(false)
+    // 不关 seamless resize：小窗只渲染播放器子树，逐帧 resize 的重排开销已经很小；
+    // 关掉反而让系统先按旧窗口硬切一帧再改比例，看起来就是「先闪一下再变」。
     return builder.build()
 }
 
@@ -57,17 +57,24 @@ internal fun buildPictureInPictureParams(
 internal fun List<Int>.toSourceRectHint(): Rect? =
     if (size == 4) Rect(this[0], this[1], this[2], this[3]) else null
 
-/** 小窗参数按真实解码尺寸与当前播放状态组装。 */
+/** 小窗参数按真实尺寸（解码优先、播放元数据兜底）与当前播放状态组装。 */
 internal fun Context.pictureInPictureParamsFor(
     snapshot: PlaybackSnapshot,
     sourceRect: Rect? = null,
-): PictureInPictureParams =
-    buildPictureInPictureParams(
-        snapshot.videoWidth,
-        snapshot.videoHeight,
+): PictureInPictureParams {
+    // 解码尺寸还没出来时用播放元数据：否则竖屏视频会先被开成 16:9 横窗、出帧后再改回来。
+    // 两者都没有时退回 16:9。
+    val (width, height) = pictureInPictureVideoSize(
+        snapshot.videoWidth, snapshot.videoHeight,
+        snapshot.sourceVideoWidth, snapshot.sourceVideoHeight,
+    ) ?: (16 to 9)
+    return buildPictureInPictureParams(
+        width,
+        height,
         pictureInPictureActions(playbackIntentIsPlaying(snapshot.ended, snapshot.playWhenReady)),
         sourceRect,
     )
+}
 
 /** 小窗按钮：±10 秒与播放/暂停，转发到通知栏同一个 receiver。 */
 internal fun Context.pictureInPictureActions(playing: Boolean): List<RemoteAction> = listOf(

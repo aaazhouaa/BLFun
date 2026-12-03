@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.dp
+import com.blfun.core.model.library.FavoriteFolder
 import com.blfun.feature.library.application.*
 import kotlinx.coroutines.launch
 import android.content.Context
@@ -86,6 +87,10 @@ internal fun LibraryPagerPage(
     androidx.compose.runtime.CompositionLocalProvider(LocalVideoCardMorphMenu provides morphMenu) {
     var showCreateFolder by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var createBusy by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    // 删除收藏夹的二次确认：确认后才走仓储删除，避免误触直接干掉整个文件夹。
+    var deleteTarget by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<FavoriteFolder?>(null)
+    }
     LibraryModePage(
         content = libraryModeContent(runtime.interaction, data, interaction, mode),
         layout = LibraryModeLayout(mode, runtime.request.title, runtime.request.fixedMode == null,
@@ -99,6 +104,9 @@ internal fun LibraryPagerPage(
                 runtime.dependencies.localCollection.set(bvid, items, title)
             },
             onCreateFolder = if (mode == 0) {{ showCreateFolder = true }} else null,
+            onOpenFolder = runtime::openFolder,
+            onCloseFolder = runtime::closeFolder,
+            onDeleteFolder = { folder -> deleteTarget = folder },
         ),
     )
     com.blfun.feature.library.presentation.CreateFolderDialog(
@@ -115,6 +123,16 @@ internal fun LibraryPagerPage(
             }
         },
     )
+    deleteTarget?.let { folder ->
+        com.blfun.feature.library.presentation.DeleteFolderDialog(
+            folder = folder,
+            onDismiss = { deleteTarget = null },
+            onConfirm = {
+                deleteTarget = null
+                runtime.deleteFolder(folder)
+            },
+        )
+    }
     }
 }
 internal fun libraryModeContent(
@@ -126,6 +144,7 @@ internal fun libraryModeContent(
     data.errors[mode], ui.batchMode, ui.selected,
     when(mode) { 0 -> data.favorites.hasMore; 1 -> data.history.hasMore; else -> ui.watchLaterVisibleCount < data.watchLater.size },
     allWatchLater = data.watchLater.map { it.toVideoItem() },
+    folderOpen = data.favorites.openFolder,
 )
 
 @Composable

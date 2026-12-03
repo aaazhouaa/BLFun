@@ -157,6 +157,8 @@ class VideoDetailStateHolder(
             val detail = (result as Outcome.Success).value
             restoreDetail(detail)
             val part = detail.forPlaybackPart(requestedCid)
+            // 候选分 P（上次看的那一集）已从稿件里删掉时回落到默认 P，并把 selection 一起纠正，
+            // 否则续播会把不存在的 cid 的进度读到默认 P 上。
             onPartSelected(part.cid)
             val shouldResume = resume()
             val play = async { playback.playInfo(VideoStreamRequest(part, quality, codecPreference = codec, cdnService = cdn)) }
@@ -253,8 +255,9 @@ class VideoDetailStateHolder(
 
 /** 只使用当前稿件里的分 P；详情本身仍保留接口给出的默认 CID。 */
 internal fun VideoDetail.forPlaybackPart(requestedCid: Long): VideoDetail {
-    val page = requestedCid.takeIf { it > 0L }?.let { wanted -> pages.firstOrNull { it.cid == wanted } }
-        ?: pages.firstOrNull { it.cid == cid }
-        ?: return this
+    val wanted = validatedPartCid(requestedCid, pages.map { it.cid })
+    val page = if (wanted > 0L) pages.firstOrNull { it.cid == wanted }
+    else pages.firstOrNull { it.cid == cid }
+    if (page == null) return this
     return copy(info = info.copy(cid = page.cid, duration = page.duration.takeIf { it > 0 } ?: duration))
 }

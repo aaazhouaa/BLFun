@@ -20,8 +20,10 @@ fun LoadInitialVideo(
     val selectionController = controllers.selection
     LaunchedEffect(video.bvid, epId, seasonId) {
         ui.metaReady.value = false
+        // 入口只有 bvid 时，selection 里已经按本地记录选好了上次看的分 P；后续加载与恢复都以它为准。
+        val requestedCid = selectionController.state.value.cid
         // 离线缓存优先：直接从本地视频轨 + 音轨起播，不再请求播放地址。
-        val offline = ports.downloads().findPlayable(video.bvid, video.cid)
+        val offline = ports.downloads().findPlayable(video.bvid, requestedCid)
         if (offline != null) {
             val offlinePlay = ports.downloads().playInfo(offline)
             ports.log(
@@ -33,11 +35,11 @@ fun LoadInitialVideo(
                 ports.downloads().detail(offline), offlinePlay, emptyList(), emptyList(),
                 danmakuCid = offline.cid,
             )
-            selectionController.restoreCid(offline.cid, video.cid)
+            selectionController.restoreCid(offline.cid, requestedCid)
             return@LaunchedEffect
         }
         // 从相关推荐点进去再返回：直接用缓存，不再重新请求
-        val cached = readCache.video(video.bvid)?.takeIf { it.matchesPart(video.cid) }
+        val cached = readCache.video(video.bvid)?.takeIf { it.matchesPart(requestedCid) }
         if (cached != null) {
             ports.log(
                 "VIDEO",
@@ -50,8 +52,8 @@ fun LoadInitialVideo(
                 // 缓存里的弹幕与 playbackCid 同源，恢复时一起带回来，否则守卫会把正常弹幕判成非本集。
                 danmakuCid = cached.playbackCid,
             )
-            val part = cached.detail.forPlaybackPart(video.cid)
-            selectionController.restoreCid(part.cid, video.cid)
+            val part = cached.detail.forPlaybackPart(requestedCid)
+            selectionController.restoreCid(part.cid, requestedCid)
             if (settings.resumePlayback && selectionController.state.value.resumePositionMs <= 0L) {
                 selectionController.offerCloudResume(detailController.resumePosition(part))
             }
@@ -62,10 +64,10 @@ fun LoadInitialVideo(
             resume = { settings.resumePlayback && selectionController.state.value.resumePositionMs <= 0L },
             onPartSelected = { partCid ->
                 // 只带 seasonId 进页面时初始 bvid 为空，详情回来后才把它补进页面标识。
-                selectionController.restoreCid(partCid, video.cid,
+                selectionController.restoreCid(partCid, requestedCid,
                     detailController.state.value.detail?.bvid.orEmpty())
             },
-            requestedCid = video.cid,
+            requestedCid = requestedCid,
             onReady = { position ->
                 selectionController.offerCloudResume(position)
                 val ready = detailController.state.value
@@ -83,7 +85,7 @@ fun LoadInitialVideo(
         val loaded = detailController.state.value
         loaded.detail?.let { d ->
             if (loaded.related.isNotEmpty() && d.bvid.isNotBlank()) readCache.putRelated(d.bvid, loaded.related)
-            val part = d.forPlaybackPart(video.cid)
+            val part = d.forPlaybackPart(requestedCid)
             val selected = selectionController.state.value
             if (d.bvid.isNotBlank() && selected.bvid == d.bvid && selected.cid == part.cid) {
                 readCache.putVideo(d.bvid, VideoCacheEntry(d, loaded.playInfo, loaded.danmaku, loaded.related, part.cid))

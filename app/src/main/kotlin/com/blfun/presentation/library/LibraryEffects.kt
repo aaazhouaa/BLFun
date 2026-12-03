@@ -16,7 +16,12 @@ internal fun LibraryEffects(runtime: LibraryRuntime) {
     val chrome = runtime.chrome
     val ui = runtime.presentation
     LaunchedEffect(runtime.interaction, runtime.pager.currentPage) { runtime.interaction.pageChanged() }
-    BackHandler { if (runtime.interaction.back()) runtime.navigation.onBack() }
+    // 收藏二级页优先消费返回：先退回文件夹列表，再退出页面。
+    BackHandler {
+        val favorites = runtime.data.state.value.favorites
+        if (runtime.currentMode == 0 && favorites.openFolder) runtime.closeFolder()
+        else if (runtime.interaction.back()) runtime.navigation.onBack()
+    }
     LaunchedEffect(chrome.scrollTopRequest) {
         val tick = chrome.scrollTopRequest
         if (tick != ui.consumedScrollTop) { ui.consumedScrollTop = tick; if (tick > 0) ui.scrollTopTick = tick }

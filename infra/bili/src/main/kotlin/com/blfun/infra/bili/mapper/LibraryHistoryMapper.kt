@@ -15,6 +15,7 @@ internal fun mapHistoryPage(data: JSONObject): HistoryPage {
         val history = item.optJSONObject("history") ?: return@mapNotNull null
         val bvid = history.s("bvid")
         if (bvid.isBlank()) return@mapNotNull null
+        // 历史条目里 videos 有两种形态：整数（总 P 数）与含 view/danmaku 的对象，两种都要兼容。
         val stat = item.optJSONObject("stat") ?: item.optJSONObject("videos")
         HistoryItem(
             bvid = bvid,
@@ -29,6 +30,9 @@ internal fun mapHistoryPage(data: JSONObject): HistoryPage {
             aid = history.l("oid"),
             cid = history.l("cid").coerceAtLeast(0L),
             business = history.s("business"),
+            part = history.optInt("page", 0).coerceAtLeast(0),
+            // 整数形态的 videos 才是总 P 数；对象形态此处取不到整数，交给 enrichHistoryStats 的 /view 兜底。
+            partCount = item.optInt("videos", 0).coerceAtLeast(0),
         )
     }
     val cursor = data.optJSONObject("cursor")
@@ -54,6 +58,10 @@ internal fun mapLibraryVideoStats(root: JSONObject): Pair<Long, Long>? {
     val stat = root.optJSONObject("data")?.optJSONObject("stat") ?: return null
     return stat.l("view") to stat.l("danmaku")
 }
+
+/** 稿件分 P 总数：/x/web-interface/view 的 data.videos。 */
+internal fun mapLibraryVideoPartCount(root: JSONObject): Int =
+    root.optJSONObject("data")?.optInt("videos", 0)?.coerceAtLeast(0) ?: 0
 
 internal fun mapWatchLater(data: JSONObject): List<HistoryItem> =
     data.optJSONArray("list").objects().mapNotNull { item ->

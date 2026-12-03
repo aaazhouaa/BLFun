@@ -38,6 +38,8 @@ class RouteJsonCodecTest {
             recommendationTrackId = "track",
             appRecommendation = true,
             dislikeReasons = listOf(RecommendationReason(1, "原因")),
+            partLabel = "P3 · 共 12P",
+            historyProgressMs = 65_000,
         ),
     )
     private val dynamic = FeedItem(

@@ -34,6 +34,9 @@ internal fun mapFavoriteFolders(data: JSONObject): List<FavoriteFolder> =
             title = folder.s("title"),
             count = folder.optInt("media_count", 0),
             cover = image(folder.s("cover"), 300),
+            intro = folder.s("intro"),
+            // attr 缺失时保留 -1，让上层按「未知」处理而不是误判成默认收藏夹。
+            attr = if (folder.has("attr")) folder.optInt("attr", -1) else -1,
         )
     }
 

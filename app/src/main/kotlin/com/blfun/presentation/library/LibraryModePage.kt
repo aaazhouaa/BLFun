@@ -126,10 +126,6 @@ private fun LibraryGridBody(
                     switchDirection = if (to >= from) 1 else -1
                     historyCategory = category
                 },
-                onFolderSelect = { index ->
-                    switchDirection = if (index >= content.folderIndex) 1 else -1
-                    actions.onFolderSelect(index)
-                },
             )
             libraryModeGridItems(content, layout, actions, historyCategory, rows, queueRows, switchItem, particle)
         }
@@ -138,7 +134,7 @@ private fun LibraryGridBody(
 
 /** 空列表提示：放在内容区中间，而不是缩在左上角。 */
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryEmptyItem(
-    mode: Int, historyCategory: HistoryCategory,
+    mode: Int, historyCategory: HistoryCategory, folderOpen: Boolean = false,
 ) {
     item(key = "library-empty", span = { GridItemSpan(maxLineSpan) }) {
         androidx.compose.foundation.layout.Box(
@@ -147,7 +143,8 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryEmptyIte
         ) {
             Text(
                 text = when {
-                    mode == 0 -> "这个收藏夹还没有视频"
+                    mode == 0 && folderOpen -> "这个收藏夹还没有视频"
+                    mode == 0 -> "还没有收藏夹"
                     mode == 1 && historyCategory != HistoryCategory.All -> "该分类下暂无观看记录"
                     else -> "暂时没有内容"
                 },
@@ -182,12 +179,10 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
     content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions,
     historyCategory: HistoryCategory = HistoryCategory.All,
     onHistoryCategory: (HistoryCategory) -> Unit = {},
-    onFolderSelect: ((Int) -> Unit)? = null,
 ) {
     val title = layout.title; val mode = layout.mode; val showModeTabs = layout.showModeTabs
     val modeProgress = layout.modeProgress; val folders = content.folders; val foldersReady = content.foldersReady
     val folderIndex = content.folderIndex; val onSelectMode = actions.onSelectMode
-    val selectFolder = onFolderSelect ?: actions.onFolderSelect
     item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
         TeakLargeTitle(
             title = title,
@@ -221,14 +216,31 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
         }
     }
 
-    if (mode == 0 && folders.isNotEmpty() && foldersReady) {
-        item(key = "folders", span = { GridItemSpan(maxLineSpan) }) {
-            // 首次加载完成后再出现；之后切换收藏夹、重载列表时保持原位，不重播动画。
-            LibraryFolderBar(
-                folders = folders,
-                selectedIndex = folderIndex,
-                onSelect = selectFolder,
-                onCreate = actions.onCreateFolder,
+    if (mode == 0 && folders.isNotEmpty() && foldersReady && !content.folderOpen) {
+        val onCreate = actions.onCreateFolder
+        if (onCreate != null) {
+            item(key = "folder-create", span = { GridItemSpan(maxLineSpan) }) {
+                LibraryCreateFolderRow(onCreate)
+            }
+        }
+        // 未进入具体收藏夹：逐个文件夹行（封面 + 标题 + 内容数 + 简介 + 更多）。
+        folders.forEachIndexed { index, folder ->
+            item(key = "folder-${folder.id}", span = { GridItemSpan(maxLineSpan) }) {
+                LibraryFolderRow(
+                    folder = folder,
+                    onOpen = { actions.onOpenFolder(index) },
+                    onDelete = { actions.onDeleteFolder(folder) },
+                )
+            }
+        }
+    }
+
+    if (mode == 0 && content.folderOpen) {
+        item(key = "folder-back", span = { GridItemSpan(maxLineSpan) }) {
+            LibraryFolderBackRow(
+                title = folders.getOrNull(folderIndex)?.title.orEmpty(),
+                count = folders.getOrNull(folderIndex)?.count ?: 0,
+                onBack = actions.onCloseFolder,
             )
         }
     }

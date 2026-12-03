@@ -1,14 +1,11 @@
 package com.blfun.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -48,24 +45,12 @@ internal fun VideoActivityContent(
             LocalCommentThreadOverlayHost provides commentThreadOverlayHost,
         ) {
             val scene = VideoActivityScene(video, commentRequest, route?.epId ?: 0L, route?.seasonId ?: 0L)
-            if (pipMode) {
-                // 小窗只有画面：不建页面骨架（顶栏 / Tab / overlay / 唱片都不要），
-                // 也连带省掉 TeakPageScaffold 里那份每帧录制的整页底片。
-                // scaffold 自带主题，绕开它就得自己补一层，否则取不到主题与密度。
-                TeakBareTheme(settings) { _, _ ->
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(Color.Black),
-                    ) {
-                        VideoActivityBody(isLoggedIn, settings, scene, layout, ui, pager, scope, host,
-                            contentBackdrop = null)
-                    }
-                }
-                return@CompositionLocalProvider
-            }
-            // Tab 玻璃只盖在播放器下方，采不到视频像素；单独给它一份“播放器以下内容”的底片，
-            // 避免整个视频层被卷进离屏合成。渐变遮罩仍在录制层里，模糊结果和原来一致。
+            // 小窗与普通播放走同一棵骨架：播放器（ExoPlayer / PlayerView）必须在同一条组合链路上，
+            // 否则进/出小窗会卸载整棵子树、销毁播放器再重建——窗口先按 16:9、出帧后再改比例，
+            // 展开时新 Surface 未就绪又会先黑一下。小窗只是把页面其余部分藏起来（各层按 pictureInPicture 跳过），
+            // 画面本身不重建。
+            // Tab 玻璃只盖在播放器下方，采不到视频像素；单独给它一份“播放器以下内容”的底片。
+            // 小窗里没有 Tab，直接传 null 让那份底片不录制。
             val contentBackground = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.background
             val contentBackdrop = top.yukonga.miuix.kmp.blur.rememberLayerBackdrop {
                 drawRect(contentBackground)
@@ -89,7 +74,7 @@ internal fun VideoActivityContent(
                 ),
             ) {
                 VideoActivityBody(isLoggedIn, settings, scene, layout, ui, pager, scope, host,
-                    contentBackdrop = contentBackdrop)
+                    contentBackdrop = if (pipMode) null else contentBackdrop)
             }
         }
     }

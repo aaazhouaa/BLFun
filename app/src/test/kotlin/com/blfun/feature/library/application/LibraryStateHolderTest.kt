@@ -43,6 +43,8 @@ class LibraryStateHolderTest {
             createdFolder?.let { return Outcome.Success(it) }
             return Outcome.Failure(AppError.Network("offline"))
         }
+        override suspend fun latestFolderCover(folderId: Long): Outcome<String> = Outcome.Success("")
+        override suspend fun deleteFolder(folderId: Long): Outcome<Boolean> = Outcome.Success(success)
     }
 
     @Test fun failedDeletesStayVisibleAcrossAllThreeTabs() = runBlocking {
@@ -87,6 +89,45 @@ class LibraryStateHolderTest {
         assertEquals(Triple(10L, 20L, "archive"), source.requestedCursor)
         assertFalse(holder.state.value.history.hasMore)
         assertEquals(1, holder.state.value.history.entries.size)
+    }
+
+    @Test fun multipartHistoryCollapsesIntoOneArchiveKeepingLatestPart() = runBlocking {
+        val source = Fake()
+        source.history = HistoryPage(listOf(
+            HistoryItem("BV1", "标题", "", "UP", 300, 5000, 600, aid = 7, cid = 22, part = 2, partCount = 3),
+            HistoryItem("BV1", "标题", "", "UP", 100, 0, 600, aid = 7, cid = 11, part = 1, partCount = 3),
+            HistoryItem("BV2", "标题", "", "UP", 200, 900, 60, aid = 8, cid = 33, part = 1, partCount = 1),
+        ), 10, 20, "archive", false)
+        val holder = LibraryStateHolder(source); holder.loadHistory()
+        val entries = holder.state.value.history.entries
+        assertEquals(listOf("BV1", "BV2"), entries.map { it.bvid })
+        assertEquals(22L, entries.first().cid)
+        assertEquals(2, entries.first().part)
+        assertEquals(3, entries.first().partCount)
+        assertEquals(300L, entries.first().viewedAt)
+    }
+
+    @Test fun laterPageOnlyFillsMissingPartFieldsAndKeepsRawCursor() = runBlocking {
+        val source = Fake()
+        source.history = HistoryPage(listOf(
+            HistoryItem("BV1", "标题", "", "UP", 300, 5000, 600, aid = 7, cid = 22, part = 2, partCount = 3),
+        ), 10, 20, "archive", true)
+        val holder = LibraryStateHolder(source); holder.loadHistory()
+        source.history = HistoryPage(listOf(
+            HistoryItem("BV1", "旧标题", "", "UP", 50, 0, 600, aid = 7, cid = 11, part = 1, partCount = 3),
+            HistoryItem("BV3", "标题", "", "UP", 40, 100, 60, aid = 9, cid = 44, part = 1, partCount = 1),
+        ), 30, 40, "archive", true)
+        holder.loadMoreHistory()
+        val entries = holder.state.value.history.entries
+        assertEquals(listOf("BV1", "BV3"), entries.map { it.bvid })
+        // 旧的那一 P 只能补缺字段，不能把用户刚看的 P2 及其进度顶掉。
+        assertEquals(22L, entries.first().cid)
+        assertEquals(2, entries.first().part)
+        assertEquals(5000, entries.first().progress)
+        assertEquals(30L, holder.state.value.history.max)
+        assertEquals(40L, holder.state.value.history.viewAt)
+        // 游标前进了就要继续翻页：整页都是已聚合的老稿件也算正常（同一稿件多个分 P 会连着出现）。
+        assertTrue(holder.state.value.history.hasMore)
     }
 
     @Test fun staleFolderResponseCannotReplaceNewSelection() = runBlocking {

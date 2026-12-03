@@ -19,6 +19,8 @@ internal data class LibraryModeContent(
     val folders: List<FavoriteFolder>, val foldersReady: Boolean, val folderIndex: Int,
     val folderVideos: List<VideoItem>, val historyEntries: List<HistoryItem>, val watchLaterEntries: List<HistoryItem>,
     val loading: Boolean, val error: String?, val batchMode: Boolean, val selected: Set<String>, val canLoadMore: Boolean,
+    /** 收藏 tab 是否已点进某个收藏夹：false 时 mode 0 显示文件夹列表，true 时显示视频网格。 */
+    val folderOpen: Boolean = false,
     /** 稍后再看的完整列表：进视频时整页加入播放队列，连播不会只覆盖当前已加载的前 20 条。 */
     val allWatchLater: List<VideoItem> = emptyList(),
 )
@@ -39,6 +41,12 @@ internal class LibraryModeActions(
     val onLongPressVideo: (VideoItem) -> Unit = {},
     /** 收藏 tab：点「新建」打开新建收藏夹对话框；空表示不可创建。 */
     val onCreateFolder: (() -> Unit)? = null,
+    /** 收藏 tab：文件夹列表里点某个收藏夹，进入二级视频页。 */
+    val onOpenFolder: (Int) -> Unit = {},
+    /** 收藏 tab：二级页返回文件夹列表。 */
+    val onCloseFolder: () -> Unit = {},
+    /** 收藏 tab：删除收藏夹（已过二次确认）。 */
+    val onDeleteFolder: (FavoriteFolder) -> Unit = {},
     /** 省略号与长按共用同一菜单；坐标用于锚定。 */
     val onVideoMenu: (VideoItem, androidx.compose.ui.geometry.Rect) -> Unit = { _, _ -> },
 )

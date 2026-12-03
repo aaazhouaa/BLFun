@@ -29,15 +29,24 @@ class LibraryResponseMapperTest {
         assertTrue(mapHistoryPage(JSONObject().put("list", many)).hasMore)
         assertNull(mapLibraryVideoStats(JSONObject()))
         assertEquals(9L to 7L, mapLibraryVideoStats(JSONObject("""{"data":{"stat":{"view":9,"danmaku":7}}}""")))
+        // 分 P 总数取 /x/web-interface/view 的 data.videos；缺失时保持 0。
+        assertEquals(12, mapLibraryVideoPartCount(JSONObject("""{"data":{"videos":12}}""")))
+        assertEquals(0, mapLibraryVideoPartCount(JSONObject("""{"data":{}}""")))
+        assertEquals(0, mapLibraryVideoPartCount(JSONObject()))
     }
 
     @Test fun historyKeepsWatchedCidFromTheNestedArchiveRecord() {
         // 取自历史游标接口的 archive 响应示例，只保留续播相关字段。
         val data = JSONObject("""{"list":[{"history":{"oid":883617049,"bvid":"BV1sK4y147ob",
-            "page":1,"cid":205017957,"business":"archive"},"progress":13,"duration":91}]}""")
+            "page":3,"cid":205017957,"business":"archive"},"progress":13,"duration":91,
+            "videos":12}]}""")
         val entry = mapHistoryPage(data).items.single()
         assertEquals(205017957L, entry.cid)
         assertEquals(13, entry.progress)
+        // 历史条目自带 videos（总 P 数）是整数；直接用它，免得逐条再查稿件详情。
+        assertEquals(12, entry.partCount)
+        // 历史接口的 history.page 就是这条记录的分 P 序号，聚合卡片要用它显示「P3」。
+        assertEquals(3, entry.part)
         assertEquals(0L, mapHistoryPage(JSONObject().put("list", JSONArray().put(history()))).items.single().cid)
     }
 
