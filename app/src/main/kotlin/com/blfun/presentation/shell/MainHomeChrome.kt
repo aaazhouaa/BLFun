@@ -102,10 +102,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainHomeChrome(
         }
         if (pullRefreshing || indicatorVisible) {
             HomePullIndicator(
-                reveal = {
-                    if (pullRefreshing) 1f else pullRefreshReveal(pullFraction.value)
-                },
-                animated = pullRefreshing,
+                fraction = { pullFraction.value },
+                refreshing = { pullRefreshing },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()

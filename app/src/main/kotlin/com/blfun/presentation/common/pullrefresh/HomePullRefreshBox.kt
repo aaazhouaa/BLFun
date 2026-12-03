@@ -20,7 +20,6 @@ import com.blfun.feature.home.presentation.PullRefreshSession
 import com.blfun.feature.home.presentation.PullRefreshSettleEffect
 import com.blfun.feature.home.presentation.RefreshToTopEffect
 import com.blfun.feature.home.presentation.rememberPullRefreshHaptic
-import com.blfun.feature.home.presentation.pullRefreshReveal
 import com.blfun.ui.HomePullIndicator
 import kotlin.math.roundToInt
 
@@ -86,14 +85,10 @@ internal fun HomePullRefreshBox(
                 .offset { IntOffset(0, offsetPx.floatValue.roundToInt()) }
                 .nestedScroll(session.connection()),
         )
-        // 小电视的淡入按本页阈值归一化，阈值改大改小都跟着走。
+        // 圆弧按本页阈值归一化，阈值改大改小都跟着走。
         HomePullIndicator(
-            reveal = if (latestRefreshing) {
-                1f
-            } else {
-                pullRefreshReveal(offsetPx.floatValue / session.thresholdPx)
-            },
-            animated = latestRefreshing,
+            fraction = { offsetPx.floatValue / session.thresholdPx },
+            refreshing = { latestRefreshing },
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
