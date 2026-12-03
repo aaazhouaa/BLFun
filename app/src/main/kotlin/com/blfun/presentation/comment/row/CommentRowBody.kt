@@ -16,17 +16,17 @@ internal fun CommentRowBody(
     item: CommentItem, disliked: Boolean, liked: Boolean, like: Int,
     bounds: CardBoundsHolder, actions: CommentRowActions,
     menuState: TeakMorphMenuState,
-    footerTrailing: (@Composable () -> Unit)? = null,
+    footerLeading: (@Composable () -> Unit)? = null,
 ) {
     Row {
         CommentRowAvatar(item)
         Spacer(Modifier.width(9.dp))
         Column(modifier = Modifier.weight(1f)) {
             CommentRowAuthor(item)
-            Spacer(Modifier.height(12.dp))
-            CommentRowMessage(item, actions.onSeek)
             Spacer(Modifier.height(6.dp))
-            CommentRowFooter(item, disliked, liked, like, bounds, actions, menuState, footerTrailing)
+            CommentRowMessage(item, actions.onSeek)
+            Spacer(Modifier.height(4.dp))
+            CommentRowFooter(item, disliked, liked, like, bounds, actions, menuState, footerLeading)
 
             ReplyBlock(item, CommentPreviewActions(actions.onOpenReplies, actions.onReplyToReply,
                 actions.onLongPressReply, actions.onPreviewLike, actions.onSeek,

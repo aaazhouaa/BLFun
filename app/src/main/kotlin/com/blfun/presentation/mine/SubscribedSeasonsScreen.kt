@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -36,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aritxonly.teak.common.chrome.TeakChromeDefaults
 import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.modal.AlertDialog
@@ -135,7 +135,7 @@ private fun SubscribedSeasonGrid(
         SubscriptionMessage("还没有订阅合集")
         return
     }
-    BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         // 与空间页合集卡一致：窄屏两列，宽屏按可用宽度加列。
         val columns = when {
             maxWidth >= 900.dp -> 4
@@ -145,11 +145,13 @@ private fun SubscribedSeasonGrid(
         val gridState = rememberLazyGridState()
         TrackTeakPageScroll(gridState)
         val inset = TeakUiStyle.design.contentInset(14.dp)
+        // Activity 顶栏高 56dp，内容必须从顶栏下沿开始，否则会和返回键叠在一起。
+        val topInset = TeakChromeDefaults.TopOverlayHeight + rememberStatusBarTop()
         LazyVerticalGrid(
             state = gridState,
             columns = GridCells.Fixed(columns),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = inset, end = inset, top = 8.dp, bottom = 40.dp),
+            contentPadding = PaddingValues(start = inset, end = inset, top = topInset, bottom = 40.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(14.dp, 8.dp)),
         ) {
@@ -193,7 +195,7 @@ private fun SubscribedSeasonVideoList(
     }
     val listState = rememberLazyListState()
     TrackTeakPageScroll(listState)
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         SeasonVideoHeader(season = season, onBack = onBack)
         LazyColumn(
             state = listState,
@@ -215,7 +217,15 @@ private fun SubscribedSeasonVideoList(
 @Composable
 private fun SeasonVideoHeader(season: SubscribedSeason, onBack: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            // 合集详情在同一个 Activity 里，也要让出顶栏高度。
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = TeakChromeDefaults.TopOverlayHeight + rememberStatusBarTop(),
+                bottom = 6.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -268,7 +278,7 @@ private fun LoadMoreListEffect(state: androidx.compose.foundation.lazy.LazyListS
 @Composable
 private fun SubscriptionMessage(text: String, onAction: (() -> Unit)? = null) {
     Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding(),
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

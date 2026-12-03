@@ -36,6 +36,8 @@ internal data class LibraryModeLayout(
     val mode: Int, val title: String, val showModeTabs: Boolean, val isActive: Boolean,
     val modeProgress: State<Float>, val scrollTopTick: Int,
     val removal: LibraryRemoval? = null,
+    /** 大标题下方的副标题：收藏夹二级页用来显示「N 个内容」。 */
+    val titleSubtitle: String? = null,
 )
 internal class LibraryModeActions(
     val owner: Any, val onSelectMode: (Int) -> Unit, val onToggleSelected: (String) -> Unit,

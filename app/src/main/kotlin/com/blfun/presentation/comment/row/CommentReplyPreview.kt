@@ -44,14 +44,14 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
     } else {
         LocalTeakContentColors.current.groupedBackground
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(6.dp))
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             // 非面板入口沿用分组底色，和详情合集保持一致，避免透明叠色随父背景变化。
             .background(replyBackground)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
         if (item.previewReplies.isNotEmpty()) {
             transition.AnimatedVisibility(
@@ -62,7 +62,7 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
             ) {
                 Column {
                     item.previewReplies.take(2).forEachIndexed { index, reply ->
-                        if (index > 0) Spacer(Modifier.height(2.dp))
+                        if (index > 0) Spacer(Modifier.height(1.dp))
                         CommentPreviewRow(reply, actions)
                     }
                 }

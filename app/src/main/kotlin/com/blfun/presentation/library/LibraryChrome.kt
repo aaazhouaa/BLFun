@@ -5,41 +5,45 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.blfun.feature.library.application.*
 import com.aritxonly.teak.common.chrome.TeakTopGlassButton
 import com.aritxonly.teak.common.chrome.teakGlassGlyphColor
+import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teak.common.icons.LucideIcons
 import com.aritxonly.teak.common.navigation.TeakBatchAction
 import com.aritxonly.teak.common.navigation.TeakBatchActionBar
 import com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ExpandLess
-import top.yukonga.miuix.kmp.icon.extended.ExpandMore
 import top.yukonga.miuix.kmp.icon.extended.Filter
 import top.yukonga.miuix.kmp.icon.extended.More
 import top.yukonga.miuix.kmp.icon.extended.Search
 import top.yukonga.miuix.kmp.icon.extended.Sort
 
-/** 顶栏动作按钮的最小集合：搜索之后接二级页的正序/排序/筛选。 */
+/**
+ * 顶栏动作按钮的最小集合：搜索之后接二级页的升降序/排序/筛选。
+ *
+ * 排序与筛选各自走一个形变菜单：菜单从按钮矩形长出来，锚点就是按钮本身，
+ * 既不会落到按钮旁边的空位，也不额外开 Dialog 窗口去挤压页面。
+ */
 @Composable
 internal fun LibraryTopActions(
     menuState: TeakMorphMenuState,
     folderOpen: Boolean = false,
     descending: Boolean = false,
+    sortMenu: TeakMorphMenuState? = null,
+    filterMenu: TeakMorphMenuState? = null,
     onToggleDescending: () -> Unit = {},
-    onOpenFolderMenu: (LibraryFolderMenu, Rect) -> Unit = { _, _ -> },
 ) {
     val LibraryPageBus = LocalPageChromeState.current
 
@@ -47,14 +51,22 @@ internal fun LibraryTopActions(
         LibrarySearchGlyph()
     }
     if (folderOpen) {
-        // 正序/倒序要一眼看懂方向：向上箭头=倒序（新的在上），向下箭头=正序。
+        // 升降序用排序语义的箭头：降序（新的在上）= 宽到窄，升序 = 窄到宽。
         LibraryGlyphTopButton(
-            icon = if (descending) MiuixIcons.ExpandLess else MiuixIcons.ExpandMore,
-            description = if (descending) "倒序" else "正序",
+            icon = if (descending) LucideIcons.ArrowDownWideNarrow else LucideIcons.ArrowUpNarrowWide,
+            description = if (descending) "降序" else "升序",
             onClick = onToggleDescending,
         )
-        LibraryMenuTopButton(MiuixIcons.Sort, "排序方式", LibraryFolderMenu.Sort, onOpenFolderMenu)
-        LibraryMenuTopButton(MiuixIcons.Filter, "筛选内容类型", LibraryFolderMenu.Filter, onOpenFolderMenu)
+        if (sortMenu != null) {
+            LibraryMorphTopButton(sortMenu, "排序方式") { onClick ->
+                LibraryGlyphTopButton(MiuixIcons.Sort, "排序方式", onClick)
+            }
+        }
+        if (filterMenu != null) {
+            LibraryMorphTopButton(filterMenu, "筛选内容类型") { onClick ->
+                LibraryGlyphTopButton(MiuixIcons.Filter, "筛选内容类型", onClick)
+            }
+        }
     }
     // 省略号现在走 BiliPai 同款形变菜单：按钮被吸进玻璃，菜单从按钮位置长出来。
     TeakMorphMenuAnchor(menuState) { onClick ->
@@ -171,22 +183,21 @@ private fun LibraryGlyphTopButton(icon: ImageVector, description: String, onClic
     }
 }
 
-/**
- * 点击时才换算锚点：`onGloballyPositioned` 在滚动时每帧回调，
- * 直接写快照状态会让按钮每帧重组。坐标存在普通字段里。
- */
 @Composable
-private fun LibraryMenuTopButton(
-    icon: ImageVector,
-    description: String,
-    menu: LibraryFolderMenu,
-    onOpenMenu: (LibraryFolderMenu, Rect) -> Unit,
-) {
-    val coordinates = remember { CoordinatesRef() }
-    LibraryGlyphTopButton(icon, description) {
-        coordinates.value?.takeIf { it.isAttached }?.let { coords -> onOpenMenu(menu, coords.boundsInWindow()) }
+private fun LibraryGlyphTopButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
+    TeakTopGlassButton(onClick = onClick) {
+        AppGlyph(icon, teakGlassGlyphColor(), size = 22.dp, contentDescription = description)
     }
-    Box(modifier = Modifier.onGloballyPositioned { coordinates.value = it })
 }
 
-private class CoordinatesRef { var value: LayoutCoordinates? = null }
+/** 带形变菜单的顶栏按钮：按钮自身就是菜单锚点，菜单从这里长出来。 */
+@Composable
+private fun LibraryMorphTopButton(
+    state: TeakMorphMenuState,
+    description: String,
+    content: @Composable (onClick: () -> Unit) -> Unit,
+) {
+    TeakMorphMenuAnchor(state, modifier = Modifier.semantics { contentDescription = description }) { onClick ->
+        content(onClick)
+    }
+}

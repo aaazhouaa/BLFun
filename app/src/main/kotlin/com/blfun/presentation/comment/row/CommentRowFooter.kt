@@ -15,9 +15,14 @@ internal fun CommentRowFooter(
     item: CommentItem, disliked: Boolean, liked: Boolean, like: Int,
     bounds: CardBoundsHolder, actions: CommentRowActions,
     menuState: TeakMorphMenuState,
-    trailing: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // 楼中楼的「查看对话」贴在行首（左侧），点赞点踩仍靠右。
+        if (leading != null) {
+            leading()
+            Spacer(Modifier.width(12.dp))
+        }
         Spacer(Modifier.weight(1f))
         // UP 赞过：放在赞图标左侧（主题色，深色模式自动 80% 不透明度）。
         if (item.upLiked) {
@@ -28,9 +33,5 @@ internal fun CommentRowFooter(
         CommentRowLike(liked, like, actions.onLike)
         Spacer(Modifier.width(18.dp))
         CommentRowDislike(disliked, actions.onDislike)
-        if (trailing != null) {
-            Spacer(Modifier.width(12.dp))
-            trailing()
-        }
     }
 }

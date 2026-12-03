@@ -17,14 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,13 +29,15 @@ import coil.compose.AsyncImage
 import com.blfun.core.model.library.FavoriteContentType
 import com.blfun.core.model.library.FavoriteFolder
 import com.blfun.core.model.library.FavoriteSort
+import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
+import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 收藏夹行（PiliPlus fav/video 风格）：封面 + 标题 + 内容数 + 简介。
  * 封面用该夹最近收藏的视频封面（由状态层并发补齐），不是接口里收藏夹自带的 cover。
- * 收藏夹级操作（搜索/排序/筛选/删除）在二级页的 [LibraryFolderToolbar]。
+ * 收藏夹级操作（搜索/升序降序/排序/筛选/删除）都在二级页顶栏。
  */
 @Composable
 internal fun LibraryFolderRow(
@@ -120,95 +117,49 @@ internal fun LibraryCreateFolderRow(onCreate: () -> Unit) {
     }
 }
 
-/** 二级页顶栏会弹出的菜单种类（删除文件夹已收口到「更多」）。 */
-internal enum class LibraryFolderMenu { Sort, Filter }
-
 /**
- * 操作栏菜单的状态容器。菜单与锚点必须活在懒网格之外，
- * 否则展开/收起会重建 item、重测列表，就是抖动本身。
- */
-internal class LibraryFolderMenuHandle {
-    var menu by mutableStateOf<LibraryFolderMenu?>(null)
-        private set
-    var anchor by mutableStateOf(Rect.Zero)
-        private set
-
-    fun open(menu: LibraryFolderMenu, anchor: Rect) {
-        this.anchor = anchor
-        this.menu = menu
-    }
-
-    fun dismiss() { menu = null }
-}
-
-/**
- * 收藏夹二级页信息行：只留文件夹名与内容数。
+ * 收藏夹二级页的顶栏菜单。
  *
- * 返回、搜索、正序倒序、排序、筛选与更多全部在 Activity 顶栏，这里不再重复画一组按钮。
+ * 菜单状态、宿主都活在 Activity 层（和顶栏按钮同一个槽），页面内容只把当前值同步过来；
+ * 开合时懒网格不会重组、不会重测，也就没有抖动。
  */
+internal class LibraryFolderMenus {
+    val sort = TeakMorphMenuState()
+    val filter = TeakMorphMenuState()
+}
+
+/** 排序菜单：与筛选各自一个形变菜单，选中后立即收起。 */
 @Composable
-internal fun LibraryFolderToolbar(
-    folder: FavoriteFolder?,
+internal fun LibrarySortMenuHost(
+    state: TeakMorphMenuState,
+    sort: FavoriteSort,
+    onSort: (FavoriteSort) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = folder?.title.orEmpty(),
-            color = colors.onBackground,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = "${folder?.count ?: 0} 个内容",
-            color = colors.onBackgroundVariant,
-            fontSize = 12.sp,
-            maxLines = 1,
-        )
+    TeakMorphMenuHost(state) { dismiss ->
+        FavoriteSort.entries.forEach { option ->
+            GlassPopupItem(
+                text = option.label,
+                selected = option == sort,
+                onClick = { dismiss { onSort(option) } },
+            )
+        }
     }
 }
 
-/** 操作栏菜单：排序与筛选。挂在懒网格之外，锚点来自顶栏按钮。 */
+/** 筛选菜单：按内容类型过滤，重拉第一页。 */
 @Composable
-internal fun LibraryFolderMenuHost(
-    handle: LibraryFolderMenuHandle,
-    sort: FavoriteSort,
+internal fun LibraryFilterMenuHost(
+    state: TeakMorphMenuState,
     contentType: FavoriteContentType,
-    onSort: (FavoriteSort) -> Unit,
     onContentType: (FavoriteContentType) -> Unit,
 ) {
-    val menu = handle.menu
-    // 收起后的 480ms 退场动画期间菜单仍要画出内容，否则弹簧会从一张空面板上播放、看起来像闪一下。
-    var lastMenu by remember { mutableStateOf<LibraryFolderMenu?>(null) }
-    val shown = menu ?: lastMenu
-    androidx.compose.runtime.SideEffect { if (menu != null) lastMenu = menu }
-    // 菜单收起后仍要留在组合里：TeakGlassMenu 靠 visible 从 true 变 false 播退场弹簧，
-    // 直接卸载会让菜单瞬间消失。
-    TeakGlassMenu(visible = menu != null, onDismiss = handle::dismiss, anchorInWindow = handle.anchor) {
-        when (shown) {
-            LibraryFolderMenu.Sort -> FavoriteSort.entries.forEach { option ->
-                GlassPopupItem(
-                    text = option.label,
-                    selected = option == sort,
-                    onClick = { handle.dismiss(); onSort(option) },
-                )
-            }
-            LibraryFolderMenu.Filter -> FavoriteContentType.entries.forEach { option ->
-                GlassPopupItem(
-                    text = option.label,
-                    selected = option == contentType,
-                    onClick = { handle.dismiss(); onContentType(option) },
-                )
-            }
-            null -> Unit
+    TeakMorphMenuHost(state) { dismiss ->
+        FavoriteContentType.entries.forEach { option ->
+            GlassPopupItem(
+                text = option.label,
+                selected = option == contentType,
+                onClick = { dismiss { onContentType(option) } },
+            )
         }
     }
 }

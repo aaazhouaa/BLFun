@@ -188,6 +188,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
     item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
         TeakLargeTitle(
             title = title,
+            subtitle = layout.titleSubtitle,
             modifier = Modifier.padding(bottom = 10.dp),
         )
     }
@@ -237,12 +238,6 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
     }
 
     // 收藏夹数据尚未就绪时不给空标题的操作栏，避免闪一下「0 个内容」。
-    val openFolderMeta = if (mode == 0 && content.folderOpen) folders.getOrNull(content.folderIndex) else null
-    if (openFolderMeta != null) {
-        item(key = "folder-toolbar", span = { GridItemSpan(maxLineSpan) }) {
-            LibraryFolderToolbar(folder = openFolderMeta)
-        }
-    }
 }
 
 

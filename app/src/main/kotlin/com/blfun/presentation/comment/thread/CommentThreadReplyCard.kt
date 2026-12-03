@@ -62,7 +62,7 @@ internal fun CommentThreadReplyCard(
                     { seconds: Int -> action(seconds * 1000L) }
                 },
             ),
-            footerTrailing = viewDialogLink,
+            footerLeading = viewDialogLink,
         )
         }
     }

@@ -36,4 +36,6 @@ object LucideIcons {
     val ArrowDownToLine = R.drawable.hybrid_arrow_down_to_line
     val LocateFixedFilled = R.drawable.hybrid_locate_fixed_filled
     val ChevronDown = R.drawable.hybrid_chevron_down
+    val ArrowDownWideNarrow = R.drawable.hybrid_arrow_down_wide_narrow
+    val ArrowUpNarrowWide = R.drawable.hybrid_arrow_up_narrow_wide
 }

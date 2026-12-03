@@ -50,14 +50,15 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
             searchOverlayHost.folderSort = data.favorites.sort
             searchOverlayHost.folderContentType = data.favorites.contentType
             searchOverlayHost.canDeleteFolder = folder?.deletable == true
-            searchOverlayHost.deleteFolder = folder?.let { target -> { runtime.deleteFolder(target) } }
+            searchOverlayHost.currentFolder = folder
         }
         androidx.compose.runtime.DisposableEffect(searchOverlayHost) {
             onDispose {
                 searchOverlayHost.searching = false
                 searchOverlayHost.runtime = null
                 searchOverlayHost.folderOpen = false
-                searchOverlayHost.deleteFolder = null
+                searchOverlayHost.currentFolder = null
+                searchOverlayHost.pendingDeleteFolder = null
             }
         }
     }
@@ -70,6 +71,17 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
         }
 
         LibraryTransferSheet(runtime, data, interaction)
+        // 删除收藏夹的二次确认：确认后才走仓储删除，避免误触直接干掉整个文件夹。
+        searchOverlayHost?.pendingDeleteFolder?.let { folder ->
+            com.blfun.feature.library.presentation.DeleteFolderDialog(
+                folder = folder,
+                onDismiss = { searchOverlayHost.pendingDeleteFolder = null },
+                onConfirm = {
+                    searchOverlayHost.pendingDeleteFolder = null
+                    runtime.deleteFolder(folder)
+                },
+            )
+        }
     }
 }
 
@@ -96,15 +108,13 @@ internal fun LibraryPagerPage(
     androidx.compose.runtime.CompositionLocalProvider(LocalVideoCardMorphMenu provides morphMenu) {
     var showCreateFolder by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var createBusy by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    // 删除收藏夹的二次确认：确认后才走仓储删除，避免误触直接干掉整个文件夹。
-    var deleteTarget by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf<FavoriteFolder?>(null)
-    }
     LibraryModePage(
         content = libraryModeContent(runtime.interaction, data, interaction, mode),
-        layout = LibraryModeLayout(mode, runtime.request.title, runtime.request.fixedMode == null,
+        // 进入收藏夹后大标题直接换成文件夹名 + 内容数，不再重复一行信息条。
+        layout = LibraryModeLayout(mode, libraryFolderTitle(data, mode), runtime.request.fixedMode == null,
             mode == runtime.currentMode, progress, runtime.presentation.scrollTopTick,
-            removal = data.removalSeq.takeIf { it > 0 }?.let { LibraryRemoval(it, data.removedKeys) }),
+            removal = data.removalSeq.takeIf { it > 0 }?.let { LibraryRemoval(it, data.removedKeys) },
+            titleSubtitle = libraryFolderSubtitle(data, mode)),
         actions = LibraryModeActions(runtime.data, runtime::selectMode, runtime.interaction::toggleSelected,
             runtime::selectFolder, runtime.navigation.onOpenVideo, { runtime.loadMore(mode) },
             runtime.dependencies.playbackQueue::set,
@@ -115,7 +125,6 @@ internal fun LibraryPagerPage(
             onCreateFolder = if (mode == 0) {{ showCreateFolder = true }} else null,
             onOpenFolder = runtime::openFolder,
             onCloseFolder = runtime::closeFolder,
-            onDeleteFolder = { folder -> deleteTarget = folder },
             onSearchFolder = {
                 // 搜索走 interaction.searching 这条既有路径。先打开搜索层再清旧关键词：
                 // 倒过来会等上一个收藏夹的结果回来才弹出搜索页。
@@ -141,18 +150,23 @@ internal fun LibraryPagerPage(
             }
         },
     )
-    deleteTarget?.let { folder ->
-        com.blfun.feature.library.presentation.DeleteFolderDialog(
-            folder = folder,
-            onDismiss = { deleteTarget = null },
-            onConfirm = {
-                deleteTarget = null
-                runtime.deleteFolder(folder)
-            },
-        )
-    }
     }
 }
+
+/** 收藏夹二级页的大标题：直接显示当前文件夹名；未进入文件夹时保持原标题。 */
+internal fun libraryFolderTitle(data: LibraryUiState, mode: Int): String {
+    val favorites = data.favorites
+    val folder = favorites.folders.getOrNull(favorites.index)
+    return if (mode == 0 && favorites.openFolder && folder != null) folder.title else MODES[0]
+}
+
+/** 收藏夹二级页大标题的副标题：夹内内容数。 */
+internal fun libraryFolderSubtitle(data: LibraryUiState, mode: Int): String? {
+    val favorites = data.favorites
+    val folder = favorites.folders.getOrNull(favorites.index)
+    return if (mode == 0 && favorites.openFolder && folder != null) "${folder.count} 个内容" else null
+}
+
 internal fun libraryModeContent(
     interaction: LibraryInteractionStateHolder, data: LibraryUiState, ui: LibraryInteractionState, mode: Int,
 ): LibraryModeContent {

@@ -37,9 +37,6 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoDetailCollectio
                     title = detail.seasonTitle.ifBlank { detail.title },
                     count = detail.episodes.size,
                     currentIndex = currentIndex.coerceAtLeast(0),
-                    expanded = open,
-                    seasonFav = seasonFav,
-                    onToggleSeasonFav = onToggleSeasonFav,
                     onClick = { open = true },
                 )
             }
@@ -56,6 +53,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoDetailCollectio
                 },
                 cover = slots.cover,
                 maxBodyHeight = maxSheetHeight,
+                seasonFav = seasonFav,
+                onToggleSeasonFav = onToggleSeasonFav,
             )
         }
     }

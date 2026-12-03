@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -137,10 +138,12 @@ private fun VideoPagesSheet(
     // 固定吃满 600dp 会在只有几 P 时留一大片空。
     val rows = detail.pages.size.coerceAtLeast(1)
     val listHeight = 79.dp * rows + 8.dp * (rows - 1)
-    val contentHeight = 56.dp + listHeight + 32.dp
+    // 56dp 内置标题条（title 置空但占位）+ 自绘标题两行 ≈ 50dp + 列表 + 底部留白。
+    val contentHeight = 112.dp + listHeight + 32.dp
     MiuixBottomSheet(
         show = show,
-        title = "分P",
+        // 标题改到 headerContent 自绘：内置标题是居中的，长标题换行后也和列表左边缘对不齐。
+        title = null,
         onDismissRequest = onDismiss,
         sheetHeight = SheetHeight.MEDIUM,
         maxBodyHeight = minOf(contentHeight, maxBodyHeight),
@@ -155,6 +158,9 @@ private fun VideoPagesSheet(
                 }
             }
         },
+        headerContent = {
+            PagesSheetHeader(currentIndex = currentIndex, total = detail.pages.size)
+        },
     ) { padding ->
         LazyColumn(
             state = listState,
@@ -162,10 +168,9 @@ private fun VideoPagesSheet(
             contentPadding = padding,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            itemsIndexed(detail.pages, key = { _, page -> page.cid }) { index, page ->
+            itemsIndexed(detail.pages, key = { _, page -> page.cid }) { _, page ->
                 VideoPageRow(
                     page = page,
-                    index = index,
                     // 每 P 用接口的 first_frame；没给才回退整稿封面（PiliPlus 同规则）。
                     cover = page.firstFrame.ifBlank { detail.cover },
                     publishDate = detail.pubdate,
@@ -178,17 +183,47 @@ private fun VideoPagesSheet(
     }
 }
 
+/**
+ * 分P 面板头部：标题靠左、换行左对齐，下方左对齐显示当前播放到第几 P。
+ */
+@Composable
+private fun PagesSheetHeader(currentIndex: Int, total: Int) {
+    val colors = MiuixTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+    ) {
+        Text(
+            text = "分P",
+            color = colors.onSurface,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Start,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = "共 $total 个 · 当前第${currentIndex + 1}P",
+            color = colors.primary,
+            fontSize = 11.5.sp,
+            textAlign = TextAlign.Start,
+            maxLines = 1,
+        )
+    }
+}
+
 @Composable
 private fun PageScrollButton(icon: Int, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            // 和合集标题栏的「回顶/回底/定位」同尺寸（24dp 圆 + 14dp 图标）。
-            .size(24.dp)
+            // 与合集面板标题栏的「回顶/回底/定位」同尺寸（36dp 圆 + 22dp 图标）。
+            .size(36.dp)
             .clip(CircleShape)
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        AppGlyph(icon, MiuixTheme.colorScheme.onBackgroundVariant, size = 14.dp)
+        AppGlyph(icon, MiuixTheme.colorScheme.onBackgroundVariant, size = 22.dp)
     }
 }
 
@@ -196,7 +231,6 @@ private fun PageScrollButton(icon: Int, onClick: () -> Unit) {
 @Composable
 private fun VideoPageRow(
     page: VideoPage,
-    index: Int,
     cover: String,
     publishDate: Long,
     active: Boolean,
@@ -204,8 +238,6 @@ private fun VideoPageRow(
     coverSlot: @Composable (String, Modifier) -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
-    // 序号不跟随选中态变颜色，只看主题色：选中与否靠标题与底色区分就够。
-    val accent = teakAccentTextColor()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -221,13 +253,33 @@ private fun VideoPageRow(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        coverSlot(
-            cover,
-            Modifier
-                .width(112.dp)
-                .height(63.dp)
-                .clip(RoundedCornerShape(8.dp)),
-        )
+        Box {
+            coverSlot(
+                cover,
+                Modifier
+                    .width(112.dp)
+                    .height(63.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+            )
+            // P 序号压在封面右下角，带圆形底色，避免在浅色封面上看不清。
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(3.dp)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(colors.onBackground.copy(alpha = 0.55f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "${page.page}",
+                    color = colors.onBackground,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                )
+            }
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -239,25 +291,12 @@ private fun VideoPageRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(4.dp))
-            // 日期与时长留在左下，第几 P 贴标题块右下角。
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "${formatVideoDate(publishDate)} · ${formatPlayTime(page.duration * 1000L)}",
-                    color = colors.onBackgroundVariant,
-                    fontSize = 11.5.sp,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "第 ${index + 1}P",
-                    color = accent,
-                    fontSize = 11.5.sp,
-                    maxLines = 1,
-                )
-            }
+            Text(
+                text = "${formatVideoDate(publishDate)} · ${formatPlayTime(page.duration * 1000L)}",
+                color = colors.onBackgroundVariant,
+                fontSize = 11.5.sp,
+                maxLines = 1,
+            )
         }
     }
 }

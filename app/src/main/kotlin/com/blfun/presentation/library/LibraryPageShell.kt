@@ -70,8 +70,9 @@ internal fun LibraryPageShell(
                     menuState = menuState,
                     folderOpen = searchHost.folderOpen,
                     descending = searchHost.descending,
+                    sortMenu = searchHost.folderMenus.sort,
+                    filterMenu = searchHost.folderMenus.filter,
                     onToggleDescending = { searchHost.runtime?.data?.toggleFolderDescending() },
-                    onOpenFolderMenu = { menu, anchor -> searchHost.folderMenu.open(menu, anchor) },
                 )
             },
             overlay = {
@@ -101,21 +102,26 @@ internal fun LibraryPageShell(
                         dismiss = dismiss,
                         folderOpen = searchHost.folderOpen,
                         canDeleteFolder = searchHost.canDeleteFolder,
-                        onDeleteFolder = searchHost.deleteFolder,
+                        onDeleteFolder = {
+                            // 只登记待删目标，真正的删除由页面弹出确认后执行。
+                            searchHost.pendingDeleteFolder = searchHost.currentFolder
+                        },
                     )
                 }
-                // 排序/筛选菜单画在 Activity 层（和顶栏同一个槽），不参与页面重组；
-                // 这样开合时懒网格不会被重测，也就不会抖。
-                val handle = searchHost.folderMenu
+                // 排序/筛选菜单和顶栏按钮同在 Activity 层：菜单从按钮长出来，
+                // 开合不会重组页面内容，懒网格也就不会被重测。
                 if (searchHost.folderOpen) {
-                    LibraryFolderMenuHost(
-                        handle = handle,
+                    LibrarySortMenuHost(
+                        state = searchHost.folderMenus.sort,
                         sort = searchHost.folderSort,
-                        contentType = searchHost.folderContentType,
                         onSort = { option ->
                             val runtime = searchHost.runtime
                             if (runtime != null) runtime.scope.launch { runtime.data.setFolderSort(option) }
                         },
+                    )
+                    LibraryFilterMenuHost(
+                        state = searchHost.folderMenus.filter,
+                        contentType = searchHost.folderContentType,
                         onContentType = { option ->
                             val runtime = searchHost.runtime
                             if (runtime != null) runtime.scope.launch { runtime.data.setFolderContentType(option) }

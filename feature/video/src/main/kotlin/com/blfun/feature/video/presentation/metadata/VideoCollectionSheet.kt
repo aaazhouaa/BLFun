@@ -37,6 +37,9 @@ import com.blfun.core.common.formatDuration
 import com.blfun.core.model.video.VideoEpisode
 import com.blfun.core.model.video.VideoPage
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.glass.NotificationFill
+import top.yukonga.miuix.kmp.icon.glass.NotificationMuted
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -53,6 +56,9 @@ internal fun VideoCollectionSheet(
     onSelect: (VideoEpisode) -> Unit,
     cover: @Composable (String, Modifier) -> Unit,
     maxBodyHeight: androidx.compose.ui.unit.Dp,
+    /** 合集订阅状态：null 表示未登录 / 非 UGC 合集 / 还没读到，不显示按钮。 */
+    seasonFav: Boolean? = null,
+    onToggleSeasonFav: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -87,7 +93,12 @@ internal fun VideoCollectionSheet(
             }
         },
         headerContent = {
-            CollectionSheetHeader(title = title, currentIndex = currentIndex)
+            CollectionSheetHeader(
+                title = title,
+                currentIndex = currentIndex,
+                seasonFav = seasonFav,
+                onToggleSeasonFav = onToggleSeasonFav,
+            )
         },
     ) { padding ->
         LazyColumn(
@@ -111,24 +122,51 @@ internal fun VideoCollectionSheet(
 
 /**
  * 标题靠最左边缘、换行左对齐；独占一整行宽度，不会与右上角的滚动按钮抢位置。
+ *
+ * 订阅按钮跟着标题放在左侧首行，与标题基线对齐。
  */
 @Composable
-private fun CollectionSheetHeader(title: String, currentIndex: Int) {
+private fun CollectionSheetHeader(
+    title: String,
+    currentIndex: Int,
+    seasonFav: Boolean?,
+    onToggleSeasonFav: () -> Unit,
+) {
     val colors = MiuixTheme.colorScheme
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
     ) {
-        Text(
-            text = "合集 · $title",
-            color = colors.onSurface,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Start,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (seasonFav != null) {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .clickable(interactionSource = null, indication = null, onClick = onToggleSeasonFav),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppGlyph(
+                        if (seasonFav) MiuixIcons.Glass.NotificationMuted else MiuixIcons.Glass.NotificationFill,
+                        if (seasonFav) colors.onBackgroundVariant else colors.primary,
+                        size = 20.dp,
+                        contentDescription = if (seasonFav) "取消订阅合集" else "订阅合集",
+                    )
+                }
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                text = "合集 · $title",
+                color = colors.onSurface,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Start,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
         Text(
             text = "当前第${currentIndex + 1}集",
             color = colors.primary,
@@ -185,17 +223,24 @@ private fun VideoCollectionSheetRow(
                     .height(63.dp)
                     .clip(RoundedCornerShape(8.dp)),
             )
-            // 序号只留数字、压在封面右下角，用主题色（深色下主题色已统一降到 80%）。
-            Text(
-                text = "${index + 1}",
-                color = colors.primary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
+            // 序号只留数字、压在封面右下角，带圆形底色，避免在浅色封面上看不清。
+            Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-            )
+                    .padding(3.dp)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(colors.onBackground.copy(alpha = 0.55f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "${index + 1}",
+                    color = colors.onBackground,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                )
+            }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

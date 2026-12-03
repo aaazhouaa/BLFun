@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.blfun.core.model.library.FavoriteContentType
+import com.blfun.core.model.library.FavoriteFolder
 import com.blfun.core.model.library.FavoriteSort
 
 /**
@@ -17,15 +18,17 @@ internal class LibrarySearchOverlayHost {
     var runtime: LibraryRuntime? by mutableStateOf(null)
     /** 搜索是否展开（不含退出动画），用于驱动底层退让和顶栏淡出。 */
     var searching by mutableStateOf(false)
-    /** 已进入某个收藏夹：顶栏多出正序/排序/筛选三个按钮。 */
+    /** 已进入某个收藏夹：顶栏多出升序降序/排序/筛选三个按钮。 */
     var folderOpen by mutableStateOf(false)
     var descending by mutableStateOf(false)
     var folderSort by mutableStateOf(FavoriteSort.Recent)
     var folderContentType by mutableStateOf(FavoriteContentType.All)
     /** 是否允许删除当前收藏夹（默认收藏夹不可删）。 */
     var canDeleteFolder by mutableStateOf(false)
-    /** 点击删除文件夹：由页面内容注册的实际动作。 */
-    var deleteFolder by mutableStateOf<(() -> Unit)?>(null)
-    /** 排序 / 筛选菜单：宿主与锚点都活在 Activity 层。 */
-    val folderMenu = LibraryFolderMenuHandle()
+    /** 当前打开的收藏夹：删除菜单需要把具体对象交给确认框。 */
+    var currentFolder by mutableStateOf<FavoriteFolder?>(null)
+    /** 点击「删除文件夹」后待确认的目标：非空时由页面弹二次确认。 */
+    var pendingDeleteFolder by mutableStateOf<FavoriteFolder?>(null)
+    /** 排序 / 筛选菜单：状态与宿主都活在 Activity 层。 */
+    val folderMenus = LibraryFolderMenus()
 }
