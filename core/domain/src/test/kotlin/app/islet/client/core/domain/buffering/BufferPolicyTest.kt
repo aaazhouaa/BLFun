@@ -6,9 +6,9 @@ import org.junit.Test
 class BufferPolicyTest {
     @Test fun fixedStagesUseActualWatchTime() {
         val strategy = FixedCacheStrategy()
-        assertEquals(8_000L, strategy.budget(BufferContext(7_999)).targetMs)
-        assertEquals(20_000L, strategy.budget(BufferContext(8_000)).targetMs)
-        assertEquals(35_000L, strategy.budget(BufferContext(30_000)).targetMs)
+        assertEquals(12_000L, strategy.budget(BufferContext(7_999)).targetMs)
+        assertEquals(25_000L, strategy.budget(BufferContext(8_000)).targetMs)
+        assertEquals(40_000L, strategy.budget(BufferContext(30_000)).targetMs)
     }
 
     @Test fun hysteresisAndSpeedUseWallClockReserve() {
@@ -17,12 +17,12 @@ class BufferPolicyTest {
         fun decide(buffer: Long, speed: Float = 1f) = provider.decide(context, BufferInput(buffer, speed, 0))
         assertTrue(decide(0).shouldLoad)
         assertTrue(decide(7_000).shouldLoad)
-        assertFalse(decide(8_000).shouldLoad)
-        assertFalse(decide(5_000).shouldLoad)
+        assertFalse(decide(12_000).shouldLoad)
+        assertFalse(decide(6_600).shouldLoad)
         assertTrue(decide(5_000, 2f).shouldLoad)
-        assertEquals(16_000L, decide(5_000, 2f).targetMediaMs)
-        assertEquals(11_000L, decide(5_000, 2f).additionalMediaMs)
-        assertEquals(24_000L, decide(0, 3f).targetMediaMs)
+        assertEquals(24_000L, decide(5_000, 2f).targetMediaMs)
+        assertEquals(19_000L, decide(5_000, 2f).additionalMediaMs)
+        assertEquals(36_000L, decide(0, 3f).targetMediaMs)
     }
 
     @Test fun pauseMemoryAndRebufferSafetyApplyToBothStrategies() {
@@ -33,8 +33,8 @@ class BufferPolicyTest {
             assertFalse(provider.decide(BufferContext(0), BufferInput(2_000, 1f, 0, false)).shouldLoad)
             assertTrue(provider.decide(BufferContext(0), BufferInput(0, 1f, 0, false)).shouldLoad)
             val recovery = provider.decide(BufferContext(0, true), BufferInput(0, 2f, 0))
-            assertEquals(50_000L, recovery.targetMediaMs)
-            assertEquals(20_000L, recovery.lowWaterMediaMs)
+            assertEquals(90_000L, recovery.targetMediaMs)
+            assertEquals(40_000L, recovery.lowWaterMediaMs)
             assertTrue(recovery.shouldLoad)
             assertTrue(provider.decide(BufferContext(100_000), BufferInput(0, 10f, 0)).targetMediaMs <= 120_000)
         }
@@ -51,9 +51,10 @@ class BufferPolicyTest {
         }
         val shortBudget = AdaptiveCacheStrategy { quick }.budget(context)
         val longBudget = AdaptiveCacheStrategy { sustained }.budget(context)
-        assertTrue(shortBudget.targetMs < 8_000)
-        assertTrue(longBudget.targetMs > 8_000)
-        assertTrue(shortBudget.targetMs >= 6_000)
+        assertTrue(shortBudget.targetMs < 12_000)
+        assertTrue(longBudget.targetMs > shortBudget.targetMs)
+        assertTrue(shortBudget.targetMs >= 9_000)
+        assertTrue(longBudget.targetMs <= 60_000)
         assertTrue(sustained.survival(15_000, 30_000) < sustained.survival(15_000, 5_000))
     }
 

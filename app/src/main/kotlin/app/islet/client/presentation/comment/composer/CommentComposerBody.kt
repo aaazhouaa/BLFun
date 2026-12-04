@@ -1,4 +1,10 @@
 package app.islet.client.ui
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -107,7 +113,11 @@ internal fun CommentComposerBody(
                 .padding(bottom = animatedBottom.dp, start = 12.dp, end = 12.dp)
                 .padding(vertical = 8.dp),
         ) {
-            if (showEmoji) {
+            AnimatedVisibility(
+                visible = showEmoji,
+                enter = expandVertically(tween(280, easing = EaseOutSoft)) + fadeIn(tween(200)),
+                exit = shrinkVertically(tween(240, easing = EaseOutSoft)) + fadeOut(tween(160)),
+            ) {
                 EmojiPanel(
                     onPick = actions::pickEmoji,
                     modifier = Modifier.padding(bottom = 6.dp),

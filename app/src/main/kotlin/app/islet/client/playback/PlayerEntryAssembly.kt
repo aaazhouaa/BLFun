@@ -17,7 +17,7 @@ internal fun rememberPlayerEntryPorts(): PlayerEntryPorts {
             { settings.boostDefaultSpeed }, { settings.autoPlay }, { settings.resumePlayback },
             { settings.autoPlayNext = it }, { settings.loopMode = it }))
     return PlayerEntryPorts(
-        createPlayback = { dependencies.createPlayback(context, runCatching { settings.decoderMode }.getOrDefault(0)) },
+        createPlayback = { dependencies.createPlayback(context, runCatching { settings.decoderMode }.getOrDefault(1)) },
         tracking = { dependencies.controllers.tracking() },
         defaultSpeed = { settings.defaultPlaybackSpeed }, autoPlayNext = { settings.autoPlayNext },
         loopMode = { settings.loopMode },

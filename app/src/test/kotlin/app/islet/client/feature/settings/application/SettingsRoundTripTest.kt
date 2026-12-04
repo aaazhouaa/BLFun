@@ -26,7 +26,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("adaptiveBuffering", false, true, { it.adaptiveBuffering }, { s, v -> s.adaptiveBuffering = v }),
             SettingCase("qualityPreference", 0, 80, { it.qualityPreference }, { s, v -> s.qualityPreference = v }),
             SettingCase("wifiQualityPreference", 0, 80, { it.wifiQualityPreference }, { s, v -> s.wifiQualityPreference = v }),
-            SettingCase("cellularQualityPreference", 0, 64, { it.cellularQualityPreference }, { s, v -> s.cellularQualityPreference = v }),
+            SettingCase("cellularQualityPreference", 64, 80, { it.cellularQualityPreference }, { s, v -> s.cellularQualityPreference = v }),
             SettingCase("lowPower", false, true, { it.lowPower }, { s, v -> s.lowPower = v }),
             SettingCase("darkMode", 0, 1, { it.darkMode }, { s, v -> s.darkMode = v }),
             SettingCase("colorStyle", 2, 0, { it.colorStyle }, { s, v -> s.colorStyle = v }),
@@ -130,9 +130,9 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("commentAiBlockStrength", 2, 3, { it.commentAiBlockStrength }, { s, v -> s.commentAiBlockStrength = v }),
             SettingCase("commentAiBlockReplyMode", 0, 1, { it.commentAiBlockReplyMode }, { s, v -> s.commentAiBlockReplyMode = v }),
             SettingCase("fontScale", 1f, 1.2f, { it.fontScale }, { s, v -> s.fontScale = v }),
-            SettingCase("decoderMode", 0, 1, { it.decoderMode }, { s, v -> s.decoderMode = v }),
+            SettingCase("decoderMode", 1, 0, { it.decoderMode }, { s, v -> s.decoderMode = v }),
             SettingCase("codecPreference", "auto", "avc", { it.codecPreference }, { s, v -> s.codecPreference = v }),
-            SettingCase("cdnService", "base", "auto", { it.cdnService }, { s, v -> s.cdnService = v }),
+            SettingCase("cdnService", "backup", "auto", { it.cdnService }, { s, v -> s.cdnService = v }),
             )
             val setters = SettingsRepository::class.java.methods
                 .filter { it.name.startsWith("set") && it.parameterCount == 1 }

@@ -66,22 +66,25 @@ internal fun LibraryModePage(
                 .fillMaxSize()
                 .graphicsLayer {
                     val p = drill.progress
-                    alpha = p
-                    // 位移取容器宽度的一个比例：固定像素在小屏和大屏上观感差太多。
-                    translationX = (1f - p) * size.width * FolderDrillTravelFraction * drill.direction
+                    // 进夹从右侧滑入、退夹从左侧滑入。不做透明度过渡：
+                    // alpha 从 0 开始时首帧会透出背景，看起来就是页面在闪。
+                    val from = if (folderOpen) 1f - p else -(1f - p)
+                    translationX = from * size.width * FolderDrillTravelFraction
                 },
         ) {
-            LibraryGrid(content, layout, actions, gridState, particle)
+            // 进/出夹时重建整块网格：在同一个 LazyGrid 里直接换 item 集合，
+            // 视频行的 item 消失动画会把旧内容继续画在新页面上（退夹后还能看到夹内容）。
+            androidx.compose.runtime.key(folderOpen) {
+                LibraryGrid(content, layout, actions, gridState, particle)
+            }
         }
         TeakParticleBurstLayer(particle)
     }
 }
 
-/** 收藏夹钻取过渡的进度与方向。1 = 已到位；0 = 刚从侧面进来。 */
+/** 收藏夹钻取过渡的进度。1 = 已到位；0 = 刚从侧面进来。 */
 internal class FolderDrillState {
     var progress by mutableFloatStateOf(1f)
-    /** +1 从右侧推入（进夹），-1 从左侧推入（退夹）。 */
-    var direction by mutableFloatStateOf(1f)
 }
 
 /** 位移占屏宽的比例：0.18 与 MIUI 二级页的推入距离接近，再多就会显得逐不出。 */
@@ -89,22 +92,20 @@ private const val FolderDrillTravelFraction = 0.18f
 private const val FolderDrillDurationMs = 300
 
 /**
- * 只在「是否在收藏夹内」发生变化时重播一次钻取过渡；
- * 首次组合不播（否则从其它页签切回来也会滑一下）。
+ * 只在「是否在收藏夹内」发生变化时重播一次钻取过渡；首次组合不播。
+ *
+ * 进度在组合期就归零：只靠 LaunchedEffect 写会让变化后的首帧仍用旧进度画一次，
+ * 表现出来就是“内容先完整闪一下、再从侧面滑进来”。
  */
 @Composable
 private fun rememberFolderDrill(folderOpen: Boolean): FolderDrillState {
-    val state = remember { FolderDrillState() }
-    var last by remember { mutableStateOf<Boolean?>(null) }
+    val first = remember { booleanArrayOf(true) }
+    val state = remember(folderOpen) {
+        FolderDrillState().apply { progress = if (first[0]) 1f else 0f }
+    }
     LaunchedEffect(folderOpen) {
-        val before = last
-        last = folderOpen
-        if (before == null || before == folderOpen) {
-            state.progress = 1f
-            return@LaunchedEffect
-        }
-        state.direction = if (folderOpen) 1f else -1f
-        state.progress = 0f
+        first[0] = false
+        if (state.progress >= 1f) return@LaunchedEffect
         androidx.compose.animation.core.animate(
             initialValue = 0f,
             targetValue = 1f,

@@ -25,10 +25,12 @@ class CredentialsLoginStateHolderTest {
     ) : PasswordLoginRepository {
         var loginCalls = 0
         var lastGeetest: GeetestResult? = null
+        var lastRiskSmsGeetest: GeetestResult? = null
         var verifyCalls = 0
         override suspend fun login(username: String, password: String, geetest: GeetestResult?) =
             loginOutcome.also { loginCalls++; lastGeetest = geetest }
-        override suspend fun sendRiskSms(info: RiskPhoneVerify, geetest: GeetestResult?) = smsOutcome
+        override suspend fun sendRiskSms(info: RiskPhoneVerify, geetest: GeetestResult?) =
+            smsOutcome.also { lastRiskSmsGeetest = geetest }
         override suspend fun verifyRiskPhone(info: RiskPhoneVerify, code: String) =
             verifyOutcome.also { verifyCalls++ }
     }
@@ -81,6 +83,7 @@ class CredentialsLoginStateHolderTest {
         holder.login("user", "pass")
         assertNotNull(holder.state.value.geetest)
         assertEquals("gt", holder.state.value.geetest?.geeGt)
+        assertFalse(holder.state.value.geetestForRiskSms)
         // 带极验结果重试
         repo.loginOutcome = CredentialsOutcome.Success(CredentialsLoginResult.Success(null))
         holder.login("user", "pass", GeetestResult("challenge", "validate", "seccode", "token"))
@@ -102,6 +105,25 @@ class CredentialsLoginStateHolderTest {
         holder.verifyRiskPhone("123456")
         assertEquals(1, repo.verifyCalls)
         assertTrue(holder.state.value.done)
+    }
+
+    @Test
+    fun `risk sms geetest retries sending instead of login`() = runBlocking {
+        val repo = FakePasswordRepo(
+            CredentialsOutcome.RiskVerify(riskInfo()),
+            smsOutcome = CredentialsOutcome.NeedGeetest(GeetestChallenge("gt", "c", "t")),
+        )
+        val holder = PasswordLoginStateHolder(repo)
+        holder.login("user", "pass")
+        holder.sendRiskSms()
+        // -105 要求极验：标记成「发短信的极验」，极验结果回填后重发短信而不是重试登录。
+        assertTrue(holder.state.value.geetestForRiskSms)
+        assertEquals("gt", holder.state.value.geetest?.geeGt)
+        repo.smsOutcome = CredentialsOutcome.Success(SmsSendTicket("captcha"))
+        holder.sendRiskSms(GeetestResult("c", "v", "s", "t"))
+        assertEquals("c", repo.lastRiskSmsGeetest?.challenge)
+        assertTrue(holder.state.value.riskCaptchaSent)
+        assertFalse(holder.state.value.geetestForRiskSms)
     }
 
     // ------------------------------------------------ 短信登录

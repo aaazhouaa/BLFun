@@ -62,7 +62,7 @@ internal fun FeedDetailContent(
                     CompositionLocalProvider(
                         LocalTeakBackdrop provides if (threadVisible) threadBackdrop else LocalTeakBackdrop.current,
                     ) {
-                        CommentEditorScrim(pageState.replyEditing, pageState.replyAuxiliary) {
+                        CommentEditorScrim(pageState.replyEditing) {
                             pageState.dismissReply++
                         }
                         CommentReplyBar(modifier = Modifier.align(Alignment.BottomCenter), expandedVideoStyle = true, showSyncToDynamic = false)

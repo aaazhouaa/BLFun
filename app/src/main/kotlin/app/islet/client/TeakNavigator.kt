@@ -164,6 +164,11 @@ fun openBiliOrExternal(context: Context, url: String) {
         return
     }
     runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        // 不加这个 flag 时，系统会先播一段跨应用窗口转场（白色圆角窗口从右侧滑入）。
+        // 目标 App 自己的启动画面仍会出现，不属于这里能控的范围。
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION),
+        )
     }.onFailure { context.showToast("无法打开链接") }
 }

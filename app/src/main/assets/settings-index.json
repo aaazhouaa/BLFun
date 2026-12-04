@@ -393,7 +393,7 @@
             "pref_name": "cellular_quality",
             "type": "dropdown",
             "title": "数据流量默认画质",
-            "default": 0,
+            "default": 64,
             "options": [
               {
                 "title": "自动",

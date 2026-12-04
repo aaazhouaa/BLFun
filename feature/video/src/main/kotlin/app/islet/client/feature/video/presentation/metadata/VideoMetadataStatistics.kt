@@ -6,8 +6,10 @@ import app.islet.client.core.common.formatDateTime
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.icons.LucideIcons
 import androidx.compose.foundation.layout.width
@@ -27,18 +29,15 @@ internal fun VideoMetadataTitle(content: VideoMetadataContent, description: Vide
     val colors = MiuixTheme.colorScheme
     val detail = content.detail
     val video = content.video
-    androidx.compose.foundation.text.selection.SelectionContainer {
-        Text(
-            text = detail?.title ?: video.title,
-            color = colors.onBackground,
-            fontSize = 17.sp,
-            lineHeight = 24.sp,
-            fontWeight = FontWeight.Medium,
-            // 标题在 SelectionContainer 里，普通点击会被文本自身的链接/选择手势先吃掉，
-            // 所以照简介正文的做法在 Initial 阶段自己判定：只把「短按抬手」这一种情况消费掉，
-            // 长按与滑动完全不消费，选择/复制能力原样保留。
-            // expandable 进 key：不可展开时根本不注册手势，状态变化后要重建手势块。
-            modifier = Modifier.pointerInput(description.expandable) {
+    // 标题栏整行可点：标题可能只有两三个字，只把热区放在文字上很难点中。
+    // 标题在 SelectionContainer 里，普通点击会被文本自身的链接/选择手势先吃掉，
+    // 所以在 Initial 阶段自己判定：只把「短按抬手」这一种情况消费掉，
+    // 长按与滑动完全不消费，选择/复制能力原样保留。
+    // expandable 进 key：不可展开时根本不注册手势，状态变化后要重建手势块。
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .pointerInput(description.expandable) {
                 // 不足两行且无标签时简介没有折叠态，点标题不该有任何反馈。
                 if (!description.expandable) return@pointerInput
                 awaitEachGesture {
@@ -69,7 +68,16 @@ internal fun VideoMetadataTitle(content: VideoMetadataContent, description: Vide
                     }
                 }
             },
-        )
+    ) {
+        androidx.compose.foundation.text.selection.SelectionContainer {
+            Text(
+                text = detail?.title ?: video.title,
+                color = colors.onBackground,
+                fontSize = 17.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
     }
 }
 

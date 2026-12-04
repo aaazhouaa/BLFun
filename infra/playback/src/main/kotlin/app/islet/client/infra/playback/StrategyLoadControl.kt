@@ -12,7 +12,7 @@ import app.islet.client.core.domain.buffering.VideoBufferProvider
 internal class StrategyLoadControl(private val session: BufferSession, private val diagnosticLog: ((String) -> Unit)? = null) : DefaultLoadControl(
     DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
     // 即使覆盖加载决策，父类仍要求最小缓冲不小于卡顿恢复门槛。
-    3_000, 120_000, 1_000, 3_000, VideoBufferProvider.MAX_BUFFER_BYTES, false, 0, false,
+    4_000, 120_000, 2_000, 4_000, VideoBufferProvider.MAX_BUFFER_BYTES, false, 0, false,
 ) {
     private var lastDiagnosticMs = 0L
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
@@ -34,7 +34,7 @@ internal class StrategyLoadControl(private val session: BufferSession, private v
         val speed = parameters.playbackSpeed.coerceAtLeast(0.1f)
         val bufferedWallMs = parameters.bufferedDurationUs / 1_000 / speed
         // 达到字节预算也须允许播放，避免高码率下永远等不到时间门槛。
-        return bufferedWallMs >= (if (parameters.rebuffering) 3_000 else 1_000) ||
+        return bufferedWallMs >= (if (parameters.rebuffering) 4_000 else 2_000) ||
             allocator.totalBytesAllocated >= VideoBufferProvider.MAX_BUFFER_BYTES
     }
 }

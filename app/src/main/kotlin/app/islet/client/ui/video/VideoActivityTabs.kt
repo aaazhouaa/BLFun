@@ -16,7 +16,11 @@ internal fun androidx.compose.foundation.layout.BoxScope.VideoActivityTabs(
     VideoPageTabs(layout, { page.playerBottomPx }, pager,
         onSelect = { scope.launch { pager.animateScrollToPage(it) } },
         danmakuOn = settings.danmakuOn,
-        onOpenInput = { ui.danmakuInputOpen.value = true },
+        onOpenInput = {
+            // 上一次关闭如果被切全屏之类打断，收起标记会残留，这里先清掉，避免遮罩不出现。
+            page.danmakuInputClosing = false
+            ui.danmakuInputOpen.value = true
+        },
         onToggleDanmaku = {
             settings.danmakuOn = !settings.danmakuOn
             page.danmakuOn = settings.danmakuOn

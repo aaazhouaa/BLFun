@@ -12,6 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 
+/** 楼中楼顶部渐变标题的高度；列表首项要让出这段空间，定位滚动也要压到它下方。 */
+internal val CommentThreadHeaderHeight = 46.dp
+
 @Composable
 internal fun CommentThreadList(render: CommentThreadRender) {
     val content = render.content
@@ -23,7 +26,7 @@ internal fun CommentThreadList(render: CommentThreadRender) {
     val runtime = render.runtime
     val listState = render.listState
     val playerCollapseConnection = render.connection
-    val headerHeight = 46.dp
+    val headerHeight = CommentThreadHeaderHeight
     val horizontalPadding = commentListHorizontalPadding(render.layout.flatList)
     LazyColumn(
         state = listState,

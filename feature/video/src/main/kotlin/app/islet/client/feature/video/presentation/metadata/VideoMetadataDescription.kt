@@ -5,9 +5,6 @@ import com.aritxonly.teak.common.theme.LocalTeakContentColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,7 +39,16 @@ internal fun VideoMetadataIdentifier(
     val video = content.video
     val bvid = detail?.bvid ?: video.bvid
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 1.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 1.dp)
+            // 整行可点（BV 号自己的长按/点击会先消费，不会误触）：
+            // 只有那枚 34dp 箭头时热区太小，靠右一点就点不中。
+            .clickable(
+                enabled = description.expandable,
+                interactionSource = null,
+                indication = null,
+            ) { description.toggle() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // 长按直接整段复制 BV 号；不用 detectTapGestures：Text 的链接/选择手势会先吃掉长按。
@@ -111,51 +116,9 @@ internal fun VideoMetadataDescription(
     }
     if (descText != null || tagLabels.isNotEmpty()) {
         Spacer(Modifier.height(2.dp))
-        // 简介正文带 LinkAnnotation，普通点击会被 Text 内部链接处理先吃掉。
-        // 用 Initial 阶段的指针监听自己判定“点按/长按”，并在抬手时消费事件，
-        // 从根上保证左半部分文字也能展开；滑动超过阈值就完全放行给列表滚动。
+        // 点按/长按由 CollapsibleDescription 统一处理（命中链接时让位给 Text）。
         // Column 而不是 Box：标签必须排在简介正文下面，不能和正文叠在同一层。
-        androidx.compose.foundation.layout.Column(
-            Modifier
-                .fillMaxWidth()
-                .pointerInput(descText, description.expandable) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(
-                            requireUnconsumed = false,
-                            pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial,
-                        )
-                        val start = down.position
-                        val downAt = System.currentTimeMillis()
-                        var moved = false
-                        var copied = false
-                        while (true) {
-                            val event = awaitPointerEvent(
-                                androidx.compose.ui.input.pointer.PointerEventPass.Initial,
-                            )
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (!change.pressed) {
-                                if (!moved && !copied) {
-                                    change.consume()
-                                    description.toggle()
-                                }
-                                break
-                            }
-                            if ((change.position - start).getDistance() > viewConfiguration.touchSlop) {
-                                moved = true
-                            }
-                            // 按住到 500ms 就复制，不再等抬手：折叠态只有两行高，
-                            // 等抬手期间很容易被文本自身的选择/链接手势打断。
-                            if (!moved && !copied && descText != null &&
-                                System.currentTimeMillis() - downAt >= 500L
-                            ) {
-                                copied = true
-                                change.consume()
-                                slots.copyDescription(descText)
-                            }
-                        }
-                    }
-                },
-        ) {
+        androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
             // 标签作为简介的尾部内容传进去，和正文共用同一条高度动画。
             // 收起时一起裁掉，展开时一起长出来，不会再单独 fade/撑开一次。
             CollapsibleDescription(
@@ -163,6 +126,7 @@ internal fun VideoMetadataDescription(
                 expanded = description.expanded,
                 color = colors.onBackgroundVariant,
                 onExpandableChange = { description.expandable = true },
+                onToggle = { description.toggle() },
                 modifier = Modifier.fillMaxWidth().padding(start = 1.dp),
                 slots = slots,
                 trailing = if (tagLabels.isNotEmpty()) {

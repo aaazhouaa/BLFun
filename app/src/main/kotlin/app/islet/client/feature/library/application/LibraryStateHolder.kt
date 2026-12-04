@@ -214,13 +214,15 @@ internal class LibraryStateHolder(
         val folder = mutable.value.favorites.folders.getOrNull(index) ?: return
         mutable.update { it.copy(favorites = it.favorites.copy(
             openFolder = true, index = index,
+            // 先清空上一个夹的视频：接口返回前网格不能还把旧数据当新夹内容画出来。
+            videos = emptyList(), page = 1, hasMore = false, ready = false,
             sort = FavoriteSort.Recent, contentType = FavoriteContentType.All,
             keyword = "", descending = false,
         )) }
         loadFolder(index)
     }
 
-    /** 从二级页返回文件夹列表：保留已加载的视频与滚动位置，下次进入先展示旧数据再刷新。 */
+    /** 从二级页返回文件夹列表：只切页，视频数据要等下次进夹重新拉取。 */
     fun closeFolder() {
         if (!isActive) return
         mutable.update { it.copy(favorites = it.favorites.copy(openFolder = false)) }

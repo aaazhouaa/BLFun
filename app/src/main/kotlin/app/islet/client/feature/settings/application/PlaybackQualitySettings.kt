@@ -15,7 +15,7 @@ internal class PlaybackQualitySettings(
 ) {
     private val legacyCell = cell("qualityState", prefs.getInt("quality", 0))
     private val wifiCell = cell("wifiQualityState", prefs.getInt("wifi_quality", 0))
-    private val cellularCell = cell("cellularQualityState", prefs.getInt("cellular_quality", 0))
+    private val cellularCell = cell("cellularQualityState", prefs.getInt("cellular_quality", 64))
 
     val legacy: ReadWriteProperty<Any?, Int> = cellProperty(prefs, "quality", legacyCell)
     val wifi: ReadWriteProperty<Any?, Int> = cellProperty(prefs, "wifi_quality", wifiCell)
@@ -35,6 +35,6 @@ internal class PlaybackQualitySettings(
         }
     }
 
-    /** 0 = 自动；其余最低 720P(64)，避免别处写进 480P 以下。 */
+    /** 移动网络默认 720P(64)；0 = 自动；其余最低 720P(64)，避免别处写进 480P 以下。 */
     private fun normalize(value: Int) = if (value in 1..63) 64 else value
 }

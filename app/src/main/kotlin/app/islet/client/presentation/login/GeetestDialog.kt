@@ -26,23 +26,22 @@ data class GeetestResponse(
 )
 
 private fun buildGeetestHtml(gt: String, challenge: String): String {
-    val js = "var C,S,T,t;" +
-        "T=()=>{if(C&&S&&!t){t=Geetest(C)" +
-        ".onSuccess(()=>R('success',t.getValidate()))" +
-        ".onError(o=>R('error',o))" +
-        ".onClose(o=>R('close',o));" +
-        "t.onReady(()=>t.verify())}};" +
-        "geetest_cb=(d)=>{if(!d||d.status!=='success'){R('error',JSON.stringify(d));return};" +
-        "C=Object.assign({gt:'$gt',challenge:'$challenge',offline:false,new_captcha:true," +
-        "product:'bind',width:'100%',https:true,protocol:'https://'},d.data);T()};" +
-        "G=()=>{S=1;T()};" +
-        "E=()=>{document.getElementById('E').textContent='验证码加载失败';R('error','geetest script load failed')}"
-    return "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width\"></head>" +
-        "<body><div id=\"E\"></div>" +
-        "<script>R=(n,o)=>window.android.onResult(n+':'+JSON.stringify(o));$js</script>" +
-        "<script src=\"https://static.geetest.com/static/js/fullpage.0.0.0.js\" onload=\"G()\" onerror=\"E()\"></script>" +
-        "<script src=\"https://api.geetest.com/gettype.php?gt=$gt&callback=geetest_cb\" onerror=\"E()\"></script>" +
-        "</body></html>"
+    // 用极验 v3 经典 initGeetest（gt.0.4.9.js）：fullpage 的 Geetest() 新 API 在 WebView
+    // 里只出白板，bind 模式也不渲染；float + appendTo 才能出验证按钮和弹窗。
+    return "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
+        "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>" +
+        "<body style=\"margin:0;min-height:100vh\">" +
+        "<div id=\"geetest-box\"></div>" +
+        "<script src=\"https://static.geetest.com/static/js/gt.0.4.9.js\"></script>" +
+        "<script>" +
+        "R=(n,o)=>window.android.onResult(n+':'+JSON.stringify(o));" +
+        "window.onerror=(m)=>R('error',String(m));" +
+        "initGeetest({gt:'$gt',challenge:'$challenge',offline:false,new_captcha:true," +
+        "product:'float',width:'100%',https:true,protocol:'https://'},function(c){" +
+        "c.appendTo('#geetest-box');" +
+        "c.onReady(()=>{}).onSuccess(()=>R('success',c.getValidate()))" +
+        ".onError(o=>R('error',o)).onClose(o=>R('close',o));});" +
+        "</script></body></html>"
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -54,10 +53,13 @@ internal fun GeetestDialog(
     onError: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             AndroidView(
-                modifier = Modifier.fillMaxWidth().height(320.dp),
+                modifier = Modifier.fillMaxSize(),
                 factory = { context ->
                     WebView(context).apply {
                         settings.javaScriptEnabled = true
@@ -65,7 +67,12 @@ internal fun GeetestDialog(
                         val bridge = Bridge()
                         addJavascriptInterface(bridge, "android")
                         webViewClient = WebViewClient()
-                        loadDataWithBaseURL(null, buildGeetestHtml(gt, challenge), "text/html", "utf-8", null)
+                        // origin 为 null 时极验会拒绝；给一个和 B 站一致的来源页。
+                        loadDataWithBaseURL(
+                            "https://passport.bilibili.com/",
+                            buildGeetestHtml(gt, challenge),
+                            "text/html", "utf-8", null,
+                        )
                     }
                 },
             )

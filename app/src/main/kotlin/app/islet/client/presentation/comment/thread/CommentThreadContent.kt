@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.theme.LocalTeakContentColors
 
 @Composable
@@ -53,7 +52,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.CommentThreadPane(
             .weight(1f)
             .fillMaxWidth(),
     ) {
-        val headerHeight = 46.dp
+        val headerHeight = CommentThreadHeaderHeight
         CommentThreadList(render)
 
         CommentThreadFades(background, headerHeight, transient, callbacks, render.content.dialogue)

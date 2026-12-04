@@ -48,14 +48,24 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MiuixTheme.colorScheme
     val raise = if (AppGraph.settings.bottomBarRaise) TeakChromeDefaults.RaisedBottomBarExtra else 0.dp
     LaunchedEffect(Unit) { delay(80); runCatching { focusRequester.requestFocus() } }
+    var open by remember { mutableStateOf(true) }
     fun dismiss() {
+        if (!open) return
+        // 先让面板自己淡出，再让父级把这个 composable 摘掉；
+        // 直接 onDismiss() 的话整块面板会在半途瞬间消失。
+        open = false
+        page.danmakuInputClosing = true
         focusManager.clearFocus()
         keyboard?.hide()
-        onDismiss()
+        scope.launch {
+            delay(240)
+            onDismiss()
+            page.danmakuInputClosing = false
+        }
     }
     // 与评论面板一致：返回键关闭面板；键盘被系统收起（返回键第一下）时也退出。
     BackHandler(enabled = true) { dismiss() }
-    ComposerImeDismissEffect(editing = true, auxiliary = ui.showEmoji, dismiss = { dismiss() })
+    ComposerImeDismissEffect(editing = open, auxiliary = ui.showEmoji, dismiss = { dismiss() })
     val closeTokenAtOpen = remember { page.danmakuInputClose }
     LaunchedEffect(page.danmakuInputClose) {
         if (page.danmakuInputClose == closeTokenAtOpen) return@LaunchedEffect
@@ -66,7 +76,7 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
         scope.launch { if (controller.completeSend(request) == DanmakuInputResult.Success) dismiss() }
     }
     CommentEditorSheet(
-        expanded = true,
+        expanded = open,
         showEmoji = ui.showEmoji,
         bottomRaise = raise,
         modifier = modifier,

@@ -147,10 +147,13 @@ internal fun PasswordLoginForm(controller: app.islet.client.feature.login.applic
 
     GeetestFlow(state) { response, token ->
         scope.launch {
-            controller.login(
-                username, password,
-                GeetestResult(response.challenge, response.validate, response.seccode, token),
-            )
+            val geetest = GeetestResult(response.challenge, response.validate, response.seccode, token)
+            // 风控短信的极验要回到「重发短信」，不能拿它去重试密码登录。
+            if (controller.state.value.geetestForRiskSms) {
+                controller.sendRiskSms(geetest)
+            } else {
+                controller.login(username, password, geetest)
+            }
         }
     }
 

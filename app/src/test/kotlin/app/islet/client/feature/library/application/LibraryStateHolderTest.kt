@@ -134,6 +134,20 @@ class LibraryStateHolderTest {
         assertTrue(holder.state.value.history.hasMore)
     }
 
+    @Test fun openingAnotherFolderClearsPreviousVideosFirst() = runBlocking {
+        val source = Fake(); source.videos = listOf(video(1))
+        val holder = LibraryStateHolder(source); holder.loadFavorites()
+        assertEquals(listOf("BV1"), holder.state.value.favorites.videos.map { it.bvid })
+        val gate = CompletableDeferred<Unit>()
+        source.loadingVideo = { gate.await() }
+        val job = launch(start = CoroutineStart.UNDISPATCHED) { holder.openFolder(1) }
+        // 目标夹的首屏还没回来时，网格不能继续把 0 号夹的视频当成新夹内容渲染。
+        assertTrue(holder.state.value.favorites.openFolder)
+        assertEquals(1, holder.state.value.favorites.index)
+        assertTrue(holder.state.value.favorites.videos.isEmpty())
+        gate.complete(Unit); job.join()
+    }
+
     @Test fun staleFolderResponseCannotReplaceNewSelection() = runBlocking {
         val source = Fake(); source.videos = listOf(video(1))
         val holder = LibraryStateHolder(source); holder.loadFavorites()

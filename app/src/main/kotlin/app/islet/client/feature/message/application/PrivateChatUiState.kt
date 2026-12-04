@@ -3,7 +3,6 @@ import app.islet.client.core.model.message.ChatMessage
 
 internal data class ChatComposerUiState(
     val draft: String = "", val pendingImage: String? = null, val showEmoji: Boolean = false,
-    val editing: Boolean = false,
     val sending: Boolean = false, val uploading: Boolean = false,
 )
 internal data class PrivateChatUiState(

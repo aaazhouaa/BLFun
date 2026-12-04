@@ -6,11 +6,12 @@ import androidx.compose.ui.Modifier
 
 interface VideoPageOverlayHost {
     val replyEditing: Boolean
-    val replyAuxiliary: Boolean get() = false
     /** 楼中楼是否展开：展开时输入框玻璃要采样楼中楼内容，而不是底下被盖住的主评论区。 */
     val commentThreadVisible: Boolean
     var dismissReply: Int
     var danmakuInputClose: Int
+    /** 弹幕面板正在播收起动画：遮罩要跟着淡出，面板滑完才整块移除。 */
+    var danmakuInputClosing: Boolean
 }
 
 class VideoPageOverlaySlots(

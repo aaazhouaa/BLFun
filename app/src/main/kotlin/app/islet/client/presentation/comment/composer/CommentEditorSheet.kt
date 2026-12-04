@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.chrome.TeakComposerBackground
 
-/** 固定底部触发器，编辑面板单独跟随系统输入法 inset。 */
+/** 固定底部触发器，编辑面板跟随系统输入法 inset 展开收起。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CommentEditorSheet(
@@ -49,17 +49,18 @@ internal fun CommentEditorSheet(
     val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     var keyboardHeight by remember { mutableStateOf(260.dp) }
     var retained by remember { mutableStateOf(false) }
+    var hadDockedIme by remember { mutableStateOf(false) }
     var editorHeight by remember { mutableIntStateOf(0) }
-    // 面板完整打开后保持不动：切换表情/键盘时不再让 IME 进度把整块面板收回去。
-    var heldOpen by remember { mutableStateOf(false) }
     SideEffect {
         if (expanded) retained = true else if (ime <= nav) retained = false
+        if (!expanded || showEmoji) hadDockedIme = false else if (ime > nav) hadDockedIme = true
         if (!showEmoji && target > nav + 40.dp) keyboardHeight = target
-        if (expanded && (showEmoji || (target > nav && ime >= target - 1.dp))) heldOpen = true
-        if (!expanded) heldOpen = false
     }
-    val progress = if (expanded && heldOpen) 1f else
+    // 展开不主动位移：面板按 IME inset 贴在键盘上方，跟着键盘一起升起；
+    // 只有收起（或键盘要收回）时，才按 IME 进度把面板随键盘一起推下去。
+    val progress = if (showEmoji && expanded) 1f else
         ((ime - nav) / (keyboardHeight - nav).coerceAtLeast(1.dp)).coerceIn(0f, 1f)
+    val closing = !expanded || (!showEmoji && hadDockedIme && target <= nav)
     Box(modifier.fillMaxWidth()) {
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
             TeakComposerBackground()
@@ -75,18 +76,10 @@ internal fun CommentEditorSheet(
         if (expanded || (retained && ime > nav)) {
             Column(
                 Modifier.fillMaxWidth().align(Alignment.BottomCenter)
-                    .graphicsLayer { translationY = editorHeight * (1f - progress) }
+                    .graphicsLayer { if (closing) translationY = editorHeight * (1f - progress) }
                     .background(Color.White, TopContinuousCornerShape(22.dp))
                     .clickable(interactionSource = null, indication = null) {}
-                    // 展开期间底部占位固定按键盘高度：表情与键盘共用同一块区域，
-                    // 切换时只换内容，面板高度和输入区位置不变。
-                    .padding(
-                        bottom = when {
-                            showEmoji && expanded -> nav
-                            expanded -> maxOf(ime, keyboardHeight)
-                            else -> maxOf(ime, nav)
-                        },
-                    ),
+                    .padding(bottom = if (showEmoji && expanded) nav else maxOf(ime, nav)),
             ) {
                 Column(
                     Modifier.fillMaxWidth().onSizeChanged { editorHeight = it.height }

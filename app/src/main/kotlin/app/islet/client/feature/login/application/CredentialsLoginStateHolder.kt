@@ -15,6 +15,8 @@ data class CredentialsLoginUiState(
     val loading: Boolean = false,
     val status: String = "",
     val geetest: GeetestChallenge? = null,
+    /** 本次极验是为了重发风控短信，而不是重试登录：两套表单共用同一弹窗。 */
+    val geetestForRiskSms: Boolean = false,
     val risk: RiskPhoneVerify? = null,
     val riskCaptchaSent: Boolean = false,
     val profile: app.islet.client.core.model.user.UserProfile? = null,
@@ -30,11 +32,11 @@ class PasswordLoginStateHolder(private val repository: PasswordLoginRepository) 
 
     suspend fun login(username: String, password: String, geetest: GeetestResult? = null) {
         if (mutable.value.loading) return
-        mutable.update { it.copy(loading = true, status = "正在登录…", geetest = null, risk = null, done = false) }
+        mutable.update { it.copy(loading = true, status = "正在登录…", geetest = null, geetestForRiskSms = false, risk = null, done = false) }
         when (val outcome = repository.login(username, password, geetest)) {
             is CredentialsOutcome.Success -> finish(outcome.value)
             is CredentialsOutcome.NeedGeetest -> mutable.update {
-                it.copy(loading = false, status = "需要人机验证", geetest = outcome.challenge)
+                it.copy(loading = false, status = "需要人机验证", geetest = outcome.challenge, geetestForRiskSms = false)
             }
             is CredentialsOutcome.RiskVerify -> mutable.update {
                 it.copy(loading = false, status = "本次登录需要验证绑定手机号", risk = outcome.info)
@@ -47,13 +49,16 @@ class PasswordLoginStateHolder(private val repository: PasswordLoginRepository) 
 
     suspend fun sendRiskSms(geetest: GeetestResult? = null) {
         val info = mutable.value.risk ?: return
-        mutable.update { it.copy(loading = true, status = "正在发送短信…") }
+        mutable.update { it.copy(loading = true, status = "正在发送短信…", geetest = null, geetestForRiskSms = false) }
         when (val outcome = repository.sendRiskSms(info, geetest)) {
             is CredentialsOutcome.Success -> mutable.update {
                 it.copy(loading = false, riskCaptchaSent = true, status = "短信已发送，请查收")
             }
             is CredentialsOutcome.NeedGeetest -> mutable.update {
-                it.copy(loading = false, status = "发送短信需要人机验证", geetest = outcome.challenge)
+                it.copy(
+                    loading = false, status = "发送短信需要人机验证",
+                    geetest = outcome.challenge, geetestForRiskSms = true,
+                )
             }
             is CredentialsOutcome.Failure -> mutable.update {
                 it.copy(loading = false, status = outcome.message ?: "发送短信失败")

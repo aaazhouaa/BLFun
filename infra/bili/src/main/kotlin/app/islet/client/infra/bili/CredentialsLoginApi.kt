@@ -71,10 +71,50 @@ private suspend fun BiliApiContext.loginPost(path: String, params: MutableMap<St
                 }.build(),
             )
             .build()
-        http.await(request).use { response ->
-            val body = response.body?.string().orEmpty()
-            JSONObject(body)
-        }
+        http.await(request).use { response -> loginResponse(path, response) }
+    }
+}
+
+/**
+ * 登录/风控接口通用 GET。
+ *
+ * safecenter 的几个查询接口（如 user/info）只接受 GET，用 POST 会回 `text/plain` 的
+ * `Method Not Allowed`；参数放查询串，不签名（与官方客户端一致）。
+ */
+private suspend fun BiliApiContext.loginGet(path: String, params: Map<String, String>): JSONObject {
+    val base = ("$PASSPORT$path").toHttpUrlOrNull() ?: throw BiliException(-1, "登录服务地址无效")
+    val url = base.newBuilder().apply {
+        params.forEach { (key, value) -> addQueryParameter(key, value) }
+    }.build()
+    return withContext(Dispatchers.IO) {
+        val request = okhttp3.Request.Builder()
+            .url(url)
+            .header("User-Agent", HdClientIdentity.userAgent)
+            .header("app-key", HdClientIdentity.mobiApp)
+            .get()
+            .build()
+        http.await(request).use { response -> loginResponse(path, response) }
+    }
+}
+
+/**
+ * 登录接口的响应收口。
+ *
+ * Passport 在方法不允许时会回 `text/plain` 的 `Method Not Allowed`（GET 调 oauth2/login 就是这样），
+ * 直接交给 JSONObject 会把 org.json 的英文异常原样显示在登录页上，所以这里先判状态码与可解析性。
+ */
+private fun BiliApiContext.loginResponse(path: String, response: okhttp3.Response): JSONObject {
+    val code = response.code
+    val body = response.body?.string().orEmpty()
+    if (!response.isSuccessful) {
+        log("API", "login fail path=$path http=$code body=${body.take(160)}")
+        throw BiliException(code, "登录服务暂不可用（HTTP $code），请稍后重试")
+    }
+    return try {
+        JSONObject(body)
+    } catch (e: Exception) {
+        log("API", "login non-json path=$path http=$code body=${body.take(160)}")
+        throw BiliException(-1, "登录服务返回了异常数据（HTTP $code），请稍后重试")
     }
 }
 
@@ -89,7 +129,7 @@ internal suspend fun BiliApiContext.loginWebKey(): PasswordLoginKey = withContex
         .get()
         .build()
     val root = http.await(request).use { response ->
-        JSONObject(response.body?.string().orEmpty())
+        loginResponse("/x/passport-login/web/key", response)
     }
     val data = root.optJSONObject("data") ?: throw BiliException(root.optInt("code", -1), root.optString("message"))
     PasswordLoginKey(hash = data.js("hash"), publicKey = data.js("key"))
@@ -249,9 +289,16 @@ internal suspend fun BiliApiContext.riskSendSms(
     )
     params.putAll(geetestParams(geetest))
     val root = loginPost("/x/safecenter/common/sms/send", params)
-    if (root.optInt("code", -1) != 0) {
+    val code = root.optInt("code", -1)
+    // -105 是服务端要求先过极验（消息常写“验证码错误”），不能当成发送失败。
+    if (code == -105) {
+        return@credentialsOutcome resolveGeetestChallenge(root)
+            ?.let { CredentialsOutcome.NeedGeetest(it) }
+            ?: CredentialsOutcome.Failure("发送验证码需要人机验证，但获取极验参数失败，请改用扫码登录")
+    }
+    if (code != 0) {
         return@credentialsOutcome CredentialsOutcome.Failure(
-            "发送短信失败(${root.optInt("code", -1)}) ${root.optString("message")}",
+            "发送短信失败($code) ${root.optString("message")}",
         )
     }
     val captchaKey = root.optJSONObject("data")?.js("captcha_key").orEmpty()
@@ -264,7 +311,7 @@ internal suspend fun BiliApiContext.riskVerifyPhone(
     code: String,
 ): CredentialsOutcome<CredentialsLoginResult> = credentialsOutcome {
     val verify = loginPost(
-        "/x/safecenter/user/sms/verify",
+        "/x/safecenter/login/tel/verify",
         mutableMapOf(
             "type" to "loginTelCheck",
             "code" to code,
@@ -279,29 +326,36 @@ internal suspend fun BiliApiContext.riskVerifyPhone(
             "短信验证失败(${verify.optInt("code", -1)}) ${verify.optString("message")}",
         )
     }
-    val oauthCode = verify.optJSONObject("data")?.js("code").orEmpty()
-    if (oauthCode.isBlank()) {
+    val exchangeCode = verify.optJSONObject("data")?.js("code").orEmpty()
+    if (exchangeCode.isBlank()) {
         return@credentialsOutcome CredentialsOutcome.Failure("验证成功但未返回授权码")
     }
+    // 风控验证是 web 流程：授权码只能走 exchange_cookie 换 Cookie，
+    // 拿 App 的 oauth2/access_token 去换会失败。
     val root = loginPost(
-        "/x/passport-login/oauth2/access_token",
-        mutableMapOf(
-            "build" to HdClientIdentity.build.toString(),
-            "buvid" to cookieJar.value("buvid3"),
-            "code" to oauthCode,
-            "disable_rcmd" to "0",
-            "grant_type" to "authorization_code",
-            "local_id" to cookieJar.value("buvid3"),
-            "mobi_app" to HdClientIdentity.mobiApp,
-            "platform" to "android",
-        ),
+        "/x/passport-login/web/exchange_cookie",
+        mutableMapOf("source" to "risk", "code" to exchangeCode),
     )
     if (root.optInt("code", -1) != 0) {
         return@credentialsOutcome CredentialsOutcome.Failure(
             "登录失败(${root.optInt("code", -1)}) ${root.optString("message")}",
         )
     }
-    finishLogin(root.optJSONObject("data") ?: JSONObject())
+    val cookieUrl = root.optJSONObject("data")?.js("url").orEmpty()
+    if (cookieUrl.isBlank()) {
+        return@credentialsOutcome CredentialsOutcome.Failure("登录成功但未返回身份凭据")
+    }
+    saveExchangeCookies(cookieUrl)
+    CredentialsOutcome.Success(CredentialsLoginResult.Success(nav()))
+}
+
+/** exchange_cookie 把 SESSDATA 等放在返回的跨域 url 查询串里，逐个写回 Cookie 容器。 */
+private fun BiliApiContext.saveExchangeCookies(url: String) {
+    val parsed = url.toHttpUrlOrNull() ?: return
+    listOf("SESSDATA", "bili_jct", "DedeUserID", "DedeUserID__ckMd5", "sid").forEach { name ->
+        val value = parsed.queryParameter(name).orEmpty()
+        if (value.isNotBlank()) cookieJar.put(name, value)
+    }
 }
 
 /** verify 需要带上发送阶段的 captcha_key；由兑底流程暂存在临时字段里。 */
@@ -344,7 +398,7 @@ private suspend fun BiliApiContext.handleLoginResponse(
 private suspend fun BiliApiContext.riskVerifyInfo(url: String): RiskPhoneVerify? {
     val parsed = url.toHttpUrlOrNull() ?: return null
     val tmpCode = parsed.queryParameter("tmp_token") ?: return null
-    val info = loginPost("/x/safecenter/user/info", mutableMapOf("tmp_code" to tmpCode))
+    val info = loginGet("/x/safecenter/user/info", mapOf("tmp_code" to tmpCode))
     val accountInfo = info.optJSONObject("data")?.optJSONObject("account_info")
     if (info.optInt("code", -1) != 0 || accountInfo == null) return null
     if (!accountInfo.optBoolean("tel_verify", false)) return null
@@ -355,14 +409,6 @@ private suspend fun BiliApiContext.riskVerifyInfo(url: String): RiskPhoneVerify?
         hideTel = accountInfo.js("hide_tel").ifBlank { null },
         refererUrl = url,
     )
-}
-
-private suspend fun BiliApiContext.finishLogin(data: JSONObject): CredentialsOutcome<CredentialsLoginResult> {
-    if (data.optJSONObject("token_info") == null || data.optJSONObject("cookie_info") == null) {
-        return CredentialsOutcome.Failure("登录异常，接口未返回身份信息，可能是因为账号风控")
-    }
-    saveTvLogin(data)
-    return CredentialsOutcome.Success(CredentialsLoginResult.Success(nav()))
 }
 
 /** 统一把仓储异常折叠为 Failure，CancellationException 原样抛出。 */

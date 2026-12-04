@@ -92,7 +92,7 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityReplyLayer(
         // 编辑中：铺一层全屏点击层，点空白处直接退出（同时杜绝点击穿透到播放器）。
         // 只在评论页真正落位后挂；淡出由 CommentEditorScrim 自己按 IME 进度处理。
         if (commentSettled.value) {
-            CommentEditorScrim(VideoPageBus.replyEditing, VideoPageBus.replyAuxiliary) { VideoPageBus.dismissReply++ }
+            CommentEditorScrim(VideoPageBus.replyEditing) { VideoPageBus.dismissReply++ }
         }
         // 长按评论弹出的下拉是独立 Dialog 窗口，层级本来就在输入栏之上；
         // 不能再因为菜单打开把人输入栏淡出，否则用户会以为输入框被吞了。
@@ -128,7 +128,8 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityInputLayer(
     // 发弹幕输入
     if (danmakuInputOpen && !fs) {
         // 与评论编辑面板一致的遮罩：点空白关闭弹幕输入。
-        CommentEditorScrim(true) { VideoPageBus.danmakuInputClose++ }
+        // 面板开始收起后遮罩跟着淡出，两者同一时长，面板滑完才一起卸载。
+        CommentEditorScrim(danmakuInputOpen && !host.danmakuInputClosing) { VideoPageBus.danmakuInputClose++ }
         slots.inputBar(
             { danmakuInputOpen = false },
             Modifier

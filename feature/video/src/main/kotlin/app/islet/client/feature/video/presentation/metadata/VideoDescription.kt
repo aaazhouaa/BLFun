@@ -3,6 +3,8 @@ package app.islet.client.feature.video.presentation
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,14 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -45,6 +52,7 @@ internal fun CollapsibleDescription(
     expanded: Boolean,
     color: Color,
     onExpandableChange: () -> Unit,
+    onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     slots: VideoMetadataSlots,
     /** 和简介共用同一条高度动画的尾部内容（视频标签）；为 null 时保持原简介行为。 */
@@ -65,7 +73,7 @@ internal fun CollapsibleDescription(
         // 只量高度：不再像旧实现那样把正文切成两段分别绘制。
         val measured = remember(annotatedText, style, widthPx, text != null) {
             if (text == null) {
-                Triple(0f, 0f, false)
+                DescriptionMeasure(null, 0f, 0f, false)
             } else {
                 val full = measurer.measure(
                     text = annotatedText, style = style, maxLines = Int.MAX_VALUE,
@@ -77,12 +85,46 @@ internal fun CollapsibleDescription(
                 )
                 val fullPx = full.size.height.toFloat()
                 val twoPx = if (full.lineCount > 2) twoLine.size.height.toFloat() else fullPx
-                Triple(fullPx, twoPx, full.lineCount > 2)
+                DescriptionMeasure(full, fullPx, twoPx, full.lineCount > 2)
             }
         }
-        val fullPx = measured.first
-        val twoLinePx = measured.second
-        val hasMore = measured.third
+        val fullPx = measured.fullPx
+        val twoLinePx = measured.twoLinePx
+        val hasMore = measured.hasMore
+        val toggle = rememberUpdatedState(onToggle)
+        // 点非链接处才消费事件：落在 LinkAnnotation 上的抬手留给 Text 自己打开链接。
+        val gesture = Modifier.pointerInput(annotatedText, text, widthPx) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val start = down.position
+                val downAt = System.currentTimeMillis()
+                var moved = false
+                var copied = false
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed) {
+                        if (!moved && !copied && !hitsLink(start, annotatedText, measured.layout)) {
+                            change.consume()
+                            toggle.value()
+                        }
+                        break
+                    }
+                    if ((change.position - start).getDistance() > viewConfiguration.touchSlop) {
+                        moved = true
+                    }
+                    // 按住到 500ms 就复制，不再等抬手：折叠态只有两行高，
+                    // 等抬手期间很容易被文本自身的选择/链接手势打断。
+                    if (!moved && !copied && text != null &&
+                        System.currentTimeMillis() - downAt >= 500L
+                    ) {
+                        copied = true
+                        change.consume()
+                        slots.copyDescription(text)
+                    }
+                }
+            }
+        }
         LaunchedEffect(hasMore) { if (hasMore) onExpandableChange() }
         val progress by animateFloatAsState(
             targetValue = if (expanded) 1f else 0f,
@@ -98,6 +140,7 @@ internal fun CollapsibleDescription(
                 fullPx = fullPx,
                 hasMore = hasMore,
                 progress = progress,
+                modifier = gesture,
             )
         } else {
             // 正文和标签放进同一个裁剪容器：展开时整块高度一起长出来，
@@ -110,6 +153,7 @@ internal fun CollapsibleDescription(
                 hasMore = hasMore,
                 progress = progress,
                 trailing = trailing,
+                modifier = gesture,
             )
         }
     }
@@ -125,11 +169,12 @@ private fun CollapsibleTextOnly(
     fullPx: Float,
     hasMore: Boolean,
     progress: Float,
+    modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
     val shownPx = twoLinePx + (fullPx - twoLinePx) * progress
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(with(density) { shownPx.toDp() })
             .clipToBounds(),
@@ -176,8 +221,9 @@ private fun CollapsibleDescriptionWithTrailing(
     hasMore: Boolean,
     progress: Float,
     trailing: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    SubcomposeLayout(Modifier.fillMaxWidth().clipToBounds()) { constraints ->
+    SubcomposeLayout(modifier.fillMaxWidth().clipToBounds()) { constraints ->
         val width = constraints.maxWidth
         val content = subcompose("description_content") {
             Column(Modifier.fillMaxWidth()) {
@@ -212,6 +258,26 @@ private fun CollapsibleDescriptionWithTrailing(
         layout(width, shownHeight) {
             content.place(0, 0)
             ellipsis?.place(0, 0)
+        }
+    }
+}
+
+/** 一次测量结果：高度用于折叠动画，layout 用于判断点击是否落在链接上。 */
+private class DescriptionMeasure(
+    val layout: TextLayoutResult?,
+    val fullPx: Float,
+    val twoLinePx: Float,
+    val hasMore: Boolean,
+)
+
+/** 命中链接时把点击留给 Text 的 LinkAnnotation，否则由简介自己处理展开/收起。 */
+private fun hitsLink(position: Offset, text: AnnotatedString, layout: TextLayoutResult?): Boolean {
+    if (layout == null || text.isEmpty()) return false
+    // 按字符实际绘制矩形判断：只看字符偏移会把行尾空白也算到最后一个字符上，
+    // 点击那里会被误判成链接，表现成展开后点不回折叠态。
+    return text.getLinkAnnotations(0, text.length).any { range ->
+        (range.start until range.end.coerceAtMost(text.length)).any { offset ->
+            layout.getBoundingBox(offset).contains(position)
         }
     }
 }

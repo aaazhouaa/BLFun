@@ -23,6 +23,16 @@ class SettingsMigrationTest {
             assertEquals("ali", restored.cdnService)
         } finally { scope.cancel() }
     }
+    @Test fun freshInstallDefaultsCellularQualityTo720p() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val prefs = MemorySettingsPreferences()
+            val state = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
+            // 无线仍走自动；移动网络默认 720P(64)。
+            assertEquals(0, state.wifiQualityPreference)
+            assertEquals(64, state.cellularQualityPreference)
+        } finally { scope.cancel() }
+    }
     @Test fun legacyLowQualityAndFloatClampsArePreserved() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
@@ -141,6 +151,8 @@ class SettingsMigrationTest {
             assertEquals(2, state.sponsorSkipMode)
             assertFalse(state.videoInteraction)
             assertFalse(state.dynamicAutoPlay)
+            // 硬解默认「硬件解码」，读不到设置时播放仍按硬解启动。
+            assertEquals(1, state.decoderMode)
             // 色彩风格只有自定义一档；自定义色默认青绿。
             assertEquals(2, state.colorStyle)
             assertEquals(0xFF0D9488.toInt(), state.customColor)

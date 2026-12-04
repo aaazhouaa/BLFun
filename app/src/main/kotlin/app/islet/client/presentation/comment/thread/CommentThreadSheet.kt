@@ -21,6 +21,11 @@ internal fun CommentThreadSheet(
         onDispose { if (runtime.threadController === thread.controller) runtime.threadController = null }
     }
     val state by key(thread.controller) { thread.controller.state.collectAsState() }
+    // 每次关闭都把定位标记清掉：列表滚动位置会保留，但标记留着的话，
+    // 再点开同一楼的另一条预览就不会重新定位，直接停在关闭前的位置。
+    LaunchedEffect(input.visible) {
+        if (!input.visible) thread.transient.consumedFocusRpid = 0L
+    }
     val page = LocalVideoPageState.current
     val navBottom = rememberNavigationBarBottom()
     // 只有输入法真的占了高度才算「键盘弹起」：部分 ROM/模拟器会报 isImeVisible=true 但 inset 为 0，

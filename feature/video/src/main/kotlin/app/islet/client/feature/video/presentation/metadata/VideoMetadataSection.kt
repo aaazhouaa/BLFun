@@ -37,12 +37,13 @@ class VideoDescriptionStateHolder {
     private var lastToggleAt = 0L
 
     /**
-     * 点击层和正文的兜底 clickable 可能同时收到同一次抬手；250ms 内只接受一次，
-     * 否则会“展开后立刻收起”，表现成点了没反应。
+     * 多个点击入口可能收到同一次抬手；50ms 内只接受一次，
+     * 否则会“展开后立刻收起”，表现成点了没反应。窗口不能再大，
+     * 否则用户紧接着的第二次点击（想收起）会被吞掉。
      */
     fun toggle() {
         val now = System.currentTimeMillis()
-        if (now - lastToggleAt < 250L) return
+        if (now - lastToggleAt < 50L) return
         lastToggleAt = now
         if (expandable) expanded = !expanded
     }

@@ -1,5 +1,5 @@
 package app.islet.client.feature.settings.application
-import app.islet.client.core.model.settings.BASE_CDN_ID
+import app.islet.client.core.model.settings.BACKUP_CDN_ID
 import app.islet.client.core.domain.*
 import app.islet.client.core.model.settings.*
 
@@ -28,13 +28,14 @@ internal class PlaybackSettingsStateHolder(
 
     private val immersiveStatusState = stateCell("immersiveStatusState", prefs.getBoolean("immersive_status", false))
 
-    private val decoderState = stateCell("decoderState", prefs.getInt("decoder_mode", 0))
+    // 默认「硬件解码」：失败时仍由 ExoPlayer 自动回退软解，不牺牲兼容性。
+    private val decoderState = stateCell("decoderState", prefs.getInt("decoder_mode", 1))
 
     private val codecPreferenceState = stateCell("codecPreferenceState", prefs.getString("codec_preference", "auto") ?: "auto")
 
-    // 默认用「原地址」：自动测速要下载多个节点的 1MB 样本，不能作为默认行为。
+    // 默认用「备用URL」：接口原始地址常落到 mcdn 一类节点，抖动明显；备用地不测速。
     private val cdnServiceState = stateCell("cdnServiceState",
-        prefs.getString("cdn_service", BASE_CDN_ID) ?: BASE_CDN_ID,
+        prefs.getString("cdn_service", BACKUP_CDN_ID) ?: BACKUP_CDN_ID,
     )
 
     /** 蓝牙耳机延迟补偿：检测到蓝牙输出时，让弹幕按设定延迟对齐。 */
