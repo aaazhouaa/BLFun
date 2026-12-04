@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.interaction.blockTouches
@@ -91,8 +90,8 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityReplyLayer(
     // 评论回复栏属于详情栏；只有独占全屏才隐藏。
     if (!fs && commentVisible.value) {
         // 编辑中：铺一层全屏点击层，点空白处直接退出（同时杜绝点击穿透到播放器）。
-        // 只在评论页真正落位后挂，避免刚滑一半就抢走 pager 的手势。
-        if (VideoPageBus.replyEditing && commentSettled.value) {
+        // 只在评论页真正落位后挂；淡出由 CommentEditorScrim 自己按 IME 进度处理。
+        if (commentSettled.value) {
             CommentEditorScrim(VideoPageBus.replyEditing, VideoPageBus.replyAuxiliary) { VideoPageBus.dismissReply++ }
         }
         // 长按评论弹出的下拉是独立 Dialog 窗口，层级本来就在输入栏之上；
@@ -128,20 +127,8 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityInputLayer(
     var danmakuInputOpen by ui.danmakuInputOpen
     // 发弹幕输入
     if (danmakuInputOpen && !fs) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val down = event.changes.firstOrNull { it.pressed }
-                            if (down != null) VideoPageBus.danmakuInputClose++
-                            event.changes.forEach { it.consume() }
-                        }
-                    }
-                },
-        )
+        // 与评论编辑面板一致的遮罩：点空白关闭弹幕输入。
+        CommentEditorScrim(true) { VideoPageBus.danmakuInputClose++ }
         slots.inputBar(
             { danmakuInputOpen = false },
             Modifier

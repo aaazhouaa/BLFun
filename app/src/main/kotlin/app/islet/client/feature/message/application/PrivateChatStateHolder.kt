@@ -27,6 +27,8 @@ internal class PrivateChatStateHolder(
     fun setDraft(value: String) = composer { it.copy(draft = value) }
     fun setImage(reference: String?) = composer { it.copy(pendingImage = reference) }
     fun toggleEmoji() = composer { it.copy(showEmoji = !it.showEmoji) }
+    fun setEditing(value: Boolean) = composer { it.copy(editing = value) }
+    fun closeComposer() = composer { it.copy(editing = false, showEmoji = false) }
     fun appendEmoji(value: String) = composer { it.copy(draft = it.draft + value) }
     private fun composer(update: (ChatComposerUiState) -> ChatComposerUiState) {
         if (ownerIsCurrent()) mutable.update { it.copy(composer = update(it.composer)) }

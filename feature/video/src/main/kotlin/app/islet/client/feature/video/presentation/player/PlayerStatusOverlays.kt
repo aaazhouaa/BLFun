@@ -159,7 +159,12 @@ private fun BoxScope.PlayerTapSeekTip(ui: VideoPlayerUiStateHolder) {
         if (ui.tapSeekTip.value?.seq == tip.seq) ui.tapSeekTip.value = null
     }
     GestureTip(
-        label = if (tip.forward) "快进 ${tip.seconds} 秒" else "快退 ${tip.seconds} 秒",
+        label = when {
+            tip.reachedEnd -> "已到片尾"
+            tip.reachedStart -> "已到片头"
+            tip.forward -> "快进 ${tip.seconds} 秒"
+            else -> "快退 ${tip.seconds} 秒"
+        },
         modifier = Modifier.align(Alignment.Center),
     )
 }

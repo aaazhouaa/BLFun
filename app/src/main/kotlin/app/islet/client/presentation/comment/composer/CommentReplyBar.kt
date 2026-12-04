@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,6 +45,11 @@ fun CommentReplyBar(
                 }
                 runtime.scope.launch { controller.upload(uri.toString()) }
             }
+            // 选择器收起后回到编辑面板：取消或选中都把焦点和键盘还给输入框。
+            if (owner === controller) {
+                runCatching { presentation.focusRequester.requestFocus() }
+                keyboard?.show()
+            }
         }
     }
     val actions = CommentComposerActions(
@@ -53,7 +59,19 @@ fun CommentReplyBar(
         presentation.pickerOwner = controller
         imagePicker.launch("image/*")
     }
-    CommentComposerEffects(page, controller, actions, snapshot.showEmoji || snapshot.showMentionPicker)
+    CommentComposerEffects(
+        page, controller, actions,
+        snapshot.showEmoji || snapshot.showMentionPicker,
+        pickerActive = presentation.pickerOwner === controller,
+    )
+    // 首帧面板还没组合时 FocusRequester 未 attach，requestFocus 会被吞掉；
+    // editing 变 true 后再补一次，否则键盘不弹、面板停在屏外。
+    LaunchedEffect(controller, snapshot.editing) {
+        if (expandedVideoStyle && snapshot.editing) {
+            presentation.focusRequester.requestFocus()
+            if (!snapshot.showEmoji) keyboard?.show()
+        }
+    }
     if (snapshot.showMentionPicker) {
         CommentMentionPicker(
             search = { keyword ->

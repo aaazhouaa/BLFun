@@ -22,6 +22,8 @@ internal class MainShellUiStateHolder {
     var dynamicTab by mutableStateOf("")
     /** 顶部分段被点了一次（含点当前项）：动态页据此退出 UP 模式。 */
     var dynamicTabClickTick by mutableIntStateOf(0)
+    /** 用户主动点过底栏动态项：横滑经过动态页不算「进入」，不清未读角标。 */
+    var dynamicTabRequested by mutableStateOf(false)
     /**
      * UP 页一镜到底的实时进度：0 = 动态页，1 = UP 页完整在场。
      *

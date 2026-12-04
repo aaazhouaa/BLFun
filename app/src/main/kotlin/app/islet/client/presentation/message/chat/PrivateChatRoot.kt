@@ -52,15 +52,17 @@ internal fun PrivateChatRoot(session: MessageSession, onBack: (() -> Unit)? = nu
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                 PrivateChatComposer(
                     PrivateChatComposerContent(content.composer.draft, content.composer.showEmoji, image,
-                        content.composer.sending, content.composer.uploading),
+                        content.composer.editing, content.composer.sending, content.composer.uploading),
                     PrivateChatComposerActions(
                         controller::setDraft, controller::toggleEmoji, controller::appendEmoji,
                         onPickImage = { ui.imagePickerOwner = controller; imagePicker.launch("image/*") },
                         onClearImage = { controller.setImage(null) },
                         onSend = { runtime.scope.launch {
-                            controller.send({ listState.firstVisibleItemIndex == 0 }, { listState.scrollToItem(0) })
-                                ?.let { context.showToast(it) }
+                            val error = controller.send({ listState.firstVisibleItemIndex == 0 }, { listState.scrollToItem(0) })
+                            if (error == null) controller.closeComposer() else context.showToast(error)
                         } },
+                        onSetEditing = controller::setEditing,
+                        onClosePanel = controller::closeComposer,
                     ),
                 )
             }

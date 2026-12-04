@@ -16,6 +16,10 @@ internal fun CommentThreadSheet(
     animationsEnabled: Boolean = true,
 ) {
     val thread = rememberCommentThreadRuntime(input)
+    DisposableEffect(runtime, thread.controller) {
+        runtime.threadController = thread.controller
+        onDispose { if (runtime.threadController === thread.controller) runtime.threadController = null }
+    }
     val state by key(thread.controller) { thread.controller.state.collectAsState() }
     val page = LocalVideoPageState.current
     val navBottom = rememberNavigationBarBottom()
@@ -48,12 +52,21 @@ internal fun CommentThreadSheet(
     // 查看对话层：从已加载的整楼回复里反推出目标所在的链，不额外请求。
     // 根卡片换成链的起点（直接回复楼主的那条），目标回复固定在链尾。
     val dialogueRoot = input.dialogueRoot
+    // 从「查看对话」退回整楼列表时，恢复到进入前点击处的位置。
+    LaunchedEffect(dialogueRoot) {
+        if (dialogueRoot == null && thread.transient.dialogueReturnIndex >= 0) {
+            val index = thread.transient.dialogueReturnIndex
+            val offset = thread.transient.dialogueReturnOffset
+            thread.transient.dialogueReturnIndex = -1
+            runCatching { thread.listState.scrollToItem(index, offset) }
+        }
+    }
     val chain = remember(dialogueRoot, allReplies) {
         dialogueRoot?.let { dialogueChain(allReplies, it) }.orEmpty()
     }
     val threadRoot = chain.firstOrNull() ?: input.comment
     val visibleReplies = if (dialogueRoot == null) allReplies else chain
-    CommentThreadEffects(thread, input, viewport, visibleReplies, navigation)
+    CommentThreadEffects(thread, input, viewport, visibleReplies, state.latestLocalRpid, state.localRevision, navigation)
     // 展开页里的根评论、回复行共用同一个高亮目标；定位失败时也能退化到根评论。
     androidx.compose.runtime.CompositionLocalProvider(
         LocalCommentFlashTarget provides CommentFlashTarget(

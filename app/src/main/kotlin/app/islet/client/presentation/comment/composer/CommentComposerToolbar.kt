@@ -22,6 +22,7 @@ import top.yukonga.miuix.kmp.basic.Checkbox
 @Composable
 internal fun CommentComposerToolbar(
     content: CommentComposerContent, actions: CommentComposerActions, showSyncToDynamic: Boolean,
+    toggleEmoji: () -> Unit = actions::toggleEmoji,
 ) {
     val foreground = Color(0xFF666666)
     val enabled = (content.snapshot.draft.isNotBlank() || content.snapshot.pendingPictures != null) &&
@@ -48,7 +49,7 @@ internal fun CommentComposerToolbar(
             }
         }
         Spacer(Modifier.weight(1f))
-        ComposerIconButton(ComposerIcon.Emoji, foreground, actions::toggleEmoji)
+        ComposerIconButton(ComposerIcon.Emoji, foreground, toggleEmoji)
         ComposerIconButton(ComposerIcon.Mention, foreground, actions::insertMention)
         ComposerIconButton(ComposerIcon.Image, foreground, actions.pickImage)
         Spacer(Modifier.width(4.dp))

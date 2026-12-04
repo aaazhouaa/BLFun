@@ -13,6 +13,9 @@ internal class CommentThreadPresentationStateHolder {
     var flashSeq by mutableIntStateOf(0)
     val dislikedIds = mutableStateMapOf<Long, Boolean>()
     var consumedFocusRpid by mutableLongStateOf(0L)
+    /** 进入「查看对话」前的楼中楼位置；-1 表示没有待恢复的位置。 */
+    var dialogueReturnIndex by mutableIntStateOf(-1)
+    var dialogueReturnOffset by mutableIntStateOf(0)
 }
 
 internal class CommentThreadMountStateHolder { var mounted by mutableStateOf(false) }

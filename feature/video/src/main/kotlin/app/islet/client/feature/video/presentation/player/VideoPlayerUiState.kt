@@ -76,4 +76,7 @@ class VideoPlayerUiStateHolder(
     val inlineOrientation = mutableIntStateOf(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
 }
 
-data class TapSeekTip(val forward: Boolean, val seconds: Int, val seq: Int)
+data class TapSeekTip(
+    val forward: Boolean, val seconds: Int, val seq: Int,
+    val reachedEnd: Boolean = false, val reachedStart: Boolean = false,
+)

@@ -13,7 +13,7 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun CommentComposerEffects(
     page: VideoPagePresentationState, controller: CommentComposerStateHolder, actions: CommentComposerActions,
-    auxiliary: Boolean,
+    auxiliary: Boolean, pickerActive: Boolean = false,
 ) {
     // 先消费请求，延迟聚焦期间不要改动 key；保留原 60ms 和重复请求幂等规则。
     LaunchedEffect(controller, page.requestReplyFocus) {
@@ -37,12 +37,12 @@ internal fun CommentComposerEffects(
     val targetRoot = page.replyTarget.root
     val targetParent = page.replyTarget.parent
     LaunchedEffect(controller, targetName, targetMid, targetRoot, targetParent) {
-        if (targetName != null) controller.bindTarget("$targetRoot:$targetParent:$targetMid")
+        controller.bindTarget(if (targetName != null) "$targetRoot:$targetParent:$targetMid" else "root")
     }
     // 所有收起入口（空白点击、返回键、键盘被返回键收起）都只发这一个请求，
     // 由上面的 LaunchedEffect 统一执行 exit()，动画和收尾时序不会分叉。
     val requestExit: () -> Unit = { page.dismissReply++ }
-    ComposerImeDismissEffect(page.replyEditing, auxiliary, requestExit)
+    ComposerImeDismissEffect(page.replyEditing, auxiliary, pickerActive, requestExit)
     // 返回键和「点空白处」完全对齐：清草稿、清图片、清回复对象、收键盘。
     BackHandler(enabled = page.replyEditing || page.replyTarget.name != null) {
         requestExit()

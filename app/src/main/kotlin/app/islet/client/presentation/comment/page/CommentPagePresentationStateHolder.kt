@@ -1,6 +1,7 @@
 package app.islet.client.ui
 import androidx.compose.runtime.*
 import app.islet.client.core.model.comment.CommentItem
+import app.islet.client.feature.comment.application.CommentThreadStateHolder
 
 /** 菜单、展开动画与短暂高亮跟随原评论组合的生命周期。 */
 internal class CommentPagePresentationStateHolder {
@@ -11,6 +12,8 @@ internal class CommentPagePresentationStateHolder {
     var replySheetTarget by mutableStateOf<CommentItem?>(null)
     var replySheetVisible by mutableStateOf(false)
     var replySheetFocusRpid by mutableStateOf(0L)
+    /** 楼中楼当前挂载的本地回复控制器：页面级发送把刚发的回复直接投影进去。 */
+    var threadController by mutableStateOf<CommentThreadStateHolder?>(null)
     /**
      * 正在「查看对话」的回复：非空时在其所在楼中楼之上再叠一层，只列这一条对话链。
      * 与 PiliPlus 一致：点「查看对话」不再只是滚动定位，而是新开一层只看该链。

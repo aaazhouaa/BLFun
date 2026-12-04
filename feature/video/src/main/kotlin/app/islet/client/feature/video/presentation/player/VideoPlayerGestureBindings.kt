@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import app.islet.client.core.application.PlaybackController
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -90,14 +91,23 @@ private class VideoPlayerGestureBindings(
     private fun seekByTapBurst(zone: PlayerTapZone, count: Int) {
         val snapshot = playback.refresh()
         if (snapshot.durationMs <= 0L) return
-        val base = if (count <= 2) snapshot.positionMs.also { tapSeekBaseMs = it } else tapSeekBaseMs
         val forward = zone.seeksForward()
-        // tapSeekTargetMs 内部会把目标夹在 0..时长，所以最多到片头/片尾。
-        playback.seekTo(tapSeekTargetMs(base, snapshot.durationMs, forward, count))
+        // 已播完时基准固定在片尾：结束后 position 可能读回 0，否则连击会从片头重新开始。
+        val currentMs = if (snapshot.ended || snapshot.positionMs >= snapshot.durationMs) {
+            snapshot.durationMs
+        } else {
+            snapshot.positionMs
+        }
+        val base = if (count <= 2) currentMs.also { tapSeekBaseMs = it } else tapSeekBaseMs
+        val target = tapSeekTargetMs(base, snapshot.durationMs, forward, count)
+        playback.seekTo(target)
         ui.tapSeekTip.value = TapSeekTip(
             forward = forward,
-            seconds = (TAP_SEEK_STEP_MS * (count - 1) / 1000L).toInt(),
+            // 显示实际能跳的秒数：到片头/片尾后不再随连击次数无限增长。
+            seconds = (abs(target - base) / 1000L).toInt(),
             seq = (ui.tapSeekTip.value?.seq ?: 0) + 1,
+            reachedEnd = forward && target >= snapshot.durationMs,
+            reachedStart = !forward && target <= 0L,
         )
     }
 

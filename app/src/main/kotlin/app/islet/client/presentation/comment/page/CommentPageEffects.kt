@@ -4,6 +4,7 @@ import app.islet.client.core.model.comment.CommentMention
 import app.islet.client.feature.comment.application.commentPostTarget
 import app.islet.client.feature.comment.application.threadReplyMessage
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 internal fun CommentPageEffects(runtime: CommentPageRuntime, layout: CommentScreenLayout) {
@@ -17,6 +18,12 @@ internal fun CommentPageEffects(runtime: CommentPageRuntime, layout: CommentScre
     val emotes = LocalRichTextDependencies.current.emotes
     LaunchedEffect(Unit) { emotes.ensure() }
     LaunchedEffect(runtime.list) { runtime.list.reset(request.query()) }
+    // 主列表重新加载时，楼中楼里还没有服务端 id 的本地回复失去对应关系，先清掉等接口接管。
+    LaunchedEffect(runtime.list) {
+        snapshotFlow { runtime.list.state.value.loading }
+            .distinctUntilChanged()
+            .collect { loading -> if (loading) runtime.threadController?.clearLocal() }
+    }
     CommentPaginationEffect(runtime)
     CommentSenderEffect(runtime)
     CommentFocusEffect(runtime)
@@ -61,54 +68,61 @@ private fun CommentSenderEffect(runtime: CommentPageRuntime) {
             val atNameToMid = selectedMentions.filterKeys { "@$it" in text } + replyMention
             val mentions = atNameToMid.map { (name, mid) -> CommentMention(mid, name) }
             val result = runtime.actions.post(message, root, parent, pictures, atNameToMid, syncToDynamic)
-            if (result == null) false else {
-                page.dependencies.sentHistory.record("comment", text, request.bvid, request.title)
-                page.replyTarget.clear()
-                currentCoroutineContext().ensureActive()
-                if (!runtime.actions.isActive) return@sender false
-                if (root <= 0L && parent <= 0L) {
-                    // 新主评论不立刻整页重载：先本地钉在主评论区第一条并闪灰，
-                    // 等下一次刷新/重置才回到 API 的正常排序位置。
-                    val local = runtime.localComment(message, result, mentions = mentions)
-                    runtime.list.prependLocal(local)
-                    // 主评论区不在顶端时先回到顶端，不然新评论还在屏幕外。
-                    runCatching { runtime.listState.animateScrollToItem(0) }
-                    currentCoroutineContext().ensureActive()
-                    if (!runtime.actions.isActive) return@sender false
+                ?: return@sender false
+            page.dependencies.sentHistory.record("comment", text, request.bvid, request.title)
+            page.replyTarget.clear()
+            currentCoroutineContext().ensureActive()
+            if (!runtime.actions.isActive) return@sender false
+            val local = runtime.localComment(message, result, root, parent, mentions)
+            if (root <= 0L) {
+                // 新主评论不立刻整页重载：先本地钉在主评论区第一条并闪灰，
+                // 等下一次刷新/重置才回到 API 的正常排序位置。
+                runtime.list.prependLocal(local)
+                runtime.scope.launch {
+                    try {
+                        runtime.listState.animateScrollToItem(0)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                    }
                     runtime.flashComment(local.rpid)
-                } else {
-                    // 回复别人的评论：先直接出现在对应根评论的折叠预览里并闪灰；
-                    // 根评论已翻页翻出去时才退回原来的重载 + 定位。
-                    val local = runtime.localComment(message, result, root, parent, mentions)
-                    val attached = runtime.list.addLocalPreviewReply(root, local)
-                    // 这一楼如果正好折叠着，刚发的回复会被藏在「共 N 条回复」后面：先展开再闪。
-                    runtime.ui.expandReplies(root)
-                    if (attached) {
-                        runCatching { runtime.listState.animateScrollToItem(0) }
-                        currentCoroutineContext().ensureActive()
-                        if (!runtime.actions.isActive) return@sender false
+                }
+            } else {
+                // 回复别人的评论：先出现在对应根评论的折叠预览里；楼中楼开着就直接插入楼中楼。
+                val attached = runtime.list.addLocalPreviewReply(root, local)
+                // 这一楼如果正好折叠着，刚发的回复会被藏在「共 N 条回复」后面：先展开再闪。
+                runtime.ui.expandReplies(root)
+                val visibleThread = runtime.threadController?.takeIf {
+                    ui.replySheetVisible && ui.replySheetTarget?.rpid == root && it.isActive
+                }
+                if (visibleThread != null) visibleThread.addLocal(local)
+                else if (attached) {
+                    runtime.scope.launch {
+                        try {
+                            runtime.listState.animateScrollToItem(0)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                        }
                         runtime.flashComment(local.rpid)
-                    } else {
-                        runtime.list.reload()
-                        currentCoroutineContext().ensureActive()
-                        if (!runtime.actions.isActive) return@sender false
+                    }
+                } else {
+                    // 根评论已翻页翻出去：退回原来的重载 + 定位。
+                    runtime.list.reload()
+                    runtime.scope.launch {
                         val index = if (result > 0) runtime.list.state.value.items.indexOfFirst { it.rpid == result } else -1
-                        runCatching {
+                        try {
                             if (index >= 0) runtime.listState.animateScrollToItem(index + 1)
                             else runtime.listState.animateScrollToItem(0)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
                         }
-                        currentCoroutineContext().ensureActive()
-                        if (!runtime.actions.isActive) return@sender false
                     }
                 }
-                // 楼中楼展开时也要看到刚发的回复：同一根评论的回复列表重新拉一次。
-                if (root > 0L && ui.replySheetVisible && ui.replySheetTarget?.rpid == root) {
-                    runtime.replies.reload()
-                    currentCoroutineContext().ensureActive()
-                }
-                runtime.context.showToast("回复成功")
-                true
             }
+            runtime.context.showToast("回复成功")
+            true
         }
         page.commentSender = sender
         onDispose { if (page.commentSender === sender) page.commentSender = null }

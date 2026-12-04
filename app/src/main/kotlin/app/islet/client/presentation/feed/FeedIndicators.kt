@@ -15,13 +15,15 @@ import androidx.compose.ui.unit.dp
 internal fun androidx.compose.foundation.layout.BoxScope.FeedIndicators(state: FeedState, statusTop: Dp) {
     // 首页同款下拉指示器：只在真的下拉时出现，不压头像卡片。
     // 圆弧按本页阈值归一化，阈值改大改小都跟着走。
-    HomePullIndicator(
-        fraction = { state.pullFraction },
-        refreshing = { state.refreshing },
-        modifier = Modifier
-            .align(Alignment.TopCenter)
-            .padding(top = statusTop + FeedTopBarHeight + 4.dp),
-    )
+    if (state.refreshing || state.pullFraction > 0.005f) {
+        HomePullIndicator(
+            fraction = { state.pullFraction },
+            refreshing = { state.refreshing },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = statusTop + FeedTopBarHeight + 4.dp),
+        )
+    }
 
     if (state.refreshing && state.items.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

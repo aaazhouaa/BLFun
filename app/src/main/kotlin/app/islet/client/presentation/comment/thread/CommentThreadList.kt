@@ -48,7 +48,7 @@ internal fun CommentThreadList(render: CommentThreadRender) {
             }
         }
         itemsIndexed(allReplies, key = { _, r -> r.rpid }) { _, reply ->
-            CommentThreadReplyCard(reply, content.comment, runtime, transient, callbacks)
+            CommentThreadReplyCard(reply, content.comment, runtime, transient, callbacks, render.listState)
         }
 
         if (loading) {

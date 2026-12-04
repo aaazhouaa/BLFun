@@ -50,7 +50,11 @@ internal class CommentComposerActions(
         page.replyEditing = true
         runCatching { focusRequester.requestFocus() }
     }
-    fun toggleEmojiFromBar() = toggleEmoji()
+    /** 视频页/动态详情的编辑面板：先切表情再按新状态收/弹键盘。 */
+    fun toggleVideoEmoji() {
+        toggleEmoji()
+        if (controller.state.value.showEmoji) keyboard?.hide() else keyboard?.show()
+    }
     fun dismiss() {
         controller.dismiss({
             focusManager.clearFocus()

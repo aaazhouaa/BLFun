@@ -19,13 +19,13 @@ class CommentThreadMergeTest {
         assertEquals(listOf(2L, 55L, 3L), merged.map { it.rpid })
     }
 
-    @Test fun replyToRootStaysAtTheTopOfTheReplyList() {
+    @Test fun replyToRootIsAppendedToTheEnd() {
         val merged = mergeThreadReplies(
             server = listOf(reply(2, 1), reply(3, 1)),
             local = listOf(reply(55, 1)),
             deleted = emptySet(),
         )
-        assertEquals(listOf(55L, 2L, 3L), merged.map { it.rpid })
+        assertEquals(listOf(2L, 3L, 55L), merged.map { it.rpid })
     }
 
     @Test fun multipleLocalRepliesKeepParentOrdering() {
@@ -43,7 +43,7 @@ class CommentThreadMergeTest {
             local = listOf(reply(3, 1), reply(55, 1)),
             deleted = setOf(55L),
         )
-        assertEquals(listOf(3L, 2L), merged.map { it.rpid })
+        assertEquals(listOf(2L, 3L), merged.map { it.rpid })
     }
 
     private fun chained(id: Long, parent: Long, root: Long = 1L) = CommentItem(

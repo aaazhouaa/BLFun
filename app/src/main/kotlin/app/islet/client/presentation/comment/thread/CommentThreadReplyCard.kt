@@ -1,6 +1,7 @@
 package app.islet.client.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -10,6 +11,7 @@ import app.islet.client.core.model.comment.CommentItem
 internal fun CommentThreadReplyCard(
     reply: CommentItem, threadRoot: CommentItem, runtime: CommentPageRuntime,
     transient: CommentThreadPresentationStateHolder, callbacks: ThreadSheetCallbacks,
+    listState: LazyListState,
 ) {
     val page = LocalVideoPageState.current
     val likes = page.dependencies.comments.likes
@@ -22,7 +24,12 @@ internal fun CommentThreadReplyCard(
                     reply = reply,
                     actions = CommentPreviewActions(
                         onOpen = {}, onReplyToReply = {}, onLongPressReply = { _, _, _ -> },
-                        onPreviewLike = {}, onViewDialog = runtime::openDialogue,
+                        onPreviewLike = {}, onViewDialog = { target ->
+                            // 进对话层前记住整楼列表的位置，退回时恢复到点击处。
+                            transient.dialogueReturnIndex = listState.firstVisibleItemIndex
+                            transient.dialogueReturnOffset = listState.firstVisibleItemScrollOffset
+                            runtime.openDialogue(target)
+                        },
                     ),
                 )
             }

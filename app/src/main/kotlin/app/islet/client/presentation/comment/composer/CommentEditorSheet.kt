@@ -50,11 +50,15 @@ internal fun CommentEditorSheet(
     var keyboardHeight by remember { mutableStateOf(260.dp) }
     var retained by remember { mutableStateOf(false) }
     var editorHeight by remember { mutableIntStateOf(0) }
+    // 面板完整打开后保持不动：切换表情/键盘时不再让 IME 进度把整块面板收回去。
+    var heldOpen by remember { mutableStateOf(false) }
     SideEffect {
         if (expanded) retained = true else if (ime <= nav) retained = false
         if (!showEmoji && target > nav + 40.dp) keyboardHeight = target
+        if (expanded && (showEmoji || (target > nav && ime >= target - 1.dp))) heldOpen = true
+        if (!expanded) heldOpen = false
     }
-    val progress = if (showEmoji && expanded) 1f else
+    val progress = if (expanded && heldOpen) 1f else
         ((ime - nav) / (keyboardHeight - nav).coerceAtLeast(1.dp)).coerceIn(0f, 1f)
     Box(modifier.fillMaxWidth()) {
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
@@ -74,7 +78,15 @@ internal fun CommentEditorSheet(
                     .graphicsLayer { translationY = editorHeight * (1f - progress) }
                     .background(Color.White, TopContinuousCornerShape(22.dp))
                     .clickable(interactionSource = null, indication = null) {}
-                    .padding(bottom = if (showEmoji && expanded) nav else maxOf(ime, nav)),
+                    // 展开期间底部占位固定按键盘高度：表情与键盘共用同一块区域，
+                    // 切换时只换内容，面板高度和输入区位置不变。
+                    .padding(
+                        bottom = when {
+                            showEmoji && expanded -> nav
+                            expanded -> maxOf(ime, keyboardHeight)
+                            else -> maxOf(ime, nav)
+                        },
+                    ),
             ) {
                 Column(
                     Modifier.fillMaxWidth().onSizeChanged { editorHeight = it.height }

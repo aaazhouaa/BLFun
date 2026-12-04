@@ -10,6 +10,7 @@ import app.islet.client.core.model.comment.CommentMention
 import app.islet.client.feature.comment.application.CommentListStateHolder
 import app.islet.client.feature.comment.application.localCommentItem
 import app.islet.client.feature.comment.application.CommentActionsStateHolder
+import app.islet.client.feature.comment.application.CommentThreadStateHolder
 import kotlinx.coroutines.*
 
 internal class CommentPageRuntime(
@@ -24,6 +25,10 @@ internal class CommentPageRuntime(
     val scope: CoroutineScope,
     val context: Context,
 ) {
+    var threadController: CommentThreadStateHolder?
+        get() = ui.threadController
+        set(value) { ui.threadController = value }
+
     /** 刚发出的评论/回复先按本地内容显示；刷新后由 API 结果取代。 */
     fun localComment(
         text: String, rpid: Long, root: Long = 0L, parent: Long = 0L,
@@ -61,6 +66,7 @@ internal class CommentPageRuntime(
     }
     fun openReplySheet(target: CommentItem, focusRpid: Long = 0L) {
         if (!actions.isActive) return
+        threadController?.clearLocal()
         ui.replySheetTarget = target
         // 同一条回复可能被重复定位（点整行 / 查看对话），清掉已消费标记才能重新滚动并闪灰。
         ui.consumedFocusKey = ""
@@ -108,13 +114,24 @@ internal fun rememberCommentPageRuntime(request: CommentScreenRequest, listState
     DisposableEffect(list, actions, replies) {
         onDispose { list.close(); replies.close(); actions.close(); scope.cancel() }
     }
-    val menu = remember(actions) {
+    val menu = remember(actions, list, replies, ui) {
         CommentMenuStateHolder(context, scope, actions, request.bvid, reply@ { target ->
             if (!actions.isActive) return@reply
             val root = if (target.root > 0) target.root else target.rpid
             page.replyTarget.set(target.uname, target.mid, root, target.rpid)
             page.requestReplyFocus++
-        }, list::remove)
+        }, { item ->
+            if (item.root > 0L) {
+                list.removePreviewReply(item.root, item.rpid)
+                if (ui.replySheetTarget?.rpid == item.root) {
+                    replies.remove(item.rpid)
+                    ui.threadController?.markDeleted(item.rpid)
+                }
+            } else {
+                list.remove(item.rpid)
+                if (ui.replySheetTarget?.rpid == item.rpid) ui.replySheetVisible = false
+            }
+        })
     }
     return CommentPageRuntime(request, ui, page, list, actions, replies, menu, listState ?: rememberLazyListState(), scope, context)
 }

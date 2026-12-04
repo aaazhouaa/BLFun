@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +45,8 @@ internal fun HomePullRefreshBox(
 ) {
     val density = LocalDensity.current
     val offsetPx = remember { mutableFloatStateOf(0f) }
+    // 只在真的有下拉位移（或刷新中）时组合指示器；derivedStateOf 避免拖动时逐帧重组。
+    val indicatorVisible by remember { derivedStateOf { offsetPx.floatValue > 1f } }
     val latestRefreshing by rememberUpdatedState(refreshing)
     val latestCanScrollBackward by rememberUpdatedState(canScrollBackward)
     val latestOnRefresh by rememberUpdatedState(onRefresh)
@@ -85,13 +88,15 @@ internal fun HomePullRefreshBox(
                 .nestedScroll(session.connection()),
         )
         // 圆弧按本页阈值归一化，阈值改大改小都跟着走。
-        HomePullIndicator(
-            fraction = { offsetPx.floatValue / session.thresholdPx },
-            refreshing = { latestRefreshing },
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = topPadding),
-        )
+        if (latestRefreshing || indicatorVisible) {
+            HomePullIndicator(
+                fraction = { offsetPx.floatValue / session.thresholdPx },
+                refreshing = { latestRefreshing },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = topPadding),
+            )
+        }
     }
 }

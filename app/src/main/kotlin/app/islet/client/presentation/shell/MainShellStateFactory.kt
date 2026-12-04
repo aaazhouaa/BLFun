@@ -48,7 +48,7 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     val appScope = rememberCoroutineScope()
     val unreadMessageCount = rememberMainMessageBadge(AppGraph.session.identity)
     val dynamicSelected =
-        destinations.getOrNull(tabPagerState.settledPage)?.key == "dynamics"
+        ui.dynamicTabRequested && destinations.getOrNull(tabPagerState.settledPage)?.key == "dynamics"
     val unreadDynamicCount = if (AppGraph.settings.dynamicUpdateReminder) {
         rememberDynamicBadge(AppGraph.session.identity, dynamicSelected)
     } else 0
@@ -60,6 +60,7 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     val mainTabRequests = AppGraph.mainTabRequests
     LaunchedEffect(mainTabRequests.pendingHome) {
         if (mainTabRequests.pendingHome) {
+            ui.dynamicTabRequested = false
             tabPagerState.scrollToPage(0)
             ui.homeSection = 0
             mainTabRequests.consumeHome()

@@ -36,6 +36,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -72,6 +74,10 @@ internal class RecommendationDrawerMotion {
 internal fun fullscreenRecommendationInset(width: Dp): Dp = if (width < 530.dp) 16.dp else 38.dp
 
 private const val RecommendationScrimOpacity = 0.62f
+
+/** 旧控件与推荐遮罩共用进度：按叠色后的亮度补偿，交接时中间不会变亮。 */
+internal fun recommendationChromeOpacity(progress: Float): Float =
+    (1f - progress) / (1f - RecommendationScrimOpacity * progress)
 
 @Composable
 internal fun FullscreenRecommendations(
@@ -122,7 +128,13 @@ private fun FullscreenRecommendationDrawer(
                 .clickable(interactionSource = null, indication = null, onClick = close))
             RecommendationRow(
                 related = related, ports = ports,
-                onOpen = { navigation.onRelatedClick(it) },
+                onOpen = { video ->
+                    scope.launch {
+                        motion.settle(false)
+                        showControlsAfterRecommendations(ui, ports.page)
+                    }
+                    navigation.onRelatedClick(video)
+                },
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 34.dp)
                     .graphicsLayer {
                         translationX = (1f - motion.fraction) * size.width
@@ -139,6 +151,26 @@ private fun FullscreenRecommendationDrawer(
                     .padding(bottom = if (maxWidth < 530.dp) 136.dp else 92.dp)
                     .offset(x = 25.dp)
                     .graphicsLayer { alpha = 1f - motion.fraction }
+                    // 推荐入口除了点击，还可以从右向左滑直接拉开抽屉。
+                    .pointerInput(motion) {
+                        val threshold = 20.dp.toPx()
+                        var dragged = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { dragged = 0f },
+                            onDragEnd = { dragged = 0f },
+                            onDragCancel = { dragged = 0f },
+                            onHorizontalDrag = { change, amount ->
+                                change.consume()
+                                if (!motion.active) {
+                                    dragged += amount
+                                    if (dragged <= -threshold) {
+                                        dragged = 0f
+                                        scope.launch { motion.settle(true) }
+                                    }
+                                }
+                            },
+                        )
+                    }
                     .clickable(
                         interactionSource = null, indication = null,
                         enabled = !motion.active, role = Role.Button,
@@ -162,7 +194,7 @@ private fun RecommendationRow(
             contentPadding = PaddingValues(start = fullscreenRecommendationInset(maxWidth)),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(related, key = { it.bvid }) { video ->
+            items(related) { video ->
                 ports.relatedCard(video, Modifier.width(cardWidth)) { onOpen(video) }
             }
         }
