@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.blfun.infra.bili"
+    namespace = "app.islet.client.infra.bili"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

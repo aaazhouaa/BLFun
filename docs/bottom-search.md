@@ -77,10 +77,10 @@ Activity 窗口过渡现在是同一 Activity 内的一层整页 alpha，时间�
 
 ## 涉及文件
 - `TeakUI/src/main/kotlin/com/aritxonly/teak/common/search/TeakSearchTransition.kt`（新增）
-- `app/src/main/kotlin/com/blfun/ui/BottomSearchPage.kt`（新增）
-- `app/src/main/kotlin/com/blfun/App.kt`（入口按钮、动画驱动、返回键、触控拦截）
-- `app/src/main/kotlin/com/blfun/data/SettingsStore.kt`（`bottom_search`，默认 false）
-- `app/src/main/kotlin/com/blfun/ui/SettingsScreen.kt`（开关项）
+- `app/src/main/kotlin/app/islet/client/ui/BottomSearchPage.kt`（新增）
+- `app/src/main/kotlin/app/islet/client/App.kt`（入口按钮、动画驱动、返回键、触控拦截）
+- `app/src/main/kotlin/app/islet/client/data/SettingsStore.kt`（`bottom_search`，默认 false）
+- `app/src/main/kotlin/app/islet/client/ui/SettingsScreen.kt`（开关项）
 
 ## 分层分支接线（2026-11-13）
 

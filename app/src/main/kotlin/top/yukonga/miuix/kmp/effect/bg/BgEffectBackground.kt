@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 package top.yukonga.miuix.kmp.effect.bg
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer

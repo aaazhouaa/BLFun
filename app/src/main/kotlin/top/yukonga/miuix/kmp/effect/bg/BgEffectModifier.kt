@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 package top.yukonga.miuix.kmp.effect.bg
-
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier

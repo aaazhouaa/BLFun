@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 package top.yukonga.miuix.kmp.effect.bg
-
 /**
  * Shared GLSL utility functions used by both OS2 and OS3 background effect shaders.
  *

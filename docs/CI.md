@@ -16,7 +16,7 @@
 | `KEY_ALIAS` | 签名密钥别名（本项目为 `bdfun`） |
 | `KEY_PASSWORD` | 密钥密码 |
 
-macOS 可用 `base64 -i /绝对路径/test-release.jks | pbcopy` 复制 Base64，不要提交密钥或把密码打印到日志。建议使用固定的测试专用签名；如果要覆盖正式安装，必须使用与正式包相同的证书。当前包名仍为 `com.blfun`，versionCode 沿用项目配置，安装时注意覆盖及数据影响。
+macOS 可用 `base64 -i /绝对路径/test-release.jks | pbcopy` 复制 Base64，不要提交密钥或把密码打印到日志。建议使用固定的测试专用签名；如果要覆盖正式安装，必须使用与正式包相同的证书。当前包名仍为 `app.islet.client`，versionCode 沿用项目配置，安装时注意覆盖及数据影响。
 
 3. Environment 的部署分支规则需要允许 PR merge refs (`refs/pull/*/merge`)；最简单是 No restriction。可加 Required reviewers，由维护者审核后放行签名；希望同仓库 PR 全自动则不设置 reviewer。任何能修改同仓库工作流的人都应视为可信，独立签名 job 不能代替仓库写权限控制。
 4. 把工作流提交并推送到 PR 后，从 PR → Checks → Android CI → Details 打开运行，下载 `signed-release-pr-编号-SHA`，解压取得 APK 与 SHA256SUMS。也可以点签名任务 Summary 的下载链接。需要登录 GitHub；保留 14 天。这是 PR 检查附件，不会创建 GitHub Release，也不会向 PR 发评论。
@@ -38,7 +38,7 @@ GitHub 依据：
 
 ## 本次签名参数
 
-使用 `bdfun-release.jks`、alias `bdfun`、包名 `com.blfun`。签名任务仅启用 APK Signature Scheme V2，并关闭 V1/V3/V4。
+使用 `bdfun-release.jks`、alias `bdfun`、包名 `app.islet.client`。签名任务仅启用 APK Signature Scheme V2，并关闭 V1/V3/V4。
 预期证书 SHA-256：`a34f7803b15c3ebba2e6c4c7bc9646ae14bffb15abad4fe58aaf2ca46566e5db`。
 密码只保存到 GitHub Secrets，不写入文档。
 

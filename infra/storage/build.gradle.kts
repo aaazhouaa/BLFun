@@ -1,6 +1,6 @@
 plugins { alias(libs.plugins.androidLibrary) }
 android {
-    namespace = "com.blfun.infra.storage"
+    namespace = "app.islet.client.infra.storage"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

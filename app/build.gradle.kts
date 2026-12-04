@@ -42,7 +42,7 @@ val keystoreProps = Properties().apply {
 
 val releaseStoreFile = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 
-val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.0.8").get()
+val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.1.1").get()
 val versionMatch = Regex("(?:preview-(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)|(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?))").matchEntire(releaseVersion)
     ?: error("版本号必须为 preview-y.z 或 x.y.z，y/z 为 0..99")
 val versionParts = if (releaseVersion.startsWith("preview-")) listOf(0, versionMatch.groupValues[1].toInt(), versionMatch.groupValues[2].toInt())
@@ -50,7 +50,7 @@ val versionParts = if (releaseVersion.startsWith("preview-")) listOf(0, versionM
 val releaseCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
 
 android {
-    namespace = "com.blfun"
+    namespace = "app.islet.client"
     // Compose 1.13 / Miuix 0.9.5 的 AAR 要求至少编译到 API 37.1，主工程对齐上游的 37.2。
     compileSdk {
         version = release(37) {
@@ -63,7 +63,7 @@ android {
         applicationId = pkgOverride ?: "app.islet.client"
         // miuix-blur 鐨?RuntimeShader 璺緞鍩虹嚎
         minSdk = 33
-        testInstrumentationRunner = "com.blfun.PrivateChatLaunchRegression"
+        testInstrumentationRunner = "app.islet.client.PrivateChatLaunchRegression"
         targetSdk = 37
         versionCode = releaseCode
         versionName = releaseVersion

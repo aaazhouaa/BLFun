@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FINGERPRINT = 'a34f7803b15c3ebba2e6c4c7bc9646ae14bffb15abad4fe58aaf2ca46566e5db'
-PACKAGE = 'com.blfun'
+PACKAGE = 'app.islet.client'
 
 
 def run(args, env, **kwargs):

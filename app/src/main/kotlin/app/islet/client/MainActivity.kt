@@ -1,0 +1,151 @@
+package app.islet.client
+import app.islet.client.navigation.createRouteIntent
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
+import app.islet.client.data.SettingsStore
+import kotlinx.coroutines.launch
+
+class MainActivity : BLFunActivity() {
+    private lateinit var settings: SettingsStore
+
+    private lateinit var incomingLinks: app.islet.client.core.application.IncomingVideoLinkStateHolder
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // 只是退到后台不清图片缓存：否则回到前台整屏图片都要重新解码、先白一屏。
+        // 真正内存紧张时才收缩列表缩略图；只有系统明确要回收时才清 Coil 内存缓存。
+        val critical = level >= android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE ||
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+        if (critical) {
+            coil.Coil.imageLoader(this).memoryCache?.clear()
+            app.islet.client.ui.PhotoThumbCache.trim((16 * 1024 * 1024) / 3)
+        } else if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            app.islet.client.ui.PhotoThumbCache.trim(8 * 1024 * 1024)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        applyEdgeToEdge()
+        // 首页再按返回不再 finish：finish 会结束 MainActivity 并连带清掉后台播放/下载和
+        // 全部页面状态（看起来就是“直接杀掉后台”）。这里把整个任务收到后台，行为和按 Home
+        // 一致，进程与后台继续保留。注册得比 Compose 里所有 BackHandler 都早，所以搜索页、
+        // 弹层这些更靠内的返回逻辑仍然优先消费；只有没人处理时才落到这里。
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                moveTaskToBack(true)
+            }
+        })
+        incomingLinks = AppGraph.incomingVideoLinks()
+        settings = AppGraph.settings
+        // 信息流固定请求 120Hz（「信息流帧率」设置项已移除）；静止降帧由「智能刷新率」
+        // 在 Android 15+ 上单独处理，60Hz 设备由系统自行降级。
+        window.attributes = window.attributes.apply {
+            preferredRefreshRate = app.islet.client.core.domain.DEFAULT_FEED_REFRESH_RATE.toFloat()
+        }
+        // 自动 CDN 测速只在用户打开 CDN 选择框时进行（与 PiliPlus 一致），
+        // 冷启动不再静默下载十几个节点的测速样本。
+        if (savedInstanceState == null) checkUpdateOnStartup()
+        handleIntent(intent)
+        setContent {
+            val splashDark = when (settings.darkMode) {
+                1 -> false
+                2 -> true
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            val morphMenu = androidx.compose.runtime.remember {
+                com.aritxonly.teak.common.navigation.TeakMorphMenuController()
+            }
+            // 搜索 / 热门之外、主壳里所有复用视频行的页面也统一接入同一套形变菜单。
+            val videoMorph = app.islet.client.ui.rememberVideoCardMorphMenuHandler(
+                app.islet.client.ui.rememberVideoShareMorphItems(),
+            )
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.aritxonly.teak.common.navigation.LocalTeakMorphMenu provides morphMenu,
+                app.islet.client.ui.LocalVideoCardMorphMenu provides videoMorph,
+            ) {
+            // 图片查看器挂在窗口最外层，才能盖住底栏、顶栏和状态栏（和 Telegram 一致）。
+            app.islet.client.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
+                androidx.compose.foundation.layout.Box {
+                    BLFunApp(settings = settings) {
+                        com.aritxonly.teak.common.navigation.TeakMorphMenuOverlay(morphMenu)
+                    }
+                    app.islet.client.ui.SplashWallpaper(settings.splashWallpaper, dark = splashDark)
+                }
+            }
+            }
+        }
+        installScrollToTopDispatcher()
+    }
+
+    /**
+     * 垫一个透明全屏 ViewGroup 承接 MIUI 的系统回顶：状态栏点击本身进不了应用，
+     * 但 MIUI 会在窗口里找满足条件的可滚动 ViewGroup 调 scroll 方法。
+     */
+    private fun installScrollToTopDispatcher() {
+        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+        if (content.findViewWithTag<android.view.View>("scroll-top-dispatcher") != null) return
+        val dispatcher = ScrollToTopDispatcherGroup(this).apply { tag = "scroll-top-dispatcher" }
+        content.addView(
+            dispatcher,
+            0,
+            android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 只在这次进程的第一次前台读取剪贴板：旋转重建、从视频页返回都不再重复弹跳转。
+        if (!clipboardChecked) {
+            clipboardChecked = true
+            handleClipboard()
+        }
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        val raw = intent?.data?.toString()
+            ?: intent?.getStringExtra(Intent.EXTRA_TEXT)
+            ?: return
+        openLink(raw)
+    }
+
+    private fun handleClipboard() {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        val text = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
+        incomingLinks.clipboard(text)?.let(::openLink)
+    }
+
+    private fun openLink(text: String) {
+        incomingLinks.begin(text)?.let(::openLink)
+    }
+
+    private fun openLink(request: app.islet.client.core.application.PendingVideoLink) {
+        lifecycleScope.launch {
+            val route = incomingLinks.resolve(request) ?: return@launch
+            startActivity(createRouteIntent(this@MainActivity, route))
+        }
+    }
+
+    override fun onDestroy() {
+        if (::incomingLinks.isInitialized) incomingLinks.close()
+        super.onDestroy()
+    }
+
+    private companion object {
+        /** 进程级：Activity 旋转重建不重复读剪贴板；进程重启后重新检查一次。 */
+        var clipboardChecked = false
+    }
+}

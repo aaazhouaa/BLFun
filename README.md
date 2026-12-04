@@ -79,7 +79,7 @@ sdk.dir=/path/to/Android/Sdk
 ## 项目结构
 
 ```text
-app/              主应用（包名 com.blfun）
+app/              主应用（包名 app.islet.client）
 TeakUI/           Compose 页面效果组件库
 danmaku-engine/   基于 BiliPai / bytedance DanmakuRenderEngine 的弹幕渲染模块
 ```

@@ -14,7 +14,7 @@ python3 tools/build-official-release.py
 python3 tools/build-official-release.py --keystore /仓库外/bdfun-release.jks --version preview-6.0
 ```
 
-不传 `--version` 时沿用工程默认版本（当前为 `preview-6.0` / `versionCode 600`）。脚本固定包名 `com.blfun`；构建前导出公开证书检查官方 SHA-256，构建后用 `apksigner` 检查 V2、证书指纹，以及 APK 实际包名，拒绝其他签名方案。官方证书指纹：
+不传 `--version` 时沿用工程默认版本（当前为 `preview-6.0` / `versionCode 600`）。脚本固定包名 `app.islet.client`；构建前导出公开证书检查官方 SHA-256，构建后用 `apksigner` 检查 V2、证书指纹，以及 APK 实际包名，拒绝其他签名方案。官方证书指纹：
 
 ```text
 a34f7803b15c3ebba2e6c4c7bc9646ae14bffb15abad4fe58aaf2ca46566e5db

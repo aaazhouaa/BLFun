@@ -163,11 +163,11 @@
       "semantic": "合集标题图标",
       "group": "合集 / 详情统计",
       "sources": [
-        "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt"
+        "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt"
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 42,
           "snippet": "imageVector = MiuixIcons.Playlist,",
           "kind": "定义 / 绘制",
@@ -187,7 +187,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+            "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt",
             "line": 42,
             "snippet": "imageVector = MiuixIcons.Playlist,",
             "kind": "定义 / 绘制",
@@ -203,11 +203,11 @@
       "semantic": "合集 · 回到顶部",
       "group": "合集 / 详情统计",
       "sources": [
-        "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt"
+        "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt"
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 76,
           "snippet": "private fun CollectionTopButton(onClick: () -> Unit) {",
           "kind": "定义 / 绘制",
@@ -227,7 +227,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+            "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt",
             "line": 76,
             "snippet": "private fun CollectionTopButton(onClick: () -> Unit) {",
             "kind": "定义 / 绘制",
@@ -243,11 +243,11 @@
       "semantic": "合集 · 回到底部",
       "group": "合集 / 详情统计",
       "sources": [
-        "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt"
+        "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt"
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 125,
           "snippet": "private fun CollectionBottomButton(onClick: () -> Unit) {",
           "kind": "定义 / 绘制",
@@ -267,7 +267,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+            "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt",
             "line": 125,
             "snippet": "private fun CollectionBottomButton(onClick: () -> Unit) {",
             "kind": "定义 / 绘制",
@@ -283,11 +283,11 @@
       "semantic": "合集 · 定位当前播放",
       "group": "合集 / 详情统计",
       "sources": [
-        "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt"
+        "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt"
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+          "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt",
           "line": 173,
           "snippet": "private fun CollectionCurrentButton(onClick: () -> Unit) {",
           "kind": "定义 / 绘制",
@@ -307,7 +307,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoCollectionHeader.kt",
+            "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoCollectionHeader.kt",
             "line": 173,
             "snippet": "private fun CollectionCurrentButton(onClick: () -> Unit) {",
             "kind": "定义 / 绘制",
@@ -323,11 +323,11 @@
       "semantic": "合集 / 简介 · 展开收起",
       "group": "合集 / 详情统计",
       "sources": [
-        "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoDescription.kt"
+        "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoDescription.kt"
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoDescription.kt",
+          "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoDescription.kt",
           "line": 81,
           "snippet": "fun ExpandChevron(expanded: Boolean) {",
           "kind": "定义 / 绘制",
@@ -347,7 +347,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoDescription.kt",
+            "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoDescription.kt",
             "line": 81,
             "snippet": "fun ExpandChevron(expanded: Boolean) {",
             "kind": "定义 / 绘制",
@@ -363,11 +363,11 @@
       "semantic": "视频详情 · 播放量",
       "group": "合集 / 详情统计",
       "sources": [
-        "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt"
+        "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoActionStats.kt"
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt",
+          "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoActionStats.kt",
           "line": 53,
           "snippet": "internal fun MiniStat(text: String, playIcon: Boolean) {",
           "kind": "定义 / 绘制",
@@ -387,7 +387,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt",
+            "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoActionStats.kt",
             "line": 53,
             "snippet": "internal fun MiniStat(text: String, playIcon: Boolean) {",
             "kind": "定义 / 绘制",
@@ -403,11 +403,11 @@
       "semantic": "视频详情 · 弹幕数",
       "group": "合集 / 详情统计",
       "sources": [
-        "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt"
+        "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoActionStats.kt"
       ],
       "locations": [
         {
-          "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt",
+          "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoActionStats.kt",
           "line": 66,
           "snippet": "drawRoundRect(",
           "kind": "定义 / 绘制",
@@ -427,7 +427,7 @@
         "revision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
         "locations": [
           {
-            "path": "feature/video/src/main/kotlin/com/blfun/feature/video/presentation/metadata/VideoActionStats.kt",
+            "path": "feature/video/src/main/kotlin/app/islet/client/feature/video/presentation/metadata/VideoActionStats.kt",
             "line": 66,
             "snippet": "drawRoundRect(",
             "kind": "定义 / 绘制",

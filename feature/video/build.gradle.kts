@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 android {
-    namespace = "com.blfun.feature.video"
+    namespace = "app.islet.client.feature.video"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

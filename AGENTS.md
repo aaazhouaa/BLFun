@@ -17,7 +17,7 @@
 ## 1. 项目是什么
 
 - **BLFun**：第三方哔哩哔哩 Android 客户端（非官方，仅学习研究）。
-- **包名**：`app.islet.client`（debug 构建会自动加 `.debug` 后缀，即 `app.islet.client.debug`，两者可共存）。代码 namespace 是 `com.blfun`。
+- **包名**：`app.islet.client`（debug 构建会自动加 `.debug` 后缀，即 `app.islet.client.debug`，两者可共存）。全部一方模块（`app`、`feature:*`、`core:*`、`infra:*`）的 Android namespace 与 Kotlin 根包均已统一到 `app.islet.client.*`；`TeakUI`、`danmaku-engine` 的第三方包名不变。
 - **技术栈**：Kotlin 2.4.21 + Jetpack Compose 1.13.0-rc01 + Miuix 0.9.5-rc01（HyperOS 风格组件库）+ OkHttp + Media3/ExoPlayer + Coil。
 - **系统要求**：`minSdk 33` / `compileSdk 37` / JDK 21。
 - **界面语言**：简体中文，文案直接写在 Kotlin 里（**历史现状，暂不引入 `strings.xml`**，见 §5）。
@@ -52,10 +52,10 @@ gradlew.bat :danmaku-engine:test
 
 | 位置 | 内容 | 状态 |
 |---|---|---|
-| `app/src/main/kotlin/com/blfun/*.kt` | 25 个 Activity + `BLFunApp`(39 行) + `AppGraph`(104 行) + 导航/深链入口 | 生命周期、旋转、画中画、媒体键、下载、一镜到底退出 |
-| `.../blfun/presentation/` | 487 文件 / 38,900 行，23 个子域 | 新的展示落点，**新页面写这里** |
+| `app/src/main/kotlin/app/islet/client/*.kt` | 25 个 Activity + `BLFunApp`(39 行) + `AppGraph`(104 行) + 导航/深链入口 | 生命周期、旋转、画中画、媒体键、下载、一镜到底退出 |
+| `.../client/presentation/` | 487 文件 / 38,900 行，23 个子域 | 新的展示落点，**新页面写这里** |
 | `.../blfun/feature/` | 65 文件 / 6,218 行，15 个业务 | 已按四层组织但**尚未物理成模块**，待搬进 `feature:*` |
-| `.../blfun/ui/` | 93 文件 / 8,309 行（`ui/*.kt` 51 个 + 子目录 42 个） | 旧代码，只出不进 |
+| `.../client/ui/` | 93 文件 / 8,309 行（`ui/*.kt` 51 个 + 子目录 42 个） | 旧代码，只出不进 |
 | `.../blfun/data/` | 15 文件 / 787 行 | `BiliApi`/`SettingsStore` 已成 25/45 行转发壳，实现在 `:infra:*` |
 | `.../blfun/di/AppContainer.kt` | 6 文件 / 594 行 | 进程依赖创建与初始化，`AppGraph` 委托给它 |
 | `.../blfun/playback/`、`.../cast/` | 20 + 2 文件 | 原生装配、DLNA 投屏 |
@@ -282,3 +282,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-02 | 「全屏显示互动按钮」默认改为关闭（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-02 | 下拉小电视显隐跟随阈值 + 「上次浏览到这里」12.5sp 加粗斜体、上下间距加大 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-02 | 全屏快捷操作顺序（小窗/听视频/稍后再看/投屏）+ 缩小不暂停 + 取消收藏弹出列表 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-04 | 全部一方模块包名/namespace 收敛到 `app.islet.client.*`，源码目录同步移动 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

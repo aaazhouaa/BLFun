@@ -4,6 +4,16 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-04 全部一方模块包名/namespace 与源码目录收敛到 app.islet.client
+
+- **app 模块**：`namespace` 从 `com.blfun` 改为 `app.islet.client`；827 个 Kotlin 文件改为 `app.islet.client.*`，import 与全限定引用同步更新。Manifest 的相对组件名（`.MainActivity`、`.ui.BackgroundPlaybackService` 等）随 namespace 与根包一起解析到新类。
+- **core / infra / feature:home**：582 个 Kotlin 文件的包声明与 4 个 Android namespace 改为 `app.islet.client.*`；`app`、`feature/video` 对这些模块的引用同步更新。
+- **feature/video**：170 个 Kotlin 文件改为 `app.islet.client.feature.video.presentation`（147）/ `.application`（23）；模块 `namespace` 同步为 `app.islet.client.feature.video`。
+- **源码目录**：app、feature:home、feature:video、core:*、infra:* 共 23 个源码根目录从 `src/*/kotlin/com/blfun` 移到 `src/*/kotlin/app/islet/client`。
+- **工具同步**：`tools/check-layering.py` 的 `APP_PACKAGE` 指向新目录，规则同时识别 `com.blfun.*` 与 `app.islet.client.*`；`tools/kotlin-audit` 包名改为 `app.islet.client.tools`；`tools/build-official-release.py` 的 `PACKAGE` 改为 `app.islet.client`；`testInstrumentationRunner` 改为 `app.islet.client.PrivateChatLaunchRegression`；intent extra/action 字符串键也改为 `app.islet.client.*`。
+- **保留不动**：`TeakUI`（`com.aritxonly.teak.*`）、`danmaku-engine`（`com.bytedance.*` / `com.android.purebilibili.*`）和 7 个 `top.yukonga.miuix.kmp.effect.bg` 第三方文件。
+- 验证：`:feature:video:testDebugUnitTest` 19 个测试类 137 个用例全部通过；`:app:compileDebugKotlin`、`:app:compileDebugUnitTestKotlin` 编译成功；`tools/test_layering.py` 23 项通过；`check-layering.py` 仅剩 4 处改动前已有的违规；未做装机冒烟。
+
 ## 2026-12-02 下拉小电视显隐跟随阈值 + 「上次浏览到这里」样式调整
 
 - **下拉小电视（小电视 GIF 指示器）显隐改为按进度归一化**：

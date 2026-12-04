@@ -1,6 +1,6 @@
 plugins { alias(libs.plugins.androidLibrary) }
 android {
-    namespace = "com.blfun.infra.playback"
+    namespace = "app.islet.client.infra.playback"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

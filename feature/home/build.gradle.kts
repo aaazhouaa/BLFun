@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 android {
-    namespace = "com.blfun.feature.home"
+    namespace = "app.islet.client.feature.home"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
