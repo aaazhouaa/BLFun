@@ -212,7 +212,6 @@ private fun SeasonVideoHeader(season: SubscribedSeason, onBack: () -> Unit) {
                 top = TeakChromeDefaults.TopOverlayHeight + rememberStatusBarTop(),
                 bottom = 6.dp,
             ),
-        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(
@@ -222,12 +221,15 @@ private fun SeasonVideoHeader(season: SubscribedSeason, onBack: () -> Unit) {
             AppGlyph(MiuixIcons.ChevronBackward, MiuixTheme.colorScheme.primary, size = 18.dp)
         }
         Column(Modifier.weight(1f)) {
-            Text(
-                season.title,
-                color = MiuixTheme.colorScheme.onBackground,
-                fontSize = 15.sp,
-                maxLines = 1,
-            )
+            // 标题行与返回图标同为 32dp 高并垂直居中，避免整列居中时标题被副标题顶得偏上。
+            Box(Modifier.height(32.dp), contentAlignment = Alignment.CenterStart) {
+                Text(
+                    season.title,
+                    color = MiuixTheme.colorScheme.onBackground,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                )
+            }
             Text(
                 "${season.count} 个视频 · ${season.upperName}",
                 color = MiuixTheme.colorScheme.onBackgroundVariant,
