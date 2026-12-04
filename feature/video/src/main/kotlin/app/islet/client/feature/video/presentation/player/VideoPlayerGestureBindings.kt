@@ -83,11 +83,17 @@ private class VideoPlayerGestureBindings(
         touch()
     }
 
+    // 一次连击里的基准位置：只在连击第一下（count == 2）时记一次，后面每下都从同一基准
+    // 累加 10 秒，否则每次 seek 后 position 都会变，越点跳得越远，像“无限快进”。
+    private var tapSeekBaseMs = -1L
+
     private fun seekByTapBurst(zone: PlayerTapZone, count: Int) {
         val snapshot = playback.refresh()
         if (snapshot.durationMs <= 0L) return
+        val base = if (count <= 2) snapshot.positionMs.also { tapSeekBaseMs = it } else tapSeekBaseMs
         val forward = zone.seeksForward()
-        playback.seekTo(tapSeekTargetMs(snapshot.positionMs, snapshot.durationMs, forward, count))
+        // tapSeekTargetMs 内部会把目标夹在 0..时长，所以最多到片头/片尾。
+        playback.seekTo(tapSeekTargetMs(base, snapshot.durationMs, forward, count))
         ui.tapSeekTip.value = TapSeekTip(
             forward = forward,
             seconds = (TAP_SEEK_STEP_MS * (count - 1) / 1000L).toInt(),
