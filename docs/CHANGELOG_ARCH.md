@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-04 下拉刷新图标提前淡入
+
+- `pullRefreshReveal(fraction)`（`feature/home/.../PullRefresh.kt`）的淡入起点提前到 10%：曲线为 `(fraction - 0.1) / 0.9`。
+- 背景：首页（推荐）阈值只有 50dp，原 55% 起点意味着手指下拉约 46dp（阈值 50dp × 55% ÷ 0.6 阻尼）才刚出现，且此刻 alpha 接近 0，观感是「拉到位了图标才冒出来」。
+- 影响范围：推荐 / 直播 / 番剧 / 影视 / 热门 / 动态 / 消息共用的同一份曲线；各页仍按自身阈值归一化，阈值联动不变（过阈值仍全显）。
+- 验证：静态自查；未做构建与装机验证。
+
 ## 2026-12-04 全部一方模块包名/namespace 与源码目录收敛到 app.islet.client
 
 - **app 模块**：`namespace` 从 `com.blfun` 改为 `app.islet.client`；827 个 Kotlin 文件改为 `app.islet.client.*`，import 与全限定引用同步更新。Manifest 的相对组件名（`.MainActivity`、`.ui.BackgroundPlaybackService` 等）随 namespace 与根包一起解析到新类。

@@ -282,4 +282,5 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-02 | 「全屏显示互动按钮」默认改为关闭（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-02 | 下拉小电视显隐跟随阈值 + 「上次浏览到这里」12.5sp 加粗斜体、上下间距加大 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-02 | 全屏快捷操作顺序（小窗/听视频/稍后再看/投屏）+ 缩小不暂停 + 取消收藏弹出列表 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-04 | 下拉刷新图标淡入起点 55% → 10%（首页阈值 50dp 下出现过晚） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-04 | 全部一方模块包名/namespace 收敛到 `app.islet.client.*`，源码目录同步移动 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
