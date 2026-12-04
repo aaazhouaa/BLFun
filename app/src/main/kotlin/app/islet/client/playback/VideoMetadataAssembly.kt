@@ -1,6 +1,7 @@
 package app.islet.client.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
@@ -11,6 +12,7 @@ import app.islet.client.feature.video.presentation.VideoActionIcons
 import app.islet.client.feature.video.presentation.VideoDescriptionLinks
 import app.islet.client.feature.video.presentation.VideoMetadataAppearance
 import app.islet.client.feature.video.presentation.VideoMetadataSlots
+import kotlinx.coroutines.launch
 
 internal class VideoMetadataAssembly(val appearance: VideoMetadataAppearance, val slots: VideoMetadataSlots)
 
@@ -44,10 +46,11 @@ internal fun rememberVideoMetadataAssembly(): VideoMetadataAssembly {
             links = { text, linkColor ->
                 val titles = rememberBiliLinkTitles(text)
                 val linkContext = LocalContext.current
+                val linkScope = rememberCoroutineScope()
                 VideoDescriptionLinks(titles) { segment ->
                     linkifyText(segment, linkColor, titles,
                         onOpenVideo = { navigateToVideoByBvid(linkContext, it) },
-                        onOpen = { app.islet.client.openBiliOrExternal(linkContext, it) })
+                        onOpen = { url -> linkScope.launch { app.islet.client.openBiliOrExternal(linkContext, url) } })
                 }
             },
             copyDescription = { text ->

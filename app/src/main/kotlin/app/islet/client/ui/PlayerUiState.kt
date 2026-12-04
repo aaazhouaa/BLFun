@@ -113,7 +113,6 @@ internal class VideoPagePresentationState(
                 danmakuProgressMs = value,
             ),
         ) }
-    override var danmakuInputClosing by mutableStateOf(false)
     override var replyEditing: Boolean
         get() = snapshot.replyEditing
         set(value) = update { it.copy(

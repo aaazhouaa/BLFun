@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.text.InlineTextContent
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import app.islet.client.core.application.*
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifier: Modifier = Modifier,
@@ -17,6 +18,7 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
     // 动态和独立评论页也会直接渲染正文，不应依赖先打开播放器或表情面板。
     androidx.compose.runtime.LaunchedEffect(dependencies.emotes) { dependencies.emotes.ensure() }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val linkColor = MiuixTheme.colorScheme.primary
     val text = content.text
     val videoTokens = remember(text) { videoTextTokens(text) }
@@ -40,7 +42,10 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
     }
     val inline = remember(map, text, style.fontSize) { mutableMapOf<String, InlineTextContent>() }
     val runtime = RichTextRenderContext(content, style, decorations,
-        RichTextActions({ dependencies.openVideo(context, it) }, { app.islet.client.openBiliOrExternal(context, it) }, onMentionClick, onSeek),
+        RichTextActions(
+            { dependencies.openVideo(context, it) },
+            { url -> scope.launch { app.islet.client.openBiliOrExternal(context, url) } },
+            onMentionClick, onSeek),
         linkColor, biliTitles, analysis)
     val annotated = remember(map, sizes, text, content.prefix, style.prefixColor, style.prefixWeight,
         decorations.prefixBadge != null, decorations.prefixColon, decorations.onPrefixClick != null, style.fontSize, decorations.trailingContent != null,

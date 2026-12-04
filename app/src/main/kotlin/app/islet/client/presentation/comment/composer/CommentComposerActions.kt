@@ -42,8 +42,12 @@ internal class CommentComposerActions(
         controller.setEditing(true); page.replyEditing = true
     }
     fun openEditor() {
-        focusReply()
+        // 先展开面板再去要焦点：输入框可能还没组合，requestFocus 会失败，
+        // 失败时走页面那条 60ms 后重试的请求，避免「面板出来了但键盘不弹」。
+        controller.setEditing(true); page.replyEditing = true
+        val focused = runCatching { focusRequester.requestFocus() }.isSuccess
         keyboard?.show()
+        if (!focused) page.requestReplyFocus++
     }
     fun toggleEmoji() {
         controller.toggleEmoji()

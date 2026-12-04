@@ -58,10 +58,20 @@ class RichTextPolicyTest {
     @Test fun urlWinsOverEmotesAndMentionsAndOnlyItsTrailingPunctuationIsExcluded() {
         val text = "https://example.test/@小明[doge]，"
         val plan = analyzeRichText(text, mapOf("doge" to "image"), mapOf("小明" to 9), true)
-        assertEquals(1, plan.hits.size)
-        assertEquals("https://example.test/@小明[doge", plan.hits.single().linkUrl)
-        assertEquals(plan.hits.single().linkUrl!!.length, plan.hits.single().end)
+        // 中文和全角标点不再被吞进链接：链接到 `/` 为止，后面的提及与表情各自成段。
+        assertEquals(3, plan.hits.size)
+        assertEquals("https://example.test/", plan.hits.first().linkUrl)
+        assertEquals(plan.hits.first().linkUrl!!.length, plan.hits.first().end)
+        assertEquals("小明", plan.hits[1].mentionName)
+        assertEquals("doge", plan.hits.last().emoteToken)
         assertTrue(plan.hasEmote); assertTrue(plan.hasMention)
+    }
+
+    @Test fun urlsStopAtNonAsciiTextRightAfterThem() {
+        val url = "https://b23.tv/LS8VQc7"
+        val plan = analyzeRichText("看这个 ${url}这是说明", emptyMap(), emptyMap(), false)
+        assertEquals(url, plan.hits.single().linkUrl)
+        assertEquals(4 + url.length, plan.hits.single().end)
     }
     @Test fun emotesWinOverContainedMentionsAndTokenKeysWinOverBracketedKeys() {
         val plan = analyzeRichText("[@甲]", mapOf("@甲" to "first", "[@甲]" to "second"), mapOf("甲" to 1), true)

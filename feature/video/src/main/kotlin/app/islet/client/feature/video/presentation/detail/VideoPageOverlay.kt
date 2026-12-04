@@ -125,12 +125,12 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityInputLayer(
     val playerTopInset = layout.playerTopInset
     val fs = pageFullscreen
     var danmakuInputOpen by ui.danmakuInputOpen
-    // 发弹幕输入
-    if (danmakuInputOpen && !fs) {
-        // 与评论编辑面板一致的遮罩：点空白关闭弹幕输入。
-        // 面板开始收起后遮罩跟着淡出，两者同一时长，面板滑完才一起卸载。
-        CommentEditorScrim(danmakuInputOpen && !host.danmakuInputClosing) { VideoPageBus.danmakuInputClose++ }
+    // 发弹幕输入：面板与评论编辑面板一样常驻挂载，开关只切展开态，
+    // 点击那一下不再首次构建整块面板；遮罩自己按 IME 进度淡出。
+    if (!fs) {
+        CommentEditorScrim(danmakuInputOpen) { VideoPageBus.danmakuInputClose++ }
         slots.inputBar(
+            danmakuInputOpen,
             { danmakuInputOpen = false },
             Modifier
                 .align(if (splitPanes) Alignment.BottomStart else Alignment.BottomCenter)

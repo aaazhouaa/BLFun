@@ -21,6 +21,8 @@ class DanmakuInputStateHolder {
     fun edit(text: String) { if (!closed) mutable.update { it.copy(text = text) } }
     fun append(text: String) = edit(state.value.text + text)
     fun close() { closed = true; pending = null }
+    /** 面板常驻组合后不会随每次打开重建，重新打开时由调用方清空上一次的草稿与发送状态。 */
+    fun reset() { closed = false; pending = null; mutable.value = DanmakuInputState() }
     fun beginSend(sender: (suspend (String, Int, Int, Int) -> Boolean)?): PendingDanmakuInputSend? {
         val value = state.value.text.trim()
         if (closed || value.isEmpty() || state.value.sending) return null

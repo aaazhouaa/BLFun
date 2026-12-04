@@ -273,13 +273,14 @@ private class DescriptionMeasure(
 /** 命中链接时把点击留给 Text 的 LinkAnnotation，否则由简介自己处理展开/收起。 */
 private fun hitsLink(position: Offset, text: AnnotatedString, layout: TextLayoutResult?): Boolean {
     if (layout == null || text.isEmpty()) return false
-    // 按字符实际绘制矩形判断：只看字符偏移会把行尾空白也算到最后一个字符上，
-    // 点击那里会被误判成链接，表现成展开后点不回折叠态。
-    return text.getLinkAnnotations(0, text.length).any { range ->
-        (range.start until range.end.coerceAtMost(text.length)).any { offset ->
-            layout.getBoundingBox(offset).contains(position)
-        }
-    }
+    // 和 Text 内部判定点击链接的方式保持一致：先把触点换成字符偏移再看该字符
+    // 是否在某个 LinkAnnotation 里。逐字符 bounding box 判断会在字符边界处
+    // 得出与 Text 不同的结果，表现为链接前半段点击没有反应。
+    val offset = layout.getOffsetForPosition(position)
+    if (offset !in 0 until text.length) return false
+    // 行尾空白不让位：那里点击应该收回简介，不是打开链接。
+    if (!layout.getBoundingBox(offset).contains(position)) return false
+    return text.getLinkAnnotations(offset, offset + 1).isNotEmpty()
 }
 
 /** 和简介一样的展开箭头：展开/收回都旋转，带补间动画。 */

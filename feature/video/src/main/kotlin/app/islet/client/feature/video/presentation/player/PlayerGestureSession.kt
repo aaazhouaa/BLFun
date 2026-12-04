@@ -26,6 +26,9 @@ internal fun playerTapZone(x: Float, width: Float): PlayerTapZone = when {
 
 internal const val TAP_SEEK_STEP_MS = 10_000L
 
+/** 到达片尾后多久内仍认为位置停在片尾：播放器在结束瞬间会把 position 读回 0。 */
+internal const val TAP_SEEK_END_GRACE_MS = 1_500L
+
 internal fun PlayerTapZone.seeksForward(): Boolean = this == PlayerTapZone.Right
 
 /** [taps] 是这一串连击里的总点击次数，第一次双击对应 10 秒，之后每多一次再加 10 秒。 */
@@ -33,6 +36,24 @@ internal fun tapSeekTargetMs(positionMs: Long, durationMs: Long, forward: Boolea
     val delta = TAP_SEEK_STEP_MS * (taps - 1).coerceAtLeast(1)
     val target = if (forward) positionMs + delta else positionMs - delta
     return target.coerceIn(0L, durationMs.coerceAtLeast(0L))
+}
+
+/**
+ * 连击快进的起点。
+ *
+ * 播到片尾后播放器会把 position 读回 0，这时再双击快进就会从片头重新累加，
+ * 看起来像「快进到结尾后进度倒回去了」。所以上一串连击刚推到片尾的一小段时间内，
+ * 位置即使读回 0 也仍然从片尾起算。
+ */
+internal fun tapSeekStartMs(
+    positionMs: Long, durationMs: Long, ended: Boolean,
+    lastTargetMs: Long, nowMs: Long, lastReachedEndAtMs: Long,
+): Long {
+    if (durationMs <= 0L) return 0L
+    if (ended || positionMs >= durationMs) return durationMs
+    val justReachedEnd = lastReachedEndAtMs > 0L &&
+        nowMs - lastReachedEndAtMs in 0..TAP_SEEK_END_GRACE_MS
+    return if (justReachedEnd && positionMs < lastTargetMs) durationMs else positionMs
 }
 
 internal class PlayerGestureSession(

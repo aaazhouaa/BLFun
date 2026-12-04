@@ -155,4 +155,31 @@ class PlayerGestureSessionTest {
         assertEquals(0L, tapSeekTargetMs(5_000L, 60_000L, false, 2))
         assertEquals(60_000L, tapSeekTargetMs(55_000L, 60_000L, true, 2))
     }
+
+    @Test fun tapSeekStartsFromEndingWhenPositionReadsBackZero() {
+        // 刚快进到片尾，播放器把 position 读回 0：下一串连击仍然从片尾算，不能回到片头。
+        assertEquals(
+            60_000L,
+            tapSeekStartMs(0L, 60_000L, ended = false, lastTargetMs = 60_000L,
+                nowMs = 10_500L, lastReachedEndAtMs = 10_000L),
+        )
+        // 播完（ended）和位置就是片尾时也一样。
+        assertEquals(60_000L, tapSeekStartMs(59_000L, 60_000L, true, 0L, 10_000L, 0L))
+        assertEquals(60_000L, tapSeekStartMs(60_000L, 60_000L, false, 0L, 10_000L, 0L))
+    }
+
+    @Test fun tapSeekUsesPlaybackPositionOutsideTheEndingGrace() {
+        // 片尾之后过了宽限期（用户可能自己拖回中间）：按真实位置算。
+        assertEquals(
+            20_000L,
+            tapSeekStartMs(20_000L, 60_000L, ended = false, lastTargetMs = 60_000L,
+                nowMs = 12_000L, lastReachedEndAtMs = 10_000L),
+        )
+        // 从没到过片尾：正常累加。
+        assertEquals(
+            30_000L,
+            tapSeekStartMs(30_000L, 60_000L, ended = false, lastTargetMs = 20_000L,
+                nowMs = 10_200L, lastReachedEndAtMs = 0L),
+        )
+    }
 }

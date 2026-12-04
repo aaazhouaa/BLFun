@@ -67,6 +67,9 @@ object AppGraph {
     internal val loginStatus get() = checkNotNull(container) { "AppGraph 尚未初始化" }.loginStatus
     internal fun incomingVideoLinks() = app.islet.client.core.application.IncomingVideoLinkStateHolder(
         checkNotNull(container) { "AppGraph 尚未初始化" }.videoLinkResolver)
+    /** 正文链接点击：av 号与 b23.tv 短链需要一次网络交换才能换成 BV。 */
+    internal suspend fun resolveVideoLink(text: String): app.islet.client.core.domain.VideoLinkResolution =
+        checkNotNull(container) { "AppGraph 尚未初始化" }.videoLinkResolver.resolve(text)
     internal fun createQrLogin() = checkNotNull(container) { "AppGraph 尚未初始化" }.createQrLogin()
     internal fun createPasswordLogin() = checkNotNull(container) { "AppGraph 尚未初始化" }.createPasswordLogin()
     internal fun createSmsLogin() = checkNotNull(container) { "AppGraph 尚未初始化" }.createSmsLogin()

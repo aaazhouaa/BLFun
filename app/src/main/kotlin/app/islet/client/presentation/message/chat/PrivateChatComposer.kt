@@ -48,7 +48,9 @@ internal fun PrivateChatComposer(content: PrivateChatComposerContent, actions: P
     } else {
         0f
     }
-    val animatedBottom = if (imeDp > navDp) imeDp else navDp + raiseDp
+    // 键盘收起时 IME 高度会一路降到导航栏高度，阈值必须带上抬高量：
+    // 否则一到 navDp 就翻到 navDp + raiseDp，输入框会向上跳一下。
+    val animatedBottom = maxOf(imeDp, navDp + raiseDp)
 
 
     Box(Modifier.fillMaxWidth()) {

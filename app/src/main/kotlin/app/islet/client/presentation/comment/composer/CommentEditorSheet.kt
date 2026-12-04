@@ -42,6 +42,8 @@ internal fun CommentEditorSheet(
     toolbar: @Composable () -> Unit,
     emojiPanel: @Composable (Dp) -> Unit,
     status: @Composable () -> Unit,
+    /** 收起态的固定触发器条；没有收起态内容的调用方（常驻组合的面板）传 false 免得留下空条。 */
+    bottomChrome: Boolean = true,
 ) {
     val density = LocalDensity.current
     val ime = with(density) { WindowInsets.ime.getBottom(density).toDp() }
@@ -53,7 +55,10 @@ internal fun CommentEditorSheet(
     var editorHeight by remember { mutableIntStateOf(0) }
     SideEffect {
         if (expanded) retained = true else if (ime <= nav) retained = false
-        if (!expanded || showEmoji) hadDockedIme = false else if (ime > nav) hadDockedIme = true
+        // 收起动画没播完就重新打开时，ime 还很高但 target 已是收起态；
+        // 两个都过了导航栏才算「本次真的弹出过键盘」，否则面板展开一帧就被推下去。
+        if (!expanded || showEmoji) hadDockedIme = false
+        else if (ime > nav && target > nav) hadDockedIme = true
         if (!showEmoji && target > nav + 40.dp) keyboardHeight = target
     }
     // 展开不主动位移：面板按 IME inset 贴在键盘上方，跟着键盘一起升起；
@@ -62,15 +67,17 @@ internal fun CommentEditorSheet(
         ((ime - nav) / (keyboardHeight - nav).coerceAtLeast(1.dp)).coerceIn(0f, 1f)
     val closing = !expanded || (!showEmoji && hadDockedIme && target <= nav)
     Box(modifier.fillMaxWidth()) {
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-            TeakComposerBackground()
-            Row(
-                Modifier.fillMaxWidth().padding(bottom = nav + bottomRaise, start = 12.dp, end = 12.dp, top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.weight(1f)) { trigger() }
-                Spacer(Modifier.width(8.dp))
-                collapsedAction()
+        if (bottomChrome) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                TeakComposerBackground()
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = nav + bottomRaise, start = 12.dp, end = 12.dp, top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f)) { trigger() }
+                    Spacer(Modifier.width(8.dp))
+                    collapsedAction()
+                }
             }
         }
         if (expanded || (retained && ime > nav)) {

@@ -3,6 +3,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -37,6 +38,9 @@ internal fun CommentPreviewDialogLink(reply: CommentItem, actions: CommentPrevie
             // 高度锁在点赞图标的 16dp：文字行高一旦走 Material 默认的 24sp，
             // footer 就会被这条链接撑高，同一楼里带链接和不带链接的回复下间距不一致。
             .height(16.dp)
+            // 整体下移用 offset 而不是 padding：padding 会把行高从 16dp 撑到 19dp，
+            // 正好破坏上面锁住的对齐关系。
+            .offset(y = 3.dp)
             .clip(RoundedCornerShape(8.dp))
             .clickable(interactionSource = null, indication = null) { onClick(reply) },
         verticalAlignment = Alignment.CenterVertically,

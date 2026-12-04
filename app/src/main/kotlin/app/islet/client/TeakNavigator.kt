@@ -150,8 +150,9 @@ fun navigateToLiveRoom(context: Context, roomId: Long = 0L) {
  * 正文里点击链接的统一入口：站内链接走 App 内跳转，站外链接用外部浏览器打开。
  *
  * 之前所有链接都直接交给系统浏览器，点站内视频、主页、直播也会跳出去。
+ * b23.tv 短链与 av 号没有现成 BV，需要一次网络交换；解析成功同样站内打开。
  */
-fun openBiliOrExternal(context: Context, url: String) {
+suspend fun openBiliOrExternal(context: Context, url: String) {
     val target = app.islet.client.core.domain.biliInternalLink(url)
     if (target != null) {
         when (target) {
@@ -162,6 +163,13 @@ fun openBiliOrExternal(context: Context, url: String) {
                 app.islet.client.presentation.pgc.openBangumi(context, target.seasonId, target.epId)
         }
         return
+    }
+    if (app.islet.client.core.domain.recognizesVideoLink(url)) {
+        val resolved = AppGraph.resolveVideoLink(url)
+        if (resolved is app.islet.client.core.domain.VideoLinkResolution.Resolved) {
+            navigateToVideoByBvid(context, resolved.bvid)
+            return
+        }
     }
     runCatching {
         // 不加这个 flag 时，系统会先播一段跨应用窗口转场（白色圆角窗口从右侧滑入）。
