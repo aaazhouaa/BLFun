@@ -79,7 +79,7 @@ lib/services/audio_handler.dart onUpdateState将buffering与paused区分；
 lib/plugin/pl_player/view/view.dart生命周期按后台开关暂停，普通锁屏并未自动切纯音频。
 该实现基于media-kit/mpv，不能直接复制参数或据静态代码认定某机型不卡顿的根因。
 
-BLFun后台通知原先只判断playing，缓冲时会报告PAUSED；现读取控制器最新快照，
+Islet后台通知原先只判断playing，缓冲时会报告PAUSED；现读取控制器最新快照，
 按phase/error/playWhenReady区分状态，保留实际倍速；缓冲期间媒体键暂停按播放意图操作。
 新增MediaSessionPlaybackState回归测试。此修复不代表后台断续根因已证明。
 

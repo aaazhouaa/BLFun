@@ -6,7 +6,7 @@
 
 ## GitHub 设置
 
-1. 在实际接收 PR 的仓库（如 aaazhouaa/BLFun）启用 Settings → Actions → General；允许本工作流引用的 actions 与 gradle/actions。
+1. 在实际接收 PR 的仓库（如 aaazhouaa/Islet）启用 Settings → Actions → General；允许本工作流引用的 actions 与 gradle/actions。
 2. Settings → Environments → New environment，新建 **pr-signing**。在 Environment secrets 添加：
 
 | Secret | 内容 |
@@ -45,10 +45,10 @@ GitHub 依据：
 如果使用 GitHub CLI，可在本机终端执行以下命令（密码通过交互提示输入）：
 
 ```bash
-base64 -i /Users/aritxonly/Downloads/bdfun-release.jks | gh secret set KEYSTORE_BASE64 --repo aaazhouaa/BLFun --env pr-signing
-gh secret set KEYSTORE_PASSWORD --repo aaazhouaa/BLFun --env pr-signing
-gh secret set KEY_ALIAS --repo aaazhouaa/BLFun --env pr-signing --body bdfun
-gh secret set KEY_PASSWORD --repo aaazhouaa/BLFun --env pr-signing
+base64 -i /Users/aritxonly/Downloads/bdfun-release.jks | gh secret set KEYSTORE_BASE64 --repo aaazhouaa/Islet --env pr-signing
+gh secret set KEYSTORE_PASSWORD --repo aaazhouaa/Islet --env pr-signing
+gh secret set KEY_ALIAS --repo aaazhouaa/Islet --env pr-signing --body bdfun
+gh secret set KEY_PASSWORD --repo aaazhouaa/Islet --env pr-signing
 ```
 
 必须先创建 Environment，且当前 GitHub 账号需要该仓库的管理权限。如果 CI 实际跑在 fork，请把命令中的仓库替换为实际仓库。不要同时在命令行参数中填写密码。

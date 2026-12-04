@@ -64,6 +64,15 @@ class VideoPlayerUiStateHolder(
     val seekPreviewMs = mutableLongStateOf(-1L)
     /** 双击左右区域快进/快退的瞬时提示；seq 让连续同一秒数也能重新计时消失。 */
     val tapSeekTip = mutableStateOf<TapSeekTip?>(null)
+    /**
+     * 双击连击快进的基准/上次目标/到达片尾时刻。
+     *
+     * 播放时 position 每帧刷新会不断重组，若放在手势绑定对象里会被反复重置成 -1，
+     * 导致连击从片头重新累加；放在这里随视频会话长存，连击基准才稳定。
+     */
+    val tapSeekBaseMs = mutableLongStateOf(-1L)
+    val tapSeekLastTargetMs = mutableLongStateOf(-1L)
+    val tapSeekReachedEndAtMs = mutableLongStateOf(0L)
     /** 进度条拖动已上滑越过取消阈值：居中时间浮层加一行「松手取消」。 */
     val seekCancelArmed = mutableStateOf(false)
     val seekBaseMs = mutableLongStateOf(0L)

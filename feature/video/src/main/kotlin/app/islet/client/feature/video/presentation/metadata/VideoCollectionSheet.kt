@@ -24,17 +24,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.icons.LucideIcons
 import com.aritxonly.teak.common.modal.MiuixBottomSheet
 import com.aritxonly.teak.common.modal.SheetHeight
+import com.aritxonly.teak.common.theme.teakAccentTextColor
 import app.islet.client.core.common.formatDuration
 import app.islet.client.core.model.video.VideoEpisode
 import app.islet.client.core.model.video.VideoPage
@@ -216,7 +218,7 @@ private fun CollectionScrollButton(icon: Int, onClick: () -> Unit) {
     }
 }
 
-/** 左边封面（右下角叠主题色序号），右侧标题 + 时长。 */
+/** 左边封面，右侧标题 + 主题色序号·时长。 */
 @Composable
 private fun VideoCollectionSheetRow(
     episode: VideoEpisode,
@@ -240,37 +242,13 @@ private fun VideoCollectionSheetRow(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box {
-            coverSlot(
-                episode.cover,
-                Modifier
-                    .width(112.dp)
-                    .height(63.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-            )
-            // 序号只留数字、压在封面右下角，带圆形底色，避免在浅色封面上看不清。
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(4.dp)
-                    .size(20.dp)
-                    .clip(CircleShape)
-                    .background(colors.onBackground.copy(alpha = 0.55f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "${index + 1}",
-                    // 白字；深色模式下按全应用统一的规则压到 80%。
-                    color = if (colors.background.luminance() < 0.5f) Color.White.copy(alpha = 0.8f) else Color.White,
-                    // 行高压到接近字号，字体自带的上下行间留白才不会把数字推出圆的中心。
-                    fontSize = 12.sp,
-                    lineHeight = 13.sp,
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                )
-            }
-        }
+        coverSlot(
+            episode.cover,
+            Modifier
+                .width(112.dp)
+                .height(63.dp)
+                .clip(RoundedCornerShape(8.dp)),
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -281,15 +259,18 @@ private fun VideoCollectionSheetRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (episode.duration > 0) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = formatDuration(episode.duration),
-                    color = colors.onBackgroundVariant,
-                    fontSize = 11.5.sp,
-                    maxLines = 1,
-                )
-            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = teakAccentTextColor())) { append("${index + 1}") }
+                    if (episode.duration > 0) {
+                        append("·${formatDuration(episode.duration)}")
+                    }
+                },
+                color = colors.onBackgroundVariant,
+                fontSize = 11.5.sp,
+                maxLines = 1,
+            )
         }
     }
 }

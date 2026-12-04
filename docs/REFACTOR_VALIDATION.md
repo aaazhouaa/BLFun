@@ -86,7 +86,7 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 - 中间版本：:core:application:test 与 :app:testDebugUnitTest 通过，app 204、core/application 22 项无失败/错误。页面壳与全屏展示拆分各检查点的 checkLayering / debug 构建通过。系统媒体迁入和评论拆分后的最终检查仍以本段后续记录为准，不能将旧 APK 对应到最新源码。
 - Pixel_9 只读临时 AVD（emulator-5580）安装了共享播放控制器检查点：首页推荐真实加载，打开 BV1orW46aEba，详情/合集/相关推荐出现，画面实际渲染并播放到结束；评论 tab 加载共 228 条、首条附图及折叠回复可见。crash 缓冲为空。没有执行任何点赞、投币、关注、收藏或评论发送等线上写操作。
 - 截图证据暂存 /tmp/bdfun-controller-video-ready.png、/tmp/bdfun-controller-comments.png；它们不是最新完整迁移版与 main 的最终逐页对照。
-- 模拟器冷启动出现一次 System UI 无响应等待弹窗，点击等待后恢复。没有将其认定为 BLFun 崩溃；软件渲染与并行构建的设备负载不作为真实性能验收依据。
+- 模拟器冷启动出现一次 System UI 无响应等待弹窗，点击等待后恢复。没有将其认定为 Islet 崩溃；软件渲染与并行构建的设备负载不作为真实性能验收依据。
 
 - 最新源码检查点：/tmp/bdfun-playback-final-checkpoint.log 显示 BUILD SUCCESSFUL；checkLayering、:core:application:test、:app:testDebugUnitTest、:app:assembleDebug 均通过（1m 51s）。该构建包含媒体基础设施迁移、页面壳局部状态、播放器/全屏/评论展示拆分。后续装机应使用这份 APK；全量验收仍未完成。
 
@@ -269,7 +269,7 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 - 拆分前 ui/OnboardingScreen.kt 与 git show 671d264 的对应文件 cmp 完全一致。用现有 exported TermsActivity + replay_onboarding 记录欢迎、提醒、条款、已查看、勾选、基础设置和完成页；未点击最后“开始使用”，未写完成版本记录。
 - 新增 app 级纯 JVM OnboardingStateHolderTest 11 项，使用真实设置层的纯内存适配夹具验证步骤、方向、条款优先返回、查看与勾选独立、保存/恢复仅步骤、未知步骤、六项设置写入/外部变化、重复确认、关闭拒收等。测试放在 app 测试根以验证两个功能的装配，生产 onboarding application 不导入其他 feature 实现。
 - 首轮 /tmp/bdfun-onboarding-state.log（32s）359 项中 1 项新测试失败：新断言误将 colorStyle/interfaceStyle 当成不限制的整数；真实当前仓储与 main 671d264 原 SettingsStore 均明确 coerceIn(0,1)，因此修正该新断言为 1，保留 darkMode=9 的原始值验证，没有更改生产约束或旧测试断言。/tmp/bdfun-onboarding-ui.log 成功（35s），归并同页私有函数后最终 /tmp/bdfun-onboarding-final-checkpoint.log 成功（30s）：checkLayering、app:testDebugUnitTest（359，失败/错误 0）、app:assembleDebug 均通过。
-- /tmp/bdfun-onboarding-fidelity.py：13 个未改行为函数体 token 一致；将新的渲染辅助函数展开、把展示状态成员映回原变量并映回设置写入后，WelcomePage、CompletePage、BLFunMark、NoticePage、BasicPage 五个原函数体同样与原 main 一致，共 18 项。归并文件后临时检查器最初仍按旧文件名查找 MarkPressure，修正为按真实声明查找后 18 项复验通过。此为源码与节点结构佐证，不替代像素/性能验收。
+- /tmp/bdfun-onboarding-fidelity.py：13 个未改行为函数体 token 一致；将新的渲染辅助函数展开、把展示状态成员映回原变量并映回设置写入后，WelcomePage、CompletePage、IsletMark、NoticePage、BasicPage 五个原函数体同样与原 main 一致，共 18 项。归并文件后临时检查器最初仍按旧文件名查找 MarkPressure，修正为按真实声明查找后 18 项复验通过。此为源码与节点结构佐证，不替代像素/性能验收。
 - presentation/onboarding 16 文件，最大 187 行；连同 application 的局部扫描为 17 文件、42 个块函数，最大块函数体 59 行，无超过 400 行文件、80 行块函数体或 12 项函数参数。另人工核查两个表达式绘制/手势函数也在 80 行内。git diff --check 通过，TeakUI 与 app/src/debug 无改动，无临时测试 Activity。
 - 首次装新包后 2s 的截图仍在系统启动屏，自动下一步过早导致回放脚本找不到提醒条目；实际欢迎页显示后重跑正常，没有以该时序改应用行为。新旧 uiautomator 控件按文本/描述及出现次序对齐：notice 18/18、terms 6/6、viewed 18/18、accepted 18/18、basic 16/16 的 bounds/checked/enabled 全部相同，共 76/76；欢迎/完成页保留动画截图，不作动态背景像素相等断言。
 - emulator-5580 的新回放完整走通：打开/关闭条款立即显示“已查看”，勾选后进入基础设置和完成页，返回保留勾选/已查看。基础设置“模糊效果”从 true→false→true，控件即时更新并恢复。临时切横/竖屏后仍保留状态；临时改系统 font_scale 触发 Activity 重建，仍停提醒步骤，checkbox=false、显示“使用前请完整阅读”，证明 step 恢复且临时状态按原规则重置。
@@ -427,7 +427,7 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 - 新增 feature/video/presentation 的 VideoPlaybackPlatform、VideoOutput 和 PlaybackAudioEffect 接缝，以及 core/application 的 ForegroundMediaSession。app/playback 负责 Media3/PlayerView/音效/媒体会话装配；展示 ui/player 不再引用 Media3、infra 实现或 BiliApi。原设置/进度/队列兼容入口与 Activity/Service/广播原生桥仍未全部收敛，不计作全量展示分层完成。
 - 工厂明确返回端口后 `checkLayering :core:application:test :app:testDebugUnitTest :app:assembleDebug` 通过（46s，`/tmp/bdfun-player-platform-checkpoint.log`）：App455、core/application67，失败/错误0。随后 Gradle `checkLayering` 的全部12个正反例通过（4s，`/tmp/bdfun-player-platform-guard.log`）。首次编译曾发现工厂链旧推断返回类型，现已在 AppContainer/AppGraph 显式约束接口返回，最终编译通过；未改测试断言或播放器参数。
 - `/tmp/bdfun-player-platform-fidelity.py` 的27组核对通过：完整 Surface/变换、Layout/覆盖层、控件 effect/定时器/听视频、续播/resize、会话创建 key/队列/回调、来源/请求头、响度条件/增益/释放，以及新原生适配器的 XML/纹理截图等。基准是本批迁移前源码，不冒充全站 main 视觉验收。TeakUI 与 danmaku-engine 生产文件未改，无新依赖。
-- 新 APK 原生媒体回归 `/tmp/bdfun-player-platform-media-runtime.log`：真实视频前台 TeakBili PLAYING → 返回后台 BLFunBackgroundPlayback PLAYING2457 → 系统 pause PAUSED3232 → play PLAYING4591 → stop 后后台会话消失，crash为空。
+- 新 APK 原生媒体回归 `/tmp/bdfun-player-platform-media-runtime.log`：真实视频前台 TeakBili PLAYING → 返回后台 IsletBackgroundPlayback PLAYING2457 → 系统 pause PAUSED3232 → play PLAYING4591 → stop 后后台会话消失，crash为空。
 - 新 APK 原生 PiP 回归 `/tmp/bdfun-player-platform-pip-runtime.log`：通过原 Home/onUserLeaveHint 路径进入真实 `mode=pinned` 的 VideoActivity，TeakBili PLAYING1100→3197；返回 MainActivity 后 PiP仍保留且PLAYING8243，crash为空。此证据不包含从 PiP展开回视频页；展开/关闭/旋转组合仍待验收。只临时设置 debug 的 stop_on_video_page_exit，最终 settings.xml 原字节与原不存在的 .bak 均校验恢复，临时设备文件删除、app force-stop。
 - PiP测试工具的 shell重定向/exec-out stdin曾失败或等待EOF；已终止确认的测试进程，按原始备份恢复，再改用有超时的 push→run-as cp。失败的工具尝试不记作应用结果。
 - main 基线APK已实际进入2424×1080横屏全屏；自动化尚未成功打开其全屏输入窗，因而本轮没有全屏输入 main 界面对照通过的结论。每次尝试最后均恢复新APK并结束应用；没有发送真实弹幕或进行账号写操作。窗口/控件就绪与自动隐藏需要在后续验证器中继续处理。
@@ -578,7 +578,7 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 - `/tmp/bdfun-final-release.log`：默认`:app:assembleRelease`含R8/lint通过，5m08s；499 tasks（233 executed/74 cache/192 up-to-date）。未覆盖包名或签名。
 - APK：`app/build/outputs/apk/release/app-release.apk`，13,044,481 bytes，包名com.blfun，versionCode500/versionName preview-5.0，min33/target37。SHA256 `38743b8c0a9461444126d06db0390b64abff0a245f8421eb7ea3336a3ddcd62a`。
 - apksigner verify通过，v2=true；默认Android Debug证书，SHA256 `9d6aabd27c61c797ff68293e229707d82083f5f4108b091ded2976bea7c38db1`。没有正式keystore，不称作正式发布签名。
-- 远端[Actions 43269829285](https://github.com/AritxOnly/BLFun/actions/runs/43269829285)已全部成功：架构/严格尺寸、debug、故意注入feature→infra生产依赖并拒绝指定错误、core政策与视频定向测试。环境准备修复依据实际日志和本机SDK元数据；不是绕开检查。
+- 远端[Actions 43269829285](https://github.com/AritxOnly/Islet/actions/runs/43269829285)已全部成功：架构/严格尺寸、debug、故意注入feature→infra生产依赖并拒绝指定错误、core政策与视频定向测试。环境准备修复依据实际日志和本机SDK元数据；不是绕开检查。
 - 最新严格PSI：954文件/10443节点/0违规。MODULARIZATION_REVIEW提供一页实际数据与结论；未为性能报告追加clean构建，也不编造冷基线或因果收益。
 - 最终集中装机脚本已确认真实起播，但进入视频后窗口变为横屏，未满足脚本的竖屏坐标前提。等待wm锁、关闭应用自动转向及对齐系统转向设置后，该前置条件仍不成立；停止重复该脚本，不计全屏/PiP/恢复组合通过，不为此修改生产逻辑。各次finally均force-stop，恢复原settings字节及窗口/系统转向设置；完整组合保留待验收。
 
@@ -597,7 +597,7 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 - 最新PSI：961文件/10442节点/0违规。7个面板显式强调色接线外的布局/动作token对照一致，PanelHeader/Card体逐字一致；TeakUI与旧app tween体逐字一致。
 - `/tmp/bdfun-fullscreen-module-runtime.log`最终通过：核对debug包PLAYING→按实际2424x1080分栏控制条进入全屏→再次单击显示控件→打开倍速面板全部6个原选项→关闭面板/返回详情tab→crash空。没有选择倍速、改设置或账号写操作，结束force-stop。截图`/tmp/bdfun-module-speed.png`已查看。
 - 驱动失败记录不能算产品通过：首次150ms小于现有260ms单击判定；之后截图证明已进入全屏，但原实现会主动收起控件；补齐再次单击后，点击前截图又耗尽原4秒收起时间。已按原交互调整驱动并移除点击前截图，未修改生产时序、控件行为或断言，最终上述整条用例通过。没有再次运行此前的竖屏前提脚本。
-- 上一批12441f2的[远端CI 43275116367](https://github.com/AritxOnly/BLFun/actions/runs/43275116367)已成功；本批新源码由后续push另行触发CI，不复用旧结果。旧5c61d91 release不覆盖本批，完整生命周期、剩余展示和最终release/交付继续。
+- 上一批12441f2的[远端CI 43275116367](https://github.com/AritxOnly/Islet/actions/runs/43275116367)已成功；本批新源码由后续push另行触发CI，不复用旧结果。旧5c61d91 release不覆盖本批，完整生命周期、剩余展示和最终release/交付继续。
 
 ### 2026-11-13 音频/弹幕剩余展示
 
@@ -605,7 +605,7 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 - `/tmp/bdfun-fullscreen-remaining-verified.log`：checkLayering、独立模块/app debug、8项既有FullscreenDanmakuComposerStateTest全部通过（0失败/错误），22s。CI定向列表加入同一8项测试；没有新增镜像测试。最新961文件/10438 PSI节点/0违规。
 - 静态对照：Composer除core模型import/可见性/最新sender getter外全部一致；Audio全部数值、颜色、字号、尺寸、跳转量和文案字面量序列一致，图片/设置读取仅替换为显式接缝。
 - `/tmp/bdfun-audio-composer-runtime.log`最终通过：当前debug包PLAYING→真实全屏→更多/听视频→原封面、标题、-10s/+10s和退出控制→退出音频→弹幕输入→draft_refactor_probe文本及全部原样式项→crash空，结束force-stop。没有点击发送或更改设置。首次输入后颜色行被IME裁切；增加收起键盘步骤后完整样式断言通过，没有改产品布局或降低断言。截图`/tmp/bdfun-module-audio.png`、`/tmp/bdfun-module-composer.png`已查看。
-- 上一批9cb8185的[CI 43280861557](https://github.com/AritxOnly/BLFun/actions/runs/43280861557)已成功，不替代本批新源码的后续CI与最终release。其余视频详情/平台接线及完整生命周期/最终交付继续。
+- 上一批9cb8185的[CI 43280861557](https://github.com/AritxOnly/Islet/actions/runs/43280861557)已成功，不替代本批新源码的后续CI与最终release。其余视频详情/平台接线及完整生命周期/最终交付继续。
 
 ### 2026-11-13 视频详情正文迁移
 
@@ -625,7 +625,7 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 - `/tmp/bdfun-video-layout.log`：checkLayering、独立视频/app debug及原4项VideoPaneLayoutTest通过，28s。`/tmp/bdfun-layout-runtime.log`：当前debug真实起播→原评论tab/真实评论数量头→返回简介/原标题/四个原tab和玻璃动作文字→crash空，结束force-stop；没有发送内容或改设置。`/tmp/bdfun-layout-comment.png`及`/tmp/bdfun-layout-return.png`已查看。该装机证据覆盖pager/tab源码，不声称旋转/PiP已回归。
 - 随后视口/收起遮罩与瞬时UiState进入同一模块；首次guard拒绝把含Compose Dp的视口测试放入application目录，迁入正确presentation目录后`/tmp/bdfun-video-layout-final.log`通过，36s：严格架构/独立模块/app debug、原4项分栏+3项视口共7项，0失败/错误。原测试字节一致，无新增镜像测试；CI定向列表增加这7项。
 - 主pager/视口/UiState除import/可见性外体逐字一致；收起遮罩除原强调色/资源显式传入外逐字一致；blockTouches只规范CRLF，其余函数体逐字一致。966生产文件/10465 PSI节点/0违规，阈值与扫描范围未变。
-- 前批e7158f7的[CI 43290018607](https://github.com/AritxOnly/BLFun/actions/runs/43290018607)成功，包含真实生产依赖负例；此前ac0147b的CI 43285143184也成功。本批新提交另行触发，不借用前批成功覆盖当前；剩余原生播放装配与完整验收/最终release继续。
+- 前批e7158f7的[CI 43290018607](https://github.com/AritxOnly/Islet/actions/runs/43290018607)成功，包含真实生产依赖负例；此前ac0147b的CI 43285143184也成功。本批新提交另行触发，不借用前批成功覆盖当前；剩余原生播放装配与完整验收/最终release继续。
 
 ### 2026-11-13 内联播放器与真实画面表面
 
@@ -695,8 +695,8 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 ### 2026-11-13 后台原生持有迁入infra
 
 - `/tmp/bdfun-background-runtime-module.log`首轮40s通过严格checkLayering、core/application原BackgroundQueueLoaderTest4项和app debug；1005生产文件/10636 PSI节点/0违规。选集实现和测试除包名外逐字一致，20个原生持有/控制/生命周期函数体经平台配置替换后逐字一致；未引入依赖或重复全套。
-- `/tmp/bdfun-background-transfer-runtime.log`首轮已确认本包BLFunBackgroundPlayback PLAYING和真实foreground服务，但随后旧mResumedActivity字段匹配为空而失败；finally逐字恢复设置/进度并force-stop，不当整条通过。核对实际ResumedActivity/topResumedActivity格式后仅修驱动。
-- `/tmp/bdfun-background-transfer-corrected-runtime.log`当前APK通过：页面PLAYING 20,790ms→正常Back结束VideoActivity→原后台服务isForeground=true、同包BLFunBackgroundPlayback PLAYING 22,817ms→系统媒体pause PAUSED 26,676ms→play PLAYING 26,996ms→stop后本包会话和服务均消失→crash空。实际活动/服务/会话输出保存在/tmp/bdfun-background-transfer-{activities,services,sessions}.txt；已查看main截图，返回原首页。最后逐字恢复settings/playback_progress及各.bak字节/不存在状态并force-stop。没有点赞/关注/发送等交互。
+- `/tmp/bdfun-background-transfer-runtime.log`首轮已确认本包IsletBackgroundPlayback PLAYING和真实foreground服务，但随后旧mResumedActivity字段匹配为空而失败；finally逐字恢复设置/进度并force-stop，不当整条通过。核对实际ResumedActivity/topResumedActivity格式后仅修驱动。
+- `/tmp/bdfun-background-transfer-corrected-runtime.log`当前APK通过：页面PLAYING 20,790ms→正常Back结束VideoActivity→原后台服务isForeground=true、同包IsletBackgroundPlayback PLAYING 22,817ms→系统媒体pause PAUSED 26,676ms→play PLAYING 26,996ms→stop后本包会话和服务均消失→crash空。实际活动/服务/会话输出保存在/tmp/bdfun-background-transfer-{activities,services,sessions}.txt；已查看main截图，返回原首页。最后逐字恢复settings/playback_progress及各.bak字节/不存在状态并force-stop。没有点赞/关注/发送等交互。
 - 本批验证了真实正常退出交接、后台媒体控制及停止释放，未将其作为后台服务被系统销毁重建、PiP展开返回或全部旋转组合验收。最终main、必要完整回归、release和交付继续。
 
 ### 2026-11-13 main刷新与播放流映射
@@ -706,7 +706,7 @@ bash ./gradlew :app:assembleRelease --no-parallel --max-workers=2
 - `/tmp/bdfun-play-info-mapper-runtime.log`当前APK首轮通过真实请求起播本包PLAYING 20,406ms→系统PAUSED 22,476ms→正常Back后本包会话消失→crash空。finally逐字恢复settings/playback_progress及各.bak原字节/不存在状态并force-stop。没有点赞/关注/发送等交互；本批不重复上批后台/全屏用例。
 - 请求签名/错误/重试代码未改；视频流DTO边界完成并不证明其余所有API的JSON映射已收齐，剩余职责审计、完整必要回归、最终release与交付继续。
 
-- 远端CI本次查询：e05e0bb的[43314797028](https://github.com/AritxOnly/BLFun/actions/runs/43314797028)已成功；91d19eb的43316343313被并发新运行取消，84a76c2的43317746491仍in_progress。未将取消/在途结果记为通过，也不宣称它覆盖当前未推送的播放流变更。
+- 远端CI本次查询：e05e0bb的[43314797028](https://github.com/AritxOnly/Islet/actions/runs/43314797028)已成功；91d19eb的43316343313被并发新运行取消，84a76c2的43317746491仍in_progress。未将取消/在途结果记为通过，也不宣称它覆盖当前未推送的播放流变更。
 
 ### 2026-11-13 评论/楼中楼/动态评论映射
 

@@ -4,7 +4,7 @@
   "baselineRevision": "3566d1c",
   "implementationRevision": "58c041d9a6a6d614c7c7b53410e48835e529316a",
   "exportedAt": "2026-11-16T15:51:14.358Z",
-  "description": "BLFun issue 16 icon mapping preset",
+  "description": "Islet issue 16 icon mapping preset",
   "mappings": [
     {
       "currentId": "current:BackChevron",
@@ -3418,7 +3418,7 @@
       ],
       "locations": [
         {
-          "path": "app/src/main/kotlin/app/islet/client/presentation/onboarding/BLFunMark.kt",
+          "path": "app/src/main/kotlin/app/islet/client/presentation/onboarding/IsletMark.kt",
           "line": 1,
           "snippet": "源文件级引用；需回到页面核对具体绘制位置",
           "kind": "源文件"

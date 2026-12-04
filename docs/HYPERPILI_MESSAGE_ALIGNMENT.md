@@ -1,7 +1,7 @@
 # Message center and home recommendation actions
 
 Reference: Hyper-PiliPlus commit `0d08dd25bdeaa9a55e5a0e333154b681fd8048fe`.
-The existing BLFun / Deadliner glass recipes, navigation chrome and message card appearance remain in use.
+The existing Islet / Deadliner glass recipes, navigation chrome and message card appearance remain in use.
 
 ## Implemented behavior
 
@@ -16,7 +16,7 @@ The existing BLFun / Deadliner glass recipes, navigation chrome and message card
 
 ## MSG-01 · 消息行为对齐（2026-11-13）
 
-目标是对齐固定参考版本的消息行为，页面保留 BLFun / Teak 风格。主工作区以 origin/main 为基线，不包含独立的视频列表 PR #39。
+目标是对齐固定参考版本的消息行为，页面保留 Islet / Teak 风格。主工作区以 origin/main 为基线，不包含独立的视频列表 PR #39。
 
 | 入口 | 接入的行为 |
 | --- | --- |
@@ -93,9 +93,9 @@ adb shell am instrument -w com.blfun.debug.test/com.blfun.PrivateChatLaunchRegre
 
 ### MSG-01：gRPC 传输与网页 Cookie 隔离
 
-用户再次确认聊天设置 1217 未恢复，且 HyperPiliPlus 同入口正常。进一步比对固定上游 `lib/utils/accounts/account_manager/account_mgr.dart`：gRPC 分支添加 grpcHeaders 后立即返回，不走 Web Cookie 装载；BLFun 此前复用带 BiliCookieJar 的客户端，实际会附加网页 Cookie。现派生共享连接池/调度器的无 Cookie gRPC 客户端，既不发送 Web Cookie，也不将 gRPC 响应 Cookie 写回 Web 登录。补齐参考压缩声明；未压缩消息继续使用标准 frame flag=0。该差异修正不能代替真实账号的成功响应，1217 根因仍待验证。
+用户再次确认聊天设置 1217 未恢复，且 HyperPiliPlus 同入口正常。进一步比对固定上游 `lib/utils/accounts/account_manager/account_mgr.dart`：gRPC 分支添加 grpcHeaders 后立即返回，不走 Web Cookie 装载；Islet 此前复用带 BiliCookieJar 的客户端，实际会附加网页 Cookie。现派生共享连接池/调度器的无 Cookie gRPC 客户端，既不发送 Web Cookie，也不将 gRPC 响应 Cookie 写回 Web 登录。补齐参考压缩声明；未压缩消息继续使用标准 frame flag=0。该差异修正不能代替真实账号的成功响应，1217 根因仍待验证。
 
 
 ### MSG-01：置顶读取失败时保留聊天设置
 
-关联 [#53](https://github.com/aaazhouaa/BLFun/issues/53)。置顶请求失败时保留原错误，聊天设置继续显示成功读取的其他选项，置顶行提供重试。取消仍沿请求栈传播。真实账号下的 SessionUpdate 1217 根因及置顶写入后重进的一致性待验证。
+关联 [#53](https://github.com/aaazhouaa/Islet/issues/53)。置顶请求失败时保留原错误，聊天设置继续显示成功读取的其他选项，置顶行提供重试。取消仍沿请求栈传播。真实账号下的 SessionUpdate 1217 根因及置顶写入后重进的一致性待验证。

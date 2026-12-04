@@ -34,11 +34,11 @@
 ## 2026-12-02 修复深色模式下应用内跳转的首帧闪白
 
 - **根因**：`android:windowBackground` 只跟随系统深浅色，而 App 内可以强制深色 / 浅色（`settings.darkMode`）。两者不一致时，新开的 Activity 在 Compose 画出第一帧之前会先露一帧系统底色。此前只有 `MainActivity` 在代码里按 App 设置铺过窗口背景，其余 Activity（含评论区链接打开的 `VideoActivity`）都会闪白。
-- **修复**：把「按 App 深浅色铺首帧窗口背景」上提到 [BLFunActivity.onCreate]，颜色直接取页面真正使用的色板（`hyperDarkColors()` / `hyperLightColors()` 的 `background`），避免首帧与内容之间再跳一次色。`:app` 内所有 Activity 都继承这个基类，一处覆盖全部入口。
+- **修复**：把「按 App 深浅色铺首帧窗口背景」上提到 [IsletActivity.onCreate]，颜色直接取页面真正使用的色板（`hyperDarkColors()` / `hyperLightColors()` 的 `background`），避免首帧与内容之间再跳一次色。`:app` 内所有 Activity 都继承这个基类，一处覆盖全部入口。
 - **同步收口**：
   - `AppGraph.ensure` 与 `LogCollector.init` 一并提到基类（日志仍在依赖装配之前），删除 22 个子类里重复的 `AppGraph.ensure(applicationContext)`。
-  - debug 的 `LogActivity` 由 `ComponentActivity` 改为继承 `BLFunActivity`，与其它页面共用同一套窗口与朝向处理。
-- **系统栏同步收口**：新增 `BLFunActivity.applyEdgeToEdge()`，把状态栏 / 导航栏 scrim 与图标明暗统一按 App 深浅色走。
+  - debug 的 `LogActivity` 由 `ComponentActivity` 改为继承 `IsletActivity`，与其它页面共用同一套窗口与朝向处理。
+- **系统栏同步收口**：新增 `IsletActivity.applyEdgeToEdge()`，把状态栏 / 导航栏 scrim 与图标明暗统一按 App 深浅色走。
   - `enableEdgeToEdge()` 无参时只按**系统**深浅决定图标明暗，三键导航下 `setNavigationBarContrastEnforced(true)` 还可能画出一层浅色对比度保护底；API 35+ 改走 `ColorProtection`，直接改 `window.navigationBarColor` 无效，必须从 `enableEdgeToEdge` 的入参改。
   - 因此原来的写法（先用 `enableEdgeToEdge()` 再调 `syncSystemBarIcons(dark)`）在「系统浅色 + App 强制深色」时图标会被系统深浅色改回去。现在 23 个 Activity 统一改调 `applyEdgeToEdge()`，该函数里同时关掉导航栏对比度强制。
   - `TeakTheme`（TeakUI）仍会改窗口底为 `materialColors.background`，与基类的首帧底色一致，不冲突。
@@ -120,7 +120,7 @@
 
 ## 2026-12-01 色彩风格新增「自定义主题色」
 
-把 MTF 的「自定义主题色」能力迁入 BLFun 的 `color_style` 色彩风格项。
+把 MTF 的「自定义主题色」能力迁入 Islet 的 `color_style` 色彩风格项。
 
 - **契约**：`AppearanceSettings` 新增 `customColor: Int`（ARGB）；`colorStyle` 取值从 0..1 扩到 0..2（`2 = 自定义`）。
 - **持久化**：`AppearanceSettingsStateHolder` 新增 `custom_color`（SharedPreferences Int，默认 `0xFFFB7299` 占位 AC 粉）；`color_style` 仍存 `color_style`。
@@ -256,8 +256,8 @@
 ## 2026-11-30 品牌重命名与捐赠页下线
 
 - 包名 `com.aritxonly.bdfun` → `com.blfun`（25 个 source set 目录 `git mv`，1,560 个文件改写 import/package、6 处 `namespace`/`applicationId`、`check-layering.py` 与 `test_layering.py` 的包名正则与反例样本）。`TeakUI` 的 `com.aritxonly.teak.common` 按决定保留不动。
-- 应用名 `bdFun` → `BLFun`：`app_name`、`settings-index.json` 的 `app_identity`、`BLFunActivity`/`BLFunApp`/`BLFunMark`/`Theme.BLFun`、`blfun_about.png`/`blfun_splash.png`、日志目录 `BLFun-logs`、相册目录 `Pictures/BLFun`、图片名前缀 `BLFun_`。
-- 仓库地址改为 `aaazhouaa/BLFun`：`GithubUpdateRepository`、`GithubReleaseMapper`、`UpdateDownloader` 三处下载前缀白名单必须保持一致，改一处漏一处会让更新检查静默失效。
+- 应用名 `bdFun` → `Islet`：`app_name`、`settings-index.json` 的 `app_identity`、`IsletActivity`/`IsletApp`/`IsletMark`/`Theme.Islet`、`blfun_about.png`/`blfun_splash.png`、日志目录 `Islet-logs`、相册目录 `Pictures/Islet`、图片名前缀 `Islet_`。
+- 仓库地址改为 `aaazhouaa/Islet`：`GithubUpdateRepository`、`GithubReleaseMapper`、`UpdateDownloader` 三处下载前缀白名单必须保持一致，改一处漏一处会让更新检查静默失效。
 - 捐赠页删除：`DonationActivity`、`DonationScreen`、3 个二维码 PNG、`SettingsDestination.Donation`、`navigateToDonation`、设置首页「关于」卡片里的捐赠入口、`IndexedSettingsActions` 的 `donation` 分支、`SettingsBrowser` 的内嵌白名单、`ImageSaver.saveDrawable`（捐赠专用，删后无调用点）。图标清单 `issue-16.json` 同步移除 2 条映射（167→165）。
 
 ## 历史检查点
@@ -304,7 +304,7 @@ VideoScreen 为短组装入口（VideoScreenRequest/Presentation/Events），状
 
 ### 2026-11-12 主壳短入口与搜索检查点
 
-BLFunApp 只组装 MainShellTheme/State、TeakTheme 和 MainScaffold，显式分组对象在 presentation/shell；主壳文本与显隐是原页面生命周期的 StateHolder。搜索网络与结果状态由 feature/search/application/SearchStateHolder 管理，经 core/domain/SearchRepository 与 infra/bili 接入；SearchFilterState 位于 core/domain，UI 在 ui/search。保持原防抖、用户先于视频、loadedOnce 与原错误原文；appliedFilters 原先未被菜单写回的行为本轮保留，不能借迁移修复。其余页面与最终全量验收尚未完成。
+IsletApp 只组装 MainShellTheme/State、TeakTheme 和 MainScaffold，显式分组对象在 presentation/shell；主壳文本与显隐是原页面生命周期的 StateHolder。搜索网络与结果状态由 feature/search/application/SearchStateHolder 管理，经 core/domain/SearchRepository 与 infra/bili 接入；SearchFilterState 位于 core/domain，UI 在 ui/search。保持原防抖、用户先于视频、loadedOnce 与原错误原文；appliedFilters 原先未被菜单写回的行为本轮保留，不能借迁移修复。其余页面与最终全量验收尚未完成。
 
 ### 2026-11-12 空间展示检查点
 
@@ -637,7 +637,7 @@ settings-seperation.json独立描述一级卡片分组及入口route/icon/color�
 
 ### 2026-11-14 直播页内容 / 分区 / 关注与图片保存检查点
 
-直播首页接口 `/xlive/app-interface/v2/index/feed` 必须带 `fnval=912&network=wifi&scale=2`，少一个就 -400；`card_data.small_card_v1` 是**单个房间对象**，不是 `{list:[]}`，按 list 解析会把整页卡片丢光；观看人数取 `watched_show.text_large`。分区列表改用 BiliPai 验证过的 `/room/v3/area/getRoomList`（app 端 `second/getList` 与 web `getList` 实测均 -352，WBI 也救不回来），分区请求参数必须分开存 `area_id`/`parent_area_id`。登录态首页不下发 `area_entrance_v3`，按 PiliPlus 的做法用 `/room/v1/Area/getList` 补默认分区。关注直播不再用卡片横排，改成和动态页同源的 portal `live_users` 头像行（`LiveFollower`）。直播拉流必须在 ExoPlayer 数据源上带 `Referer: https://live.bilibili.com/`、web UA 和 Cookie，否则有地址也黑屏；竖屏顶栏不再用纯黑色块，改用页面 BackdropGlow + 顶部渐变。图片查看器长按弹 `TeakDropdownPanel`（保存该图片 / 保存全部图片 / 举报红字），位置按长按点换算锚点；保存走 MediaStore `Pictures/BLFun`。评论菜单锚点改成行内记录的按下坐标，带图评论追加「保存全部图片」；「自由复制」改为弹 `CommentCopySheet`，正文进 `SelectionContainer` 可自由拖选。首页三段与动态页顶栏过渡合并为单一 `MainTopBarChrome`，不要再各写一份。下拉刷新的 `canScrollBackward` 调用方不得再取反（会变成不在顶部也能刷新）；分页触发统一 `drop(1)` + 按卡片数比较。
+直播首页接口 `/xlive/app-interface/v2/index/feed` 必须带 `fnval=912&network=wifi&scale=2`，少一个就 -400；`card_data.small_card_v1` 是**单个房间对象**，不是 `{list:[]}`，按 list 解析会把整页卡片丢光；观看人数取 `watched_show.text_large`。分区列表改用 BiliPai 验证过的 `/room/v3/area/getRoomList`（app 端 `second/getList` 与 web `getList` 实测均 -352，WBI 也救不回来），分区请求参数必须分开存 `area_id`/`parent_area_id`。登录态首页不下发 `area_entrance_v3`，按 PiliPlus 的做法用 `/room/v1/Area/getList` 补默认分区。关注直播不再用卡片横排，改成和动态页同源的 portal `live_users` 头像行（`LiveFollower`）。直播拉流必须在 ExoPlayer 数据源上带 `Referer: https://live.bilibili.com/`、web UA 和 Cookie，否则有地址也黑屏；竖屏顶栏不再用纯黑色块，改用页面 BackdropGlow + 顶部渐变。图片查看器长按弹 `TeakDropdownPanel`（保存该图片 / 保存全部图片 / 举报红字），位置按长按点换算锚点；保存走 MediaStore `Pictures/Islet`。评论菜单锚点改成行内记录的按下坐标，带图评论追加「保存全部图片」；「自由复制」改为弹 `CommentCopySheet`，正文进 `SelectionContainer` 可自由拖选。首页三段与动态页顶栏过渡合并为单一 `MainTopBarChrome`，不要再各写一份。下拉刷新的 `canScrollBackward` 调用方不得再取反（会变成不在顶部也能刷新）；分页触发统一 `drop(1)` + 按卡片数比较。
 
 ### 2026-11-15 推荐优化与设置索引集成
 
@@ -655,7 +655,7 @@ UPD-01 页面无更新默认展示当前版本日志，历史日志由同一仓�
 
 ### 2026-11-16 UPD-02 设置更新入口与右栏
 
-关于页顶部身份区整块通过 SettingsDestination.Update 进入内嵌更新页，横屏保留左侧设置目录。UpdateScreenRoute 为 Activity 和设置右栏共用的装配入口，展示不创建 Activity 或仓储；版本行只显示版本。更新页以 BLFun 品牌标题和版本号为主，状态作为次要说明；底部玻璃按钮最小高度为48dp。
+关于页顶部身份区整块通过 SettingsDestination.Update 进入内嵌更新页，横屏保留左侧设置目录。UpdateScreenRoute 为 Activity 和设置右栏共用的装配入口，展示不创建 Activity 或仓储；版本行只显示版本。更新页以 Islet 品牌标题和版本号为主，状态作为次要说明；底部玻璃按钮最小高度为48dp。
 
 关于页版本快照由 BuildConfig.SOURCE_REVISION/BUILD_TIME 提供，记录8位commit（含未提交改动时标记dirty）与带时区的编译时间，身份区与下方卡片保留独立留白。
 
@@ -706,7 +706,7 @@ BUF-70/PR81后台保活：同实例点播使用Media3 WAKE_MODE_NETWORK与WAKE_L
 
 ### 2026-11-17 投币页与刷新手势收口
 
-投币改为照搬 PiliPlus 的整页 `PayCoinsPage`（`lib/pages/video/pay_coins/view.dart`）：硬币箱两档（选中 100/未选中 70dp，硬币 50/35dp）、左右箭头与横向滑动切换、角色图（1 枚 / 2 枚 / 余额不足）点击或上滑投币、硬币余额、同时点赞复选框、关闭按钮；投币时角色起手 → 硬币上抛淡出 → 提交，约 650ms。资源取自 PiliPlus `assets/images/paycoins/`（GPL-3.0，与 BLFun 一致），落在 `res/drawable-nodpi/teak_coin_*`。`VideoActionsRepository.coin` 增加 `alsoLike`（对应 `select_like`），成功后同步 liked/likeCount。上游的 `hasCopyright`（转载最多 1 币）与雷电帧 BLFun 接口没有对应字段，未接。
+投币改为照搬 PiliPlus 的整页 `PayCoinsPage`（`lib/pages/video/pay_coins/view.dart`）：硬币箱两档（选中 100/未选中 70dp，硬币 50/35dp）、左右箭头与横向滑动切换、角色图（1 枚 / 2 枚 / 余额不足）点击或上滑投币、硬币余额、同时点赞复选框、关闭按钮；投币时角色起手 → 硬币上抛淡出 → 提交，约 650ms。资源取自 PiliPlus `assets/images/paycoins/`（GPL-3.0，与 Islet 一致），落在 `res/drawable-nodpi/teak_coin_*`。`VideoActionsRepository.coin` 增加 `alsoLike`（对应 `select_like`），成功后同步 liked/likeCount。上游的 `hasCopyright`（转载最多 1 币）与雷电帧 Islet 接口没有对应字段，未接。
 
 下拉刷新（小电视）也收成一套：新增 `feature:home` 的 `PullRefreshSession`（8ms 手动缓动、0.6 阻尼、阈值/上限由调用方按 dp 传入、松手过阈值刷新否则回弹）与 `PullRefreshSettleEffect`（刷新结束：进度归零 → 160ms 收小电视 → 260ms 回弹）。推荐/直播/番剧/动态共用，删除了 `HomePullSession`、`DiscoverPullSession`、`FeedPullSession`、`FeedPullEffects` 四份重复实现；再次点击底栏当前页的回顶+下拉+刷新统一走 `RefreshToTopEffect`。
 
@@ -842,9 +842,9 @@ scrollable 默认 false，maxVisibleItems 默认 3；开启并超限时启用内
 - 不打开 AudioTrack playback params（`setEnableAudioTrackPlaybackParams(false)`），倍速统一走 ExoPlayer 的 Sonic；
 - 每次设速都显式写 `PlaybackParameters(speed, 1.0f)`，强制自然音高；
 - 响度均衡不用平台 `LoudnessEnhancer`，而是在音频处理器链里注入软件 AGC（RMS 收敛 + 增益上下限 + 削波保护），只在设置开启时选用；
-- 高速（>1.5x）时对 Dolby/Hi-Res 这类速度敏感音轨降级；BLFun 的 `choosePlaybackAudio` 本来就只选 30216/30232/30280 标准音轨，这一点已满足。
+- 高速（>1.5x）时对 Dolby/Hi-Res 这类速度敏感音轨降级；Islet 的 `choosePlaybackAudio` 本来就只选 30216/30232/30280 标准音轨，这一点已满足。
 
-BLFun 对应调整：`Media3PlayerBuilder` 恢复 `setEnableAudioTrackPlaybackParams(false)`；`Media3PlaybackController` 用 `PlaybackParameters(speed, 1f)`；新增 `LoudnessNormalizationAudioProcessor` 与 `LoudnessAwareRenderersFactory`，按 `settings.loudnessEq` 在播放器创建时选择工厂；删除 `PlaybackAudioEffect`、`PlayerLoudnessEffects` 与平台 effect 路径。
+Islet 对应调整：`Media3PlayerBuilder` 恢复 `setEnableAudioTrackPlaybackParams(false)`；`Media3PlaybackController` 用 `PlaybackParameters(speed, 1f)`；新增 `LoudnessNormalizationAudioProcessor` 与 `LoudnessAwareRenderersFactory`，按 `settings.loudnessEq` 在播放器创建时选择工厂；删除 `PlaybackAudioEffect`、`PlayerLoudnessEffects` 与平台 effect 路径。
 
 注意：响度开关在播放器创建时读取，切换设置后需重新进入视频页才生效（与 BiliPai 的工厂选择方式一致）；软件 AGC 的听感是“响度趋于一致”，不再是无条件 +6dB。测试：`LoudnessNormalizationAudioProcessorTest`（3 项，含 16-bit 削顶与 float limiter）。
 
@@ -896,7 +896,7 @@ BLFun 对应调整：`Media3PlayerBuilder` 恢复 `setEnableAudioTrackPlaybackPa
 
 ### 2026-11-26 设备分类、菜单跟手与加载态
 
-设备分类统一用 `core:domain/DeviceClassPolicy.kt` 的 `isTabletDevice(smallestScreenWidthDp)`（sw600dp；不要用旋转后的 `screenWidthDp`）。`BLFunActivity` 在手机创建时锁竖屏，平板/展开折叠屏不干预；视频页退出全屏由 `PlayerWindowEffects` 恢复手机竖屏、平板 `USER`。视频 70/30 分栏现在同时要求 `smallestWidthDp >= 600`，手机横屏只能进入全屏播放器，不能再出现平板分栏。
+设备分类统一用 `core:domain/DeviceClassPolicy.kt` 的 `isTabletDevice(smallestScreenWidthDp)`（sw600dp；不要用旋转后的 `screenWidthDp`）。`IsletActivity` 在手机创建时锁竖屏，平板/展开折叠屏不干预；视频页退出全屏由 `PlayerWindowEffects` 恢复手机竖屏、平板 `USER`。视频 70/30 分栏现在同时要求 `smallestWidthDp >= 600`，手机横屏只能进入全屏播放器，不能再出现平板分栏。
 
 `TeakAnchoredGlassMenu` 的退场保活窗口在 `visible=false` 时加 `FLAG_NOT_TOUCHABLE|FLAG_NOT_FOCUSABLE`，动画继续播但下一次触摸/输入法焦点立即交还页面；评论菜单的回复和自由复制改为先执行动作、只延迟清理 target，不要再在动作前 `delay(360)`。
 

@@ -35,7 +35,7 @@ visible_when可为debug、logged_in、布尔偏好键，或extension:<组件标�
 
 ## 关于页
 
-layout=about使用Deadliner实际关于页的身份区、三层浮动光晕与320dp滚动淡出，卡片只有背景从0.5到1变化，文字对比度不变。完整来源、适配差异及MIT许可见`SETTINGS_DEADLINER_PROVENANCE.md`。不用虚假的KMP标签，BLFun应用图标和开发者头像属于原产品身份素材。
+layout=about使用Deadliner实际关于页的身份区、三层浮动光晕与320dp滚动淡出，卡片只有背景从0.5到1变化，文字对比度不变。完整来源、适配差异及MIT许可见`SETTINGS_DEADLINER_PROVENANCE.md`。不用虚假的KMP标签，Islet应用图标和开发者头像属于原产品身份素材。
 
 ## 验证与发布
 

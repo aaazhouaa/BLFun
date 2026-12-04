@@ -1,6 +1,6 @@
 # 来源与致谢
 
-本文件记录 BLFun 中与第三方代码、视觉、材质和动画参数的来源关系。
+本文件记录 Islet 中与第三方代码、视觉、材质和动画参数的来源关系。
 逐文件的精确分类见 [PROVENANCE.md](PROVENANCE.md)。
 
 这里只是工程来源记录，不替代上游项目的 LICENSE；各上游项目的许可与版权归其作者所有。
@@ -71,4 +71,4 @@ Miuix 主要作为第三方依赖，提供：
 
 - Dialog 宿主、窗口采样、按钮与表单角色、Sheet 尺寸和布局迁移自 Deadliner，MIT，Copyright (c) 2024 Aritx Zhou。
 - `modal/sheet/MiuixSheetContentLayout.kt` 和 `ScaffoldSheetOverlay.kt` 包含经 Deadliner 调整的 MIUIX Sheet 源码，保留原 Apache-2.0 标头；许可证见 `../third_party/miuix/LICENSE`。
-- 完整输入版本、SHA-256、包名适配和 BLFun 材质参数保留说明见仓库 `docs/deadliner-modal-migration.md`。
+- 完整输入版本、SHA-256、包名适配和 Islet 材质参数保留说明见仓库 `docs/deadliner-modal-migration.md`。

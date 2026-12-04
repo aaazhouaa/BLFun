@@ -36,7 +36,7 @@ P5 虽在原计划中标为可选，本次全量目标继续保留，不静默�
 | P3-03 拆 `FullscreenPlayerUi`（928 行） | 已拆分，待完整验收 | 全屏展示拆分；全屏输入纯状态，空/草稿/样式main定向对照已过 | 六面板 main 对照、旋转/系统窗口组合 |
 | P3-04 拆 `SpaceScreen`（1,076 行） | 已拆分，待完整验收 | 空间头部/正文/横幅拆分；banner 图片规则纯化 | 四主 tab/投稿子类/折叠头/横幅逐项 main 对照 |
 | P3-05 拆评论相关（653 + 706 行） | 已拆分，待完整验收 | 评论行/线程/图片/输入/菜单及纯状态 | 真实列表/楼中楼/图片查看/回复/菜单完整装机 |
-| P3-06 拆 `App.kt` 的 `BLFunApp`（523 行） | 已拆分，局部验证 | MainShell、顶栏/底栏/搜索拆分；定向 main 对照 | 所有底栏返回栈/重复点击回顶完整流程 |
+| P3-06 拆 `App.kt` 的 `IsletApp`（523 行） | 已拆分，局部验证 | MainShell、顶栏/底栏/搜索拆分；定向 main 对照 | 所有底栏返回栈/重复点击回顶完整流程 |
 | P3-07 清点重复 UI 并下沉到 `:core:ui` | 清单与下沉完成 | SHARED_UI_AUDIT逐项列明；共同宽屏滚动进入TeakUI，其他差异保留main规格 | 最终页面验收继续 |
 | P3-08 删除 `*Memory` 内存补丁 | 源码审计完成 | SCOPE_AND_CACHE_AUDIT列明原六类补丁去向及缓存上限；无无界可变静态Map | 最终进程回收与页面行为验收继续 |
 | P4-01 `VideoPageBus` → `StateFlow` | 实现已接入，待完整验收 | 页面作用域状态替换全局 VideoPageBus | 后台联动和指定评论跳转；兼容展示投影最终审计 |
@@ -77,7 +77,7 @@ P5 虽在原计划中标为可选，本次全量目标继续保留，不静默�
 ## 2026-11-13 当前源码收尾核验
 
 - 生产源码冻结于 `2b5cd245d6ccab60824194e57cd78b93c2af6b6c`。最后一轮 checkLayering、全部现有JVM测试、debug/release均成功（3m55s）；各模块XML共1089项，0失败/错误/跳过。core:model/navigation当前无测试用例，不计入数量。infra:playback无独立测试，原生行为由装机验证。
-- 远端CI [43326151184](https://github.com/AritxOnly/BLFun/actions/runs/43326151184) 对同一生产提交成功；包含实际Gradle违规依赖负例。
+- 远端CI [43326151184](https://github.com/AritxOnly/Islet/actions/runs/43326151184) 对同一生产提交成功；包含实际Gradle违规依赖负例。
 - 当前release包名 `com.blfun`，默认Android Debug证书、APK v2验签通过，SHA256 `2aadf2aa1b01117b38d4e6ff2e0e5c4044fe499fbd62fcc6cbfab49c7f02197f`。release冷启动1734ms、真实推荐/起播/全屏/弹幕/更多面板通过；实际系统PiP小窗→截图识别展开按钮→非pinned且同包PLAYING通过，crash缓冲为空。没有进行点赞/关注/发送类操作。
 - TeakScrollContainer已统一设置等标题页、搜索和条款页；内容列表与左右留白为兄弟节点，共享原状态，不在列表祖先重复scrollable。原宽屏中心/留白/反向拖动装机验证通过。未动main布局/TeakUI设计系统；所有页面同数据像素/行为一致仍需后续人工验收。
 - 上表“剩余验收”保留用户后续验收项，不为补全表格追加账号写操作或重复全套测试。完整功能验收与代码施工分开报告。

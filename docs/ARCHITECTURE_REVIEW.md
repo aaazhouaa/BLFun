@@ -1,6 +1,6 @@
-# BLFun 架构审查与分层重构方案（DDD 视角）
+# Islet 架构审查与分层重构方案（DDD 视角）
 
-> 审查对象：`D:\work\BLFun`（提交到 GitHub 的干净源码）
+> 审查对象：`D:\work\Islet`（提交到 GitHub 的干净源码）
 > 审查日期：2026-11-11
 > 审查方式：通读模块划分、统计代码规模与依赖方向、抽查关键文件（BiliApi / VideoScreen / VideoPlayer / SettingsStore / AppGraph / 各 Activity）
 
@@ -48,7 +48,7 @@
 | `CommentScreen()` | 653 |
 | `VideoActivity` 类整体 | 598 |
 | `LibraryScreen()` | 534 |
-| `BLFunApp()` | 523 |
+| `IsletApp()` | 523 |
 | `SettingsScreen()` | 490 |
 | `BackgroundPlayDisc()` | 384 |
 
@@ -313,7 +313,7 @@ VideoDetailViewModel（管状态、管顺序、管失败重试）
 | `ui/CommentScreen.kt` / `CommentThreadSheet.kt` | 653 / 706 | `:feature:video/comment/*`（评论属于视频上下文的子域） |
 | `ui/LibraryScreen.kt` + `VideoCacheManager` + `CacheService` | 534 + 391 + 服务 | `:feature:library` + `:infra:storage/download` |
 | `ui/DynamicScreen.kt` + `DynamicFeedState` | 321 + 状态类 | `:feature:dynamic`（现在的 `DynamicFeedState` 已是正确的 StateHolder，直接搬） |
-| `App.kt`（`BLFunApp` 523 行） | | `:app/navigation/MainScaffold`，底栏/顶栏复用 `:core:ui` |
+| `App.kt`（`IsletApp` 523 行） | | `:app/navigation/MainScaffold`，底栏/顶栏复用 `:core:ui` |
 | `AppGraph.kt` | | `:app/AppContainer`（启动时装配）+ `:core:application` 的 `SessionStore` |
 | `PlayerUiState` / `VideoPageBus` / `LibraryPageBus` / `MessagePageBus` / `ScrollTopBus` | | 改为 `:core:application` 的 `StateFlow`；页面间一次性事件改为 Route 参数 + `SharedFlow` |
 | `BackgroundPlayback` / `BackgroundPlaybackService` / `MediaPlayback` | | `:infra:playback`（服务）+ `:core:application` 的 `PlaybackController` 接口 |

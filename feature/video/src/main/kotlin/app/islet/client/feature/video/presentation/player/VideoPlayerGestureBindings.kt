@@ -84,12 +84,6 @@ private class VideoPlayerGestureBindings(
         touch()
     }
 
-    // 一次连击里的基准位置：只在连击第一下（count == 2）时记一次，后面每下都从同一基准
-    // 累加 10 秒，否则每次 seek 后 position 都会变，越点跳得越远，像“无限快进”。
-    private var tapSeekBaseMs = -1L
-    private var tapSeekLastTargetMs = -1L
-    private var tapSeekReachedEndAtMs = 0L
-
     private fun seekByTapBurst(zone: PlayerTapZone, count: Int) {
         val snapshot = playback.refresh()
         if (snapshot.durationMs <= 0L) return
@@ -98,13 +92,14 @@ private class VideoPlayerGestureBindings(
         // 已播完时基准固定在片尾：结束后 position 可能读回 0，否则连击会从片头重新开始。
         val currentMs = tapSeekStartMs(
             positionMs = snapshot.positionMs, durationMs = snapshot.durationMs, ended = snapshot.ended,
-            lastTargetMs = tapSeekLastTargetMs, nowMs = now, lastReachedEndAtMs = tapSeekReachedEndAtMs,
+            lastTargetMs = ui.tapSeekLastTargetMs.longValue, nowMs = now,
+            lastReachedEndAtMs = ui.tapSeekReachedEndAtMs.longValue,
         )
-        val base = if (count <= 2) currentMs.also { tapSeekBaseMs = it } else tapSeekBaseMs
+        val base = if (count <= 2) currentMs.also { ui.tapSeekBaseMs.longValue = it } else ui.tapSeekBaseMs.longValue
         val target = tapSeekTargetMs(base, snapshot.durationMs, forward, count)
         playback.seekTo(target)
-        tapSeekLastTargetMs = target
-        if (forward && target >= snapshot.durationMs) tapSeekReachedEndAtMs = now
+        ui.tapSeekLastTargetMs.longValue = target
+        if (forward && target >= snapshot.durationMs) ui.tapSeekReachedEndAtMs.longValue = now
         ui.tapSeekTip.value = TapSeekTip(
             forward = forward,
             // 显示实际能跳的秒数：到片头/片尾后不再随连击次数无限增长。

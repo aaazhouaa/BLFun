@@ -27,12 +27,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.islet.client.core.model.video.VideoDetail
@@ -229,7 +230,7 @@ private fun PageScrollButton(icon: Int, onClick: () -> Unit) {
     }
 }
 
-/** 与相关推荐同构：左边封面，右侧标题 + 发布日期。 */
+/** 与相关推荐同构：左边封面，右侧标题 + 主题色序号·日期·时长。 */
 @Composable
 private fun VideoPageRow(
     page: VideoPage,
@@ -255,37 +256,13 @@ private fun VideoPageRow(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box {
-            coverSlot(
-                cover,
-                Modifier
-                    .width(112.dp)
-                    .height(63.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-            )
-            // P 序号压在封面右下角，带圆形底色，避免在浅色封面上看不清。
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(4.dp)
-                    .size(20.dp)
-                    .clip(CircleShape)
-                    // 与合集面板同一条规则：底色 55%，白字，深色下降 80%。
-                    .background(colors.onBackground.copy(alpha = 0.55f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "${page.page}",
-                    color = if (colors.background.luminance() < 0.5f) Color.White.copy(alpha = 0.8f) else Color.White,
-                    // 行高压到接近字号，字体自带的上下行间留白才不会把数字推出圆的中心。
-                    fontSize = 12.sp,
-                    lineHeight = 13.sp,
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                )
-            }
-        }
+        coverSlot(
+            cover,
+            Modifier
+                .width(112.dp)
+                .height(63.dp)
+                .clip(RoundedCornerShape(8.dp)),
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -298,7 +275,10 @@ private fun VideoPageRow(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "${formatVideoDate(publishDate)} · ${formatPlayTime(page.duration * 1000L)}",
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = teakAccentTextColor())) { append("${page.page}") }
+                    append("·${formatVideoDate(publishDate)}·${formatPlayTime(page.duration * 1000L)}")
+                },
                 color = colors.onBackgroundVariant,
                 fontSize = 11.5.sp,
                 maxLines = 1,

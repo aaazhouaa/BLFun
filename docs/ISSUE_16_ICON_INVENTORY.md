@@ -125,7 +125,7 @@
 | 5 | 12 | ic_image | PNG | app/src/main/kotlin/app/islet/client/presentation/comment/composer/ComposerIconButton.kt |
 | 5 | 13 | ic_launcher_adaptive_background | 附属素材 | 仅打包素材 / 无直接引用 |
 | 5 | 14 | ic_launcher_adaptive_foreground | 附属素材 | 仅打包素材 / 无直接引用 |
-| 5 | 15 | ic_launcher_foreground | 附属素材 | app/src/main/kotlin/app/islet/client/presentation/onboarding/BLFunMark.kt |
+| 5 | 15 | ic_launcher_foreground | 附属素材 | app/src/main/kotlin/app/islet/client/presentation/onboarding/IsletMark.kt |
 | 5 | 16 | ic_metric_danmaku | PNG | app/src/main/kotlin/app/islet/client/presentation/video/card/MetricGlyph.kt |
 | 5 | 17 | ic_metric_play | PNG | app/src/main/kotlin/app/islet/client/presentation/video/card/MetricGlyph.kt |
 | 5 | 18 | ic_seek_thumb | PNG | app/src/main/kotlin/app/islet/client/ui/TeakIcons.kt |

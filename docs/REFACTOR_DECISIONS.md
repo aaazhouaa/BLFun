@@ -201,7 +201,7 @@ P1 HTTP/请求准备与签名抽离已通过集成验证；尚余拒签后的自
 
 ### 2026-11-12 · 主界面短组装与搜索状态迁移
 
-- BLFunApp 收为主题、页面状态、TeakTheme/Backdrop 提供层和 MainScaffold；主壳显式分组导航、滚动材质、数据投影与两块采样源。搜索文本/提交词/显隐和动态刷新计数进入原页面生命周期的 MainShellUiStateHolder；关闭搜索保留原清空顺序，底栏回调仍捕获本次组合的 selected 值。原未被读取的 splashVisible 记忆项已删除，未删除任何可见开屏，启动开屏仍由原生启动路径负责。
+- IsletApp 收为主题、页面状态、TeakTheme/Backdrop 提供层和 MainScaffold；主壳显式分组导航、滚动材质、数据投影与两块采样源。搜索文本/提交词/显隐和动态刷新计数进入原页面生命周期的 MainShellUiStateHolder；关闭搜索保留原清空顺序，底栏回调仍捕获本次组合的 selected 值。原未被读取的 splashVisible 记忆项已删除，未删除任何可见开屏，启动开屏仍由原生启动路径负责。
 - 首页/动态顶栏、搜索层、底栏导航与返回处理分别拆出，原条件与布局节点不变。主壳和 SearchOverlay 已移除 BiliApi 入参，MainActivity 改为只传 settings；其他 Activity 尚未据此推定全部完成依赖收敛。
 - SearchRepository / BiliSearchRepository 复用现有四个搜索入口；SearchStateHolder 管理热搜、联想、视频和用户结果，保留联想 180ms、首次关键词 90ms/同词筛选 180ms、用户先于视频、同词复用成功用户结果、用户失败不阻断视频、视频失败保留旧结果及 loadedOnce 防空态闪烁。请求代数使过期结果失效，取消继续传播并在 finally 释放 loading。
 - SearchFilterState 的原 order/duration/1天/7天/183天与 quality 仅记录规则移入 core/domain，时间读取顺序不变。搜索仓储单独保存原异常 message（含空字符串，缺失时“搜索失败”），避免通用登录/空文案转换悄悄改变错误显示。

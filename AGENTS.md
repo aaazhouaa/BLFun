@@ -1,4 +1,4 @@
-# AGENTS.md — BLFun 开发与重构指南
+# AGENTS.md — Islet 开发与重构指南
 
 > **这份文件是给谁看的**：任何在本仓库工作的 AI 编码助手（Codex / Claude / OpenCode / Cursor 等），以及新加入的人类协作者。
 > **它解决什么问题**：AI 每次都是"失忆上岗"——不知道项目现状、不知道哪里不能碰、不知道团队约定的写法。这份文件就是它的**入职手册**。
@@ -16,7 +16,7 @@
 
 ## 1. 项目是什么
 
-- **BLFun**：第三方哔哩哔哩 Android 客户端（非官方，仅学习研究）。
+- **Islet**：第三方哔哩哔哩 Android 客户端（非官方，仅学习研究）。
 - **包名**：`app.islet.client`（debug 构建会自动加 `.debug` 后缀，即 `app.islet.client.debug`，两者可共存）。全部一方模块（`app`、`feature:*`、`core:*`、`infra:*`）的 Android namespace 与 Kotlin 根包均已统一到 `app.islet.client.*`；`TeakUI`、`danmaku-engine` 的第三方包名不变。
 - **技术栈**：Kotlin 2.4.21 + Jetpack Compose 1.13.0-rc01 + Miuix 0.9.5-rc01（HyperOS 风格组件库）+ OkHttp + Media3/ExoPlayer + Coil。
 - **系统要求**：`minSdk 33` / `compileSdk 37` / JDK 21。
@@ -52,7 +52,7 @@ gradlew.bat :danmaku-engine:test
 
 | 位置 | 内容 | 状态 |
 |---|---|---|
-| `app/src/main/kotlin/app/islet/client/*.kt` | 25 个 Activity + `BLFunApp`(39 行) + `AppGraph`(104 行) + 导航/深链入口 | 生命周期、旋转、画中画、媒体键、下载、一镜到底退出 |
+| `app/src/main/kotlin/app/islet/client/*.kt` | 25 个 Activity + `IsletApp`(39 行) + `AppGraph`(104 行) + 导航/深链入口 | 生命周期、旋转、画中画、媒体键、下载、一镜到底退出 |
 | `.../client/presentation/` | 487 文件 / 38,900 行，23 个子域 | 新的展示落点，**新页面写这里** |
 | `.../blfun/feature/` | 65 文件 / 6,218 行，15 个业务 | 已按四层组织但**尚未物理成模块**，待搬进 `feature:*` |
 | `.../client/ui/` | 93 文件 / 8,309 行（`ui/*.kt` 51 个 + 子目录 42 个） | 旧代码，只出不进 |
@@ -77,7 +77,7 @@ gradlew.bat :danmaku-engine:test
 - **测试类 260 个**：`infra` 70、`core` 74、`app` 65、`feature` 21、`danmaku-engine` 21、`TeakUI` 12。
   （不要再引用“`:app` 只有 7 个测试”这个旧结论。）
 - **已经不再成立的三条旧描述**：`BiliApi` 3758 行 → 现 25 行转发壳；`SettingsStore` 888 行 → 现 45 行；
-  `App.kt`/`BLFunApp` 523 行 → 现 39 行（已拆进 `presentation/shell/`）。
+  `App.kt`/`IsletApp` 523 行 → 现 39 行（已拆进 `presentation/shell/`）。
 - `ui/` 已不再直接调 `api.xxx()`（实测 0 处），剩余问题是大文件与跨层引用，不是网络越界。
 - 全局 `object` 口径沿用 `docs/GLOBAL_OBJECT_AUDIT.md`：**7 个具名 object**（含 2 个 debug-only），
   不要把 `data object`/`companion object`/匿名对象算进这个数。
@@ -268,7 +268,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-01 | 深色模式亮色文字降至 69% + 详情页标题展开简介 + 刷新分割线 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-11 | 初版：现状盘点、目标分层、依赖规则、约定、已知坑 | 本文件 |
 | 2026-11-11 ~ 2026-11-30 | 全部迁移检查点（P0–P5 施工过程记录） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
-| 2026-11-30 | 品牌重命名（`com.blfun` / BLFun）与捐赠页下线 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-11-30 | 品牌重命名（`com.blfun` / Islet）与捐赠页下线 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 「退出视频页后继续播放」默认关闭（仅新安装，未跑测试与构建） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 弹幕画面防挡/显示区域/屏蔽词与自动连播默认值调整（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 移除播放结束覆盖层（含遮罩） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
@@ -278,7 +278,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-11-30 | 弹幕「固定」默认开启（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 「弹幕计数」默认关闭（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-01 | 「进度条常显」默认改为永久显示（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
-| 2026-12-02 | 修复深色模式下应用内跳转的首帧闪白；首帧窗口背景与系统栏明暗统一收口到 `BLFunActivity` | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-02 | 修复深色模式下应用内跳转的首帧闪白；首帧窗口背景与系统栏明暗统一收口到 `IsletActivity` | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-02 | 「全屏显示互动按钮」默认改为关闭（仅新安装） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-02 | 下拉小电视显隐跟随阈值 + 「上次浏览到这里」12.5sp 加粗斜体、上下间距加大 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-02 | 全屏快捷操作顺序（小窗/听视频/稍后再看/投屏）+ 缩小不暂停 + 取消收藏弹出列表 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
