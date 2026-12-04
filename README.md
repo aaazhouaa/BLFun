@@ -95,7 +95,6 @@ Islet 的绝大部分实现来自上游 [bdFun](https://github.com/QxTeak/bdFun)
 本项目沿用上游，以 **GNU General Public License v3.0** 发布，完整文本见 [LICENSE](LICENSE)。
 
 Copyright (C) 2026 Islet contributors
-Copyright (C) 2026 Islet contributors
 
 你可以自由使用、修改、再分发，但需要：
 
