@@ -4,7 +4,7 @@
   <img src="docs/icon.png" width="260" alt="Islet">
 </p>
 
-Islet 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack Compose 编写，个人自用版本，界面采用 HyperOS 4 风格。
+Islet 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack Compose 编写，个人自用版本。
 
 > **项目地址**：[aaazhouaa/Islet](https://github.com/aaazhouaa/Islet)
 >
