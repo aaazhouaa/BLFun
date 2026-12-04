@@ -2,7 +2,7 @@ package app.islet.client
 import android.os.Bundle
 import androidx.activity.compose.setContent
 
-class LiveRoomActivity : BLFunActivity() {
+class LiveRoomActivity : IsletActivity() {
     /** 直播页固定深色主题（见 [LiveRoomTheme]），窗口底与系统栏图标都按深色走。 */
     override fun isDarkFor(resources: android.content.res.Resources): Boolean = true
 

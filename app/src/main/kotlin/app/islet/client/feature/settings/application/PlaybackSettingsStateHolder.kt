@@ -345,7 +345,7 @@ internal class PlaybackSettingsStateHolder(
             prefs.edit().putBoolean("show_fullscreen_actions", value).apply()
         }
 
-    /** 全屏快捷按钮独立开关（BLFun 定制）。 */
+    /** 全屏快捷按钮独立开关（Islet 定制）。 */
     override var showFullscreenQuickActions: Boolean
         get() = showFullscreenQuickActionsState.value
         set(value) {

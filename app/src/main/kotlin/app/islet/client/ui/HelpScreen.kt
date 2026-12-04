@@ -121,7 +121,7 @@ private fun HelpFeedbackRow() {
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .clickable(interactionSource = null, indication = null) {
-                        open("https://github.com/aaazhouaa/BLFun")
+                        open("https://github.com/aaazhouaa/Islet")
                     }
                     .padding(horizontal = 6.dp, vertical = 3.dp),
             )

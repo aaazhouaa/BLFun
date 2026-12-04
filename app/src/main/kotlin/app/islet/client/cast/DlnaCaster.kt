@@ -333,7 +333,7 @@ class DlnaCaster(context: Context) {
         if (lockHolders > 1) return
         val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
         multicastLock = runCatching {
-            wifi.createMulticastLock("BLFun-dlna").apply {
+            wifi.createMulticastLock("Islet-dlna").apply {
                 setReferenceCounted(false)
                 acquire()
             }

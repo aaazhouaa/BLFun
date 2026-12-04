@@ -22,7 +22,7 @@ internal fun xiaomiMediaIslandExtras(title: String, content: String, shareUrl: S
     val payload = runCatching {
         val shareData = JSONObject()
             .put("title", title)
-            .put("content", content.ifBlank { "分享自 BLFun" })
+            .put("content", content.ifBlank { "分享自 Islet" })
             .put("shareContent", shareUrl)
         JSONObject()
             .put("param_v2", JSONObject().put("param_island", JSONObject().put("shareData", shareData)))

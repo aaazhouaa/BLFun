@@ -23,7 +23,7 @@ public final class KotlinSizeAudit implements AutoCloseable {
     public record Measurement(String path, int line, String kind, String name, int bodyLines, int parameters) {}
     public record Violation(String path, int line, String kind, String name, int actual, int limit) {}
     public record Result(List<Measurement> measurements, List<Violation> violations) {}
-    private final Disposable disposable = Disposer.newDisposable("BLFun-kotlin-size-audit");
+    private final Disposable disposable = Disposer.newDisposable("Islet-kotlin-size-audit");
     private final KtPsiFactory parser;
 
     public KotlinSizeAudit() {

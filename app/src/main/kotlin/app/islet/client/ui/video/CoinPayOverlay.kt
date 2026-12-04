@@ -58,7 +58,7 @@ import top.yukonga.miuix.kmp.icon.extended.Close
  * - 硬币余额、已投提示、同时点赞复选框、关闭按钮；
  * - 投币时角色起手 → 硬币上抛淡出 → 提交，约 650ms。
  *
- * 资源取自 PiliPlus `assets/images/paycoins/`（GPL-3.0，与 BLFun 一致）。
+ * 资源取自 PiliPlus `assets/images/paycoins/`（GPL-3.0，与 Islet 一致）。
  */
 @Composable
 internal fun CoinPayOverlay(

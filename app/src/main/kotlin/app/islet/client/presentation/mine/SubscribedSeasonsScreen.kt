@@ -59,6 +59,7 @@ internal fun SubscribedSeasonsScreen(
     mid: Long,
     loggedIn: Boolean,
     onOpenVideo: (VideoItem) -> Unit,
+    onSeasonOpenChanged: (Boolean) -> Unit = {},
 ) {
     if (!loggedIn) {
         SubscriptionMessage("登录后可以查看已订阅的合集")
@@ -79,6 +80,7 @@ internal fun SubscribedSeasonsScreen(
             state = state,
             onOpen = { season ->
                 opened = season
+                onSeasonOpenChanged(true)
                 scope.launch { controller.openSeason(season.seasonId) }
             },
             onDelete = { pendingUnsubscribe = it },
@@ -87,14 +89,20 @@ internal fun SubscribedSeasonsScreen(
         )
     } else {
         // 只有进到合集详情时接管返回键；列表层交还给 Activity 的返回。
-        BackHandler { opened = null }
+        BackHandler {
+            opened = null
+            onSeasonOpenChanged(false)
+        }
         SubscribedSeasonVideoList(
             season = open,
             videos = videos.videos,
             error = videos.error?.messageOr("合集加载失败"),
             loading = videos.loading,
             hasMore = videos.hasMore,
-            onBack = { opened = null },
+            onBack = {
+                opened = null
+                onSeasonOpenChanged(false)
+            },
             onOpenVideo = onOpenVideo,
             onLoadMore = { scope.launch { controller.loadMoreSeasonVideos() } },
         )
@@ -205,11 +213,11 @@ private fun SeasonVideoHeader(season: SubscribedSeason, onBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // 合集详情在同一个 Activity 里，也要让出顶栏高度。
             .padding(
                 start = 16.dp,
                 end = 16.dp,
-                top = TeakChromeDefaults.TopOverlayHeight + rememberStatusBarTop(),
+                // 合集详情会隐藏 Activity 顶栏，这里只需让出状态栏。
+                top = rememberStatusBarTop() + 8.dp,
                 bottom = 6.dp,
             ),
         horizontalArrangement = Arrangement.spacedBy(6.dp),

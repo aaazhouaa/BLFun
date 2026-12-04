@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import app.islet.client.ui.CreditsScreen
 import app.islet.client.ui.TeakActivityScaffold
 
-class CreditsActivity : BLFunActivity() {
+class CreditsActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

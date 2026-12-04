@@ -13,7 +13,9 @@ import kotlinx.coroutines.launch
 internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifier: Modifier = Modifier,
     decorations: EmoteTextDecorations = EmoteTextDecorations(), onMentionClick: ((Long) -> Unit)? = null,
     /** 评论里的 `13:10` 这类时间点：仅播放器页面提供，点了跳转到对应进度。 */
-    onSeek: ((Int) -> Unit)? = null) {
+    onSeek: ((Int) -> Unit)? = null,
+    /** 点评论里的关键词/话题：用这个词打开搜索；null 时不标色不可点。 */
+    onWordSearchClick: ((String) -> Unit)? = null) {
     val dependencies = LocalRichTextDependencies.current
     // 动态和独立评论页也会直接渲染正文，不应依赖先打开播放器或表情面板。
     androidx.compose.runtime.LaunchedEffect(dependencies.emotes) { dependencies.emotes.ensure() }
@@ -32,25 +34,29 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
         if (content.extraEmoteSizes.isEmpty()) dependencies.emotes.sizeByText
         else dependencies.emotes.sizeByText + content.extraEmoteSizes
     }
-    val analysis = remember(text, map, sizes, content.mentions, onMentionClick != null, onSeek != null) {
+    val analysis = remember(text, map, sizes, content.mentions, content.wordSearches, onMentionClick != null, onSeek != null,
+        onWordSearchClick != null) {
         analyzeRichText(text, map, content.mentions, onMentionClick != null,
-            timestampClick = onSeek != null, videoTokens = videoTokens, emoteSizes = sizes)
+            timestampClick = onSeek != null, videoTokens = videoTokens, emoteSizes = sizes,
+            wordSearches = content.wordSearches, topicSearch = onWordSearchClick != null)
     }
     if (analysis.plainText(decorations.trailingContent != null || decorations.onPrefixClick != null)) {
         PlainEmoteText(text, style, modifier)
         return
     }
     val inline = remember(map, text, style.fontSize) { mutableMapOf<String, InlineTextContent>() }
+    val wordSearchColor = com.aritxonly.teak.common.theme.teakAccentTextColor()
     val runtime = RichTextRenderContext(content, style, decorations,
         RichTextActions(
             { dependencies.openVideo(context, it) },
             { url -> scope.launch { app.islet.client.openBiliOrExternal(context, url) } },
-            onMentionClick, onSeek),
-        linkColor, biliTitles, analysis)
+            onMentionClick, onSeek, onWordSearchClick),
+        linkColor, biliTitles, analysis, wordSearchColor)
     val annotated = remember(map, sizes, text, content.prefix, style.prefixColor, style.prefixWeight,
         decorations.prefixBadge != null, decorations.prefixColon, decorations.onPrefixClick != null, style.fontSize, decorations.trailingContent != null,
         analysis.mentionList, style.mentionColor, style.replyTargetMentionColor, style.vipMentionColor,
-        content.vipMentions, onMentionClick != null, analysis.hasUrl, linkColor, biliTitles, onSeek != null) {
+        content.vipMentions, onMentionClick != null, analysis.hasUrl, linkColor, biliTitles, onSeek != null,
+        analysis.hasWordSearch, onWordSearchClick != null, wordSearchColor) {
         buildRichText(runtime, inline)
     }
     AnnotatedEmoteText(annotated, inline, style, modifier)

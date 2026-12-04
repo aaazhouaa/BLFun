@@ -200,7 +200,7 @@ abstract class PlaybackForegroundService : Service() {
         ensureArtwork(playback.cover)
         return NotificationContent(
             playback.title.ifBlank { "正在播放" },
-            playback.author.ifBlank { "BLFun" },
+            playback.author.ifBlank { "Islet" },
             playback.shareUrl,
             playbackIntentIsPlaying(snapshot.ended, snapshot.playWhenReady),
             artBitmap,

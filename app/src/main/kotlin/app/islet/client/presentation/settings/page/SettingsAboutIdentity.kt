@@ -46,11 +46,11 @@ import app.islet.client.feature.settings.presentation.LocalSettingsBindings
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** 保留 Deadliner 252dp 身份区、96dp 图标和版本层级；产品信息由 BLFun 提供。 */
+/** 保留 Deadliner 252dp 身份区、96dp 图标和版本层级；产品信息由 Islet 提供。 */
 @Composable
 internal fun SettingsAboutAppHeader(appName: String, onCheckUpdate: () -> Unit) {
     // 关于页使用透明 PNG 品牌图，不转成 JPG，也不裁成圆角。
-    val logo = painterResource(R.drawable.blfun_about)
+    val logo = painterResource(R.drawable.islet_about)
     // 和背景共用同一套调色板与时间源：描边颜色逐帧跟光晕一致。
     val animationsEnabled = LocalSettingsBindings.current.animationsEnabled
     val time = rememberAboutAnimationTime(animationsEnabled)

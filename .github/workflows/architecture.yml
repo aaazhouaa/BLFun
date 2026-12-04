@@ -126,12 +126,12 @@ jobs:
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
             --v1-signing-enabled false --v2-signing-enabled true \
             --v3-signing-enabled false --v4-signing-enabled false \
-            --out signed/BLFun-pr-release.apk "${apks[0]}"
-          "$signer" verify --verbose --print-certs signed/BLFun-pr-release.apk | tee "$RUNNER_TEMP/pr-cert.txt"
+            --out signed/Islet-pr-release.apk "${apks[0]}"
+          "$signer" verify --verbose --print-certs signed/Islet-pr-release.apk | tee "$RUNNER_TEMP/pr-cert.txt"
           # apksigner 37 输出的前缀是 "V2 Signer: certificate ..."，旧版是 "Signer #1 certificate ..."，
           # 只匹配指纹本身，两种格式都能过。
           grep -Fqi 'certificate SHA-256 digest: a34f7803b15c3ebba2e6c4c7bc9646ae14bffb15abad4fe58aaf2ca46566e5db' "$RUNNER_TEMP/pr-cert.txt"
-          (cd signed && sha256sum BLFun-pr-release.apk > SHA256SUMS.txt)
+          (cd signed && sha256sum Islet-pr-release.apk > SHA256SUMS.txt)
       - name: Remove signing key
         if: always()
         run: rm -f -- "$RUNNER_TEMP/pr-release.jks"

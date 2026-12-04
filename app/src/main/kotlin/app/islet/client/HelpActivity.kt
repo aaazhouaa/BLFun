@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import app.islet.client.ui.HelpScreen
 import app.islet.client.ui.TeakActivityScaffold
 
-class HelpActivity : BLFunActivity() {
+class HelpActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

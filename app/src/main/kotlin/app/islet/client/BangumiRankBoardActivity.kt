@@ -13,7 +13,7 @@ import app.islet.client.ui.TeakActivityScaffold
  * 单榜全量页（「查看更多」的目标）。对齐官方：排行榜是独立页面，参数是 rank_id + oid。
  * 入参走 Intent 显式传，不写 AppGraph.pendingXxx。
  */
-class BangumiRankBoardActivity : BLFunActivity() {
+class BangumiRankBoardActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

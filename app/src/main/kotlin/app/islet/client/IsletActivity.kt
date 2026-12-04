@@ -20,7 +20,7 @@ import app.islet.client.core.domain.isTabletDevice
  * 视频页在全屏时由播放器自己写横屏朝向，全屏退出后再回到这里定义的 idle 朝向，
  * 所以基类只负责“非全屏”的默认值。
  */
-abstract class BLFunActivity : ComponentActivity() {
+abstract class IsletActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // 日志要先于依赖装配：装配期的失败也要留得下来。

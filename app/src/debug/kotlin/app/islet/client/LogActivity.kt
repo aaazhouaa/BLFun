@@ -48,7 +48,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-class LogActivity : BLFunActivity() {
+class LogActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()
@@ -100,7 +100,7 @@ private fun LogScreen() {
 }
 
 private fun exportFreezeLog(context: Context): java.io.File {
-    val dir = java.io.File(context.cacheDir, "BLFun-logs").apply { mkdirs() }
+    val dir = java.io.File(context.cacheDir, "Islet-logs").apply { mkdirs() }
     val out = java.io.File(dir, "freeze-log.txt")
     out.writeText(app.islet.client.data.FreezeWatchdog.readTail(context, 20000))
     return out
@@ -115,7 +115,7 @@ private fun shareLog(context: Context, file: java.io.File) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(Intent.EXTRA_SUBJECT, "BLFun 日志")
+        putExtra(Intent.EXTRA_SUBJECT, "Islet 日志")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     context.startActivity(Intent.createChooser(send, "导出日志"))
@@ -157,7 +157,7 @@ private fun LogActions(onClear: () -> Unit) {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
                 as android.content.ClipboardManager
             clipboard.setPrimaryClip(
-                android.content.ClipData.newPlainText("BLFun log", text),
+                android.content.ClipData.newPlainText("Islet log", text),
             )
             context.showToast("已复制 ${LogCollector.size()} 行")
         }
@@ -187,7 +187,7 @@ private fun LogFreezeActions() {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
                     as android.content.ClipboardManager
                 clipboard.setPrimaryClip(
-                    android.content.ClipData.newPlainText("BLFun freeze log", text),
+                    android.content.ClipData.newPlainText("Islet freeze log", text),
                 )
                 context.showToast("已复制卡住日志")
             }

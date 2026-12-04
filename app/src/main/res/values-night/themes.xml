@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 深色模式：系统开屏和首帧窗口都用 App 真实的深色底，避免先闪一下白屏。 -->
-    <style name="Theme.BLFun" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Islet" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#FF1E1E1E</item>
         <item name="android:windowSplashScreenBackground">#FF1E1E1E</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

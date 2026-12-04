@@ -85,7 +85,7 @@ internal fun LiveTopBar(
         FollowButton(following = following, onClick = onFollow, compact = true)
         Spacer(Modifier.width(4.dp))
 
-        // 省略号：同样不加玻璃底，只保留 BLFun 的形变菜单动效
+        // 省略号：同样不加玻璃底，只保留 Islet 的形变菜单动效
         TeakMorphMenuAnchor(menuState) { onClick ->
             Box(
                 modifier = Modifier

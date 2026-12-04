@@ -9,7 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import app.islet.client.data.SettingsStore
 import kotlinx.coroutines.launch
 
-class MainActivity : BLFunActivity() {
+class MainActivity : IsletActivity() {
     private lateinit var settings: SettingsStore
 
     private lateinit var incomingLinks: app.islet.client.core.application.IncomingVideoLinkStateHolder
@@ -71,7 +71,7 @@ class MainActivity : BLFunActivity() {
             // 图片查看器挂在窗口最外层，才能盖住底栏、顶栏和状态栏（和 Telegram 一致）。
             app.islet.client.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
                 androidx.compose.foundation.layout.Box {
-                    BLFunApp(settings = settings) {
+                    IsletApp(settings = settings) {
                         com.aritxonly.teak.common.navigation.TeakMorphMenuOverlay(morphMenu)
                     }
                     app.islet.client.ui.SplashWallpaper(settings.splashWallpaper, dark = splashDark)

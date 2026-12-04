@@ -12,6 +12,9 @@ internal class MessageSettingsStateHolder(
     private val sentHistoryEntryState =
         stateCell("sentHistoryEntryState", prefs.getBoolean("sent_history_entry", true))
 
+    private val commentWordSearchState =
+        stateCell("commentWordSearchState", prefs.getBoolean("comment_word_search", true))
+
     /** 默认关闭：屏蔽会改变评论区内容，未主动开启前必须和上一版表现一致。 */
     private val commentAiBlockEnabledState =
         stateCell("commentAiBlockEnabledState", prefs.getBoolean("comment_ai_block", false))
@@ -36,6 +39,13 @@ internal class MessageSettingsStateHolder(
         set(value) {
             sentHistoryEntryState.value = value
             prefs.edit().putBoolean("sent_history_entry", value).apply()
+        }
+
+    override var commentWordSearch: Boolean
+        get() = commentWordSearchState.value
+        set(value) {
+            commentWordSearchState.value = value
+            prefs.edit().putBoolean("comment_word_search", value).apply()
         }
 
     override var commentAiBlockEnabled: Boolean

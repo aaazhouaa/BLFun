@@ -48,12 +48,12 @@ object FreezeWatchdog {
         if (started) return
         started = true
         file = File(context.applicationContext.filesDir, "freeze.log")
-        enqueue("=== BLFun freeze watchdog started pid=${android.os.Process.myPid()} ===")
+        enqueue("=== Islet freeze watchdog started pid=${android.os.Process.myPid()} ===")
         installUncaughtHandler()
         startWriter()
         mainHandler.post(tick)
         mainHandler.post { Choreographer.getInstance().postFrameCallback(frameTick) }
-        Thread({ watchLoop() }, "BLFun-freeze-watchdog").apply {
+        Thread({ watchLoop() }, "Islet-freeze-watchdog").apply {
             isDaemon = true
             start()
         }
@@ -178,7 +178,7 @@ object FreezeWatchdog {
                 }
                 writeLine(line)
             }
-        }, "BLFun-freeze-writer").apply {
+        }, "Islet-freeze-writer").apply {
             isDaemon = true
             start()
         }

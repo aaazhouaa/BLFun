@@ -95,8 +95,8 @@ def main() -> None:
     mark = trimmed(cutout(SOURCE))
     # 开屏与关于页共用同一张方形透明图，宽高比固定为 1，便于 Compose 侧对齐。
     brand = centered(mark, 768, 720)
-    brand.save(RES / "drawable-nodpi/blfun_splash.png", optimize=True)
-    brand.save(RES / "drawable-nodpi/blfun_about.png", optimize=True)
+    brand.save(RES / "drawable-nodpi/islet_splash.png", optimize=True)
+    brand.save(RES / "drawable-nodpi/islet_about.png", optimize=True)
     brand.save(ROOT / "docs/icon.png", optimize=True)
 
     # 自适应图标：1080px 对应 108dp，图形 600px（60dp）完全落在中央 72dp 安全圆内。

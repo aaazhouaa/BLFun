@@ -8,7 +8,7 @@ import androidx.compose.runtime.*
 import app.islet.client.ui.*
 import com.aritxonly.teak.common.chrome.*
 
-class RelationActivity : BLFunActivity() {
+class RelationActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

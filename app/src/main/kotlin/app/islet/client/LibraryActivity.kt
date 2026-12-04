@@ -3,7 +3,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import app.islet.client.ui.LibraryPageShell
 
-class LibraryActivity : BLFunActivity() {
+class LibraryActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

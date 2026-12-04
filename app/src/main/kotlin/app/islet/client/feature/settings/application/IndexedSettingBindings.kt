@@ -139,6 +139,8 @@ private fun otherBindings(repository: SettingsRepository) = mapOf(
         { repository.general.showSearchDiscovery = (it as SettingValue.Flag).value }),
     "sent_history_entry" to IndexedSettingBinding({ SettingValue.Flag(repository.message.sentHistoryEntry) },
         { repository.message.sentHistoryEntry = (it as SettingValue.Flag).value }),
+    "comment_word_search" to IndexedSettingBinding({ SettingValue.Flag(repository.message.commentWordSearch) },
+        { repository.message.commentWordSearch = (it as SettingValue.Flag).value }),
     "comment_ai_block" to IndexedSettingBinding({ SettingValue.Flag(repository.message.commentAiBlockEnabled) },
         { repository.message.commentAiBlockEnabled = (it as SettingValue.Flag).value }),
     "comment_ai_block_strength" to IndexedSettingBinding({ SettingValue.Number(repository.message.commentAiBlockStrength) },

@@ -7,7 +7,7 @@ import kotlinx.coroutines.launch
 import app.islet.client.ui.LoginScreen
 import app.islet.client.ui.TeakActivityScaffold
 
-class LoginActivity : BLFunActivity() {
+class LoginActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

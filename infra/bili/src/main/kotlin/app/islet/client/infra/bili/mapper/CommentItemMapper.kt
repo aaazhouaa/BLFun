@@ -52,6 +52,16 @@ internal fun parseComment(
     }
     val upAction = reply.optJSONObject("up_action")
     val replyControl = reply.optJSONObject("reply_control")
+    // 服务端把可搜索关键词放在 content.jump_url 里，正文拍平成普通文本后只能靠这份表还原可点片段。
+    val wordSearches = content?.optJSONObject("jump_url")?.let { urls ->
+        urls.keys().asSequence().mapNotNull { text ->
+            val entry = urls.optJSONObject(text) ?: return@mapNotNull null
+            if (entry.optJSONObject("extra")?.optBoolean("is_word_search", false) != true) return@mapNotNull null
+            val keyword = entry.s("title").ifBlank { text }
+            if (text.isBlank() || keyword.isBlank()) null
+            else CommentWordSearch(text, keyword, entry.optBoolean("match_once", false))
+        }.toList()
+    }.orEmpty()
     return CommentItem(
         rpid = reply.l("rpid"),
         uname = member?.s("uname").orEmpty(),
@@ -81,6 +91,7 @@ internal fun parseComment(
             isVip = member?.optJSONObject("vip")?.optInt("vipStatus", 0) == 1,
             pictures = pictures,
             mentions = mentions,
+            wordSearches = wordSearches,
             previewReplies = if (depth < 1) {
             reply.optJSONArray("replies")?.objects()
                 ?.take(3)

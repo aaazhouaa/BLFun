@@ -16,7 +16,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BLFun"
+rootProject.name = "Islet"
 include(":app")
 include(":core:model")
 include(":TeakUI")

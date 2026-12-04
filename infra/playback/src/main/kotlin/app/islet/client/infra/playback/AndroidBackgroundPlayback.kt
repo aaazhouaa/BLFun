@@ -69,7 +69,7 @@ open class AndroidBackgroundPlayback(
      * 在部分机型/网络状态下会阻塞好几秒。放在主线程就会出现“上滑后整页顿住”。
      */
     private val teardownExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
-        Thread(r, "BLFun-player-teardown").apply { isDaemon = true }
+        Thread(r, "Islet-player-teardown").apply { isDaemon = true }
     }
 
     override fun attach(token: Any, playback: PlaybackController, actions: ForegroundPlaybackAttachment.Actions) {

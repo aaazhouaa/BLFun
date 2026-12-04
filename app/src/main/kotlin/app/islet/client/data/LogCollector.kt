@@ -45,7 +45,7 @@ object LogCollector {
         if (initialized) return
         initialized = true
         appContext = context.applicationContext
-        val dir = File(context.filesDir, "BLFun-logs").apply { mkdirs() }
+        val dir = File(context.filesDir, "Islet-logs").apply { mkdirs() }
         val file = File(dir, "current.log")
         logFile = file
         // 崩溃后重新进入时，内存缓冲是空的；先把上次落盘的内容读回来，
@@ -128,7 +128,7 @@ object LogCollector {
                         }
                     }
                 }
-            }, "BLFun-log-writer").apply {
+            }, "Islet-log-writer").apply {
                 isDaemon = true
                 start()
             }
@@ -160,7 +160,7 @@ object LogCollector {
 
     fun export(context: Context): File {
         val sb = StringBuilder()
-        sb.appendLine("BLFun debug log")
+        sb.appendLine("Islet debug log")
         sb.appendLine("version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         sb.appendLine("package: ${context.packageName}")
         sb.appendLine("device: ${Build.MANUFACTURER} ${Build.MODEL}")
@@ -172,8 +172,8 @@ object LogCollector {
         sb.appendLine()
         sb.appendLine("===== logcat snapshot =====")
         sb.appendLine(captureLogcat())
-        val dir = File(context.cacheDir, "BLFun-logs").apply { mkdirs() }
-        val out = File(dir, "BLFun-log-${fileFormat.format(Date())}.txt")
+        val dir = File(context.cacheDir, "Islet-logs").apply { mkdirs() }
+        val out = File(dir, "Islet-log-${fileFormat.format(Date())}.txt")
         out.writeText(sb.toString())
         return out
     }

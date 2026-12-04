@@ -5,7 +5,7 @@ import app.islet.client.core.navigation.Route
 import app.islet.client.navigation.readRouteIntent
 import app.islet.client.navigation.finishForMissingRoute
 
-class MessageToolsActivity : BLFunActivity() {
+class MessageToolsActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

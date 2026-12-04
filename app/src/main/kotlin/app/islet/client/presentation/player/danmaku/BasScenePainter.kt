@@ -1,7 +1,7 @@
 /*
  * 基于 BiliPai contributors 的 BasScenePainter（GPL-3.0）。
  * 来源：jay3-yy/BiliPai @ 7a8cebf95fad712e60184e855575161599d591db。
- * 2026-11-18：接入 BLFun 的播放窗口，并限制来自网络的文本布局尺寸。
+ * 2026-11-18：接入 Islet 的播放窗口，并限制来自网络的文本布局尺寸。
  */
 package app.islet.client.ui
 import android.graphics.Canvas

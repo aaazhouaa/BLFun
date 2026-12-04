@@ -62,7 +62,7 @@ fun SplashWallpaper(uri: String, dark: Boolean = androidx.compose.foundation.isS
             )
         } else {
             Image(
-                painter = painterResource(app.islet.client.R.drawable.blfun_splash),
+                painter = painterResource(app.islet.client.R.drawable.islet_splash),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier

@@ -609,6 +609,13 @@
             "default": true
           },
           {
+            "pref_name": "comment_word_search",
+            "type": "switch",
+            "title": "评论关键词搜索",
+            "subtitle": "评论里的关键词和 #话题# 可点击搜索",
+            "default": true
+          },
+          {
             "pref_name": "comment_ai_block",
             "type": "switch",
             "title": "「大肥鱼」屏蔽",

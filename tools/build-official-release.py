@@ -81,7 +81,7 @@ def main():
         parser.error('APK 实际包名不符合预期')
     output = args.output.expanduser().resolve()
     output.mkdir(parents=True, exist_ok=True)
-    target = output / 'BLFun-official-release.apk'
+    target = output / 'Islet-official-release.apk'
     shutil.copy2(source, target)
     (output / 'signature-verification.txt').write_text(verify)
     (output / 'SHA256SUMS.txt').write_text(hashlib.sha256(target.read_bytes()).hexdigest() + '  ' + target.name + '\n')

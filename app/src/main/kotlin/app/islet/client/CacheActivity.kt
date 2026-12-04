@@ -7,7 +7,7 @@ import app.islet.client.ui.CacheScreen
 import app.islet.client.ui.TeakActivityScaffold
 
 /** 离线缓存列表。 */
-class CacheActivity : BLFunActivity() {
+class CacheActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

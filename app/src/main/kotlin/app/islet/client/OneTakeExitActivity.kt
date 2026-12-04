@@ -6,7 +6,7 @@ package app.islet.client
  * 抽到这里，避免每个页面各抄一份 finish 守卫（漏一处就会出现有的页面能收、有的不能收）。
  * 小米机型或没有起飞点时 [OneTakeExit.begin] 返回 false，保持系统原行为。
  */
-abstract class OneTakeExitActivity : BLFunActivity() {
+abstract class OneTakeExitActivity : IsletActivity() {
 
     private var handoffInFlight = false
 

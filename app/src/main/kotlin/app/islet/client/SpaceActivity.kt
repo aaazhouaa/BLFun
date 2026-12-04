@@ -21,7 +21,7 @@ private fun spaceUnderlayChromeVisible(progress: () -> Float): Boolean {
     return visible
 }
 
-class SpaceActivity : BLFunActivity() {
+class SpaceActivity : IsletActivity() {
     private var lightStatusIcons = false
 
     internal fun syncSpaceStatusIcons(light: Boolean = lightStatusIcons) {

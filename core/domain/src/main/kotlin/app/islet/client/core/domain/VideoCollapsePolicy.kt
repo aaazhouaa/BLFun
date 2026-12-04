@@ -73,7 +73,7 @@ private fun reduceVideoDetailScrollOffset(
 
 /**
  * 暂停时切到简介/评论，播放器要能被手势一直收到 56dp 的播放工具栏。
- * BiliPai 里简介和评论都在 0..1，这里 BLFun 只有两页：0=简介，1=评论。
+ * BiliPai 里简介和评论都在 0..1，这里 Islet 只有两页：0=简介，1=评论。
  */
 fun shouldHidePausedInlinePlayerForComments(
     selectedTabIndex: Int,

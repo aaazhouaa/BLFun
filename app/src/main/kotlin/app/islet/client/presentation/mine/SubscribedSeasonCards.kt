@@ -69,61 +69,59 @@ internal fun SubscribedSeasonRow(
                 )
             }
         }
-        Column(
+        Box(
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 10.dp)
-                // 不再写死 82dp 高度：标题两行 + 数量 + UP 名 + 垃圾桶热区
-                // 很可能超过 82dp，一旦超了，weight(1f) 的 Spacer 被压成 0，
-                // 最后那个 32dp 的垃圾桶热区就被裁掉大半——屏幕上只剩 8×10 像素的一点。
                 // 高度交给内容自然决定，封面自身 132×82.5dp，两者仍然齐平。
                 .heightIn(min = 82.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(
-                text = season.title,
-                color = colors.onBackground,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = "${season.count} 个视频",
-                color = colors.onBackgroundVariant,
-                fontSize = 12.sp,
-                maxLines = 1,
-            )
-            if (season.upperName.isNotBlank()) {
+            Column(
+                // 标题保持全宽；只让下方次要信息为右下角图标让位。
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(
-                    text = season.upperName,
+                    text = season.title,
+                    color = colors.onBackground,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "${season.count} 个视频",
                     color = colors.onBackgroundVariant,
                     fontSize = 12.sp,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(end = 32.dp),
                 )
-            }
-            Box(Modifier.weight(1f))
-            // 取消订阅单独占一个点击热区，不能和整行点击混在一起，否则点垃圾桶会顺带打开合集。
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(interactionSource = null, indication = null, onClick = onDelete),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AppGlyph(
-                        MiuixIcons.Delete,
-                        colors.onBackgroundVariant,
-                        size = DeleteGlyphSize,
-                        contentDescription = "取消订阅",
+                if (season.upperName.isNotBlank()) {
+                    Text(
+                        text = season.upperName,
+                        color = colors.onBackgroundVariant,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(end = 32.dp),
                     )
                 }
+            }
+            // 取消订阅单独占一个点击热区，不能和整行点击混在一起，否则点垃圾桶会顺带打开合集。
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(interactionSource = null, indication = null, onClick = onDelete),
+                contentAlignment = Alignment.Center,
+            ) {
+                AppGlyph(
+                    MiuixIcons.Delete,
+                    colors.onBackgroundVariant,
+                    size = DeleteGlyphSize,
+                    contentDescription = "取消订阅",
+                )
             }
         }
     }
@@ -131,7 +129,7 @@ internal fun SubscribedSeasonRow(
 
 /** 垃圾桶图标尺寸。颜色直接用 onBackgroundVariant：它本身已是次要文字色，
  * 不需要再像旧实现那样在深色模式额外降到 80%。 */
-private val DeleteGlyphSize = 22.dp
+private val DeleteGlyphSize = 20.dp
 
 /** 合集内的视频行：封面 + 标题 + 时长，点进播放页。 */
 @Composable

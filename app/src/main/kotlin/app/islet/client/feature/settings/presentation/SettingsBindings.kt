@@ -138,6 +138,7 @@ open class SettingsBindings internal constructor(
     override var hotDanmakuEnabled: Boolean by projection.property("hotDanmakuState", { controller.hotDanmakuEnabled }, { controller.hotDanmakuEnabled = it })
     override var bluetoothLatencyMs: Int by projection.property("btLatencyMsState", { controller.bluetoothLatencyMs }, { controller.bluetoothLatencyMs = it })
     override var sentHistoryEntry: Boolean by projection.property("sentHistoryEntryState", { controller.sentHistoryEntry }, { controller.sentHistoryEntry = it })
+    override var commentWordSearch: Boolean by projection.property("commentWordSearchState", { controller.commentWordSearch }, { controller.commentWordSearch = it })
     override var commentAiBlockEnabled: Boolean by projection.property("commentAiBlockEnabledState", { controller.commentAiBlockEnabled }, { controller.commentAiBlockEnabled = it })
     override var commentAiBlockStrength: Int by projection.property("commentAiBlockStrengthState", { controller.commentAiBlockStrength }, { controller.commentAiBlockStrength = it })
     override var commentAiBlockReplyMode: Int by projection.property("commentAiBlockReplyModeState", { controller.commentAiBlockReplyMode }, { controller.commentAiBlockReplyMode = it })

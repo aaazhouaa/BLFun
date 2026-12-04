@@ -9,7 +9,7 @@ import com.aritxonly.teak.common.theme.TeakTheme
 import app.islet.client.data.SettingsStore
 
 @Composable
-fun BLFunApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
+fun IsletApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
     app.islet.client.ui.PageChromeScope {
         val theme = rememberMainShellTheme(settings)
         val shell = rememberMainShellState(theme.materialColors.background)

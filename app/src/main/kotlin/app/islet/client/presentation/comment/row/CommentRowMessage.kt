@@ -1,5 +1,6 @@
 package app.islet.client.ui
 import app.islet.client.navigateToSpace
+import app.islet.client.openSearch
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -18,6 +19,8 @@ internal fun CommentRowMessage(item: CommentItem, onSeek: ((Int) -> Unit)? = nul
     val context = LocalContext.current
     val photo = LocalPhotoViewer.current
     val view = androidx.compose.ui.platform.LocalView.current
+    // 关闭后关键词与话题都按普通文本渲染，不改变上一版的阅读体验。
+    val wordSearchEnabled = app.islet.client.feature.settings.presentation.LocalSettingsBindings.current.commentWordSearch
     EmoteText(
         content = EmoteTextContent(
             text = item.message,
@@ -30,6 +33,7 @@ internal fun CommentRowMessage(item: CommentItem, onSeek: ((Int) -> Unit)? = nul
             vipMentions = remember(item.mentions) {
             item.mentions.filter { it.isVip }.map { it.name }.toSet()
         },
+            wordSearches = if (wordSearchEnabled) item.wordSearches else emptyList(),
         ),
         style = EmoteTextStyle(
             color = colors.onBackground,
@@ -48,6 +52,9 @@ internal fun CommentRowMessage(item: CommentItem, onSeek: ((Int) -> Unit)? = nul
             }
         },
         onSeek = onSeek,
+        onWordSearchClick = if (wordSearchEnabled) {
+            { keyword: String -> openSearch(context, keyword) }
+        } else null,
     )
     if (item.pictures.isNotEmpty()) {
         Spacer(Modifier.height(8.dp))

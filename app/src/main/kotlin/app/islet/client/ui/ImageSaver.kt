@@ -9,7 +9,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * 图片保存到系统相册（Pictures/BLFun）。
+ * 图片保存到系统相册（Pictures/Islet）。
  *
  * 不走 MediaStore 之外的私有目录：用户要的是能在相册里看到的图。
  * 下载用 `HttpURLConnection` 直接拉，因为图片 CDN 需要 Referer，
@@ -46,7 +46,7 @@ internal object ImageSaver {
                     put(MediaStore.Images.Media.MIME_TYPE, mimeType(url))
                     put(
                         MediaStore.Images.Media.RELATIVE_PATH,
-                        "${Environment.DIRECTORY_PICTURES}/BLFun",
+                        "${Environment.DIRECTORY_PICTURES}/Islet",
                     )
                     put(MediaStore.Images.Media.IS_PENDING, 1)
                 }
@@ -66,7 +66,7 @@ internal object ImageSaver {
     private fun fileName(url: String): String {
         val suffix = url.substringAfterLast('.', "").substringBefore('?').lowercase()
         val ext = suffix.takeIf { it in setOf("jpg", "jpeg", "png", "webp", "gif") } ?: "jpg"
-        return "BLFun_${System.currentTimeMillis()}_${kotlin.math.abs(url.hashCode())}.$ext"
+        return "Islet_${System.currentTimeMillis()}_${kotlin.math.abs(url.hashCode())}.$ext"
     }
 
     private fun mimeType(url: String): String = when {

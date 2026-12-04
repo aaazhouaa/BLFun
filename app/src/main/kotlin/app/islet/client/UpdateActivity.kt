@@ -4,7 +4,7 @@ import androidx.activity.compose.setContent
 import app.islet.client.ui.ActivityPageOptions
 import app.islet.client.ui.TeakActivityScaffold
 
-class UpdateActivity : BLFunActivity() {
+class UpdateActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

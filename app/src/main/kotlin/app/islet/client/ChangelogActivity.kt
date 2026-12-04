@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import app.islet.client.ui.ChangelogScreen
 import app.islet.client.ui.TeakActivityScaffold
 
-class ChangelogActivity : BLFunActivity() {
+class ChangelogActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

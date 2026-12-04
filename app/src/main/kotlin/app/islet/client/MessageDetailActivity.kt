@@ -5,7 +5,7 @@ import app.islet.client.ui.MessageDetailScreen
 import app.islet.client.ui.MessageFeedKind
 
 /** 「回复与@」「收到喜欢」「新增粉丝」的二级消息页。 */
-class MessageDetailActivity : BLFunActivity() {
+class MessageDetailActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyEdgeToEdge()

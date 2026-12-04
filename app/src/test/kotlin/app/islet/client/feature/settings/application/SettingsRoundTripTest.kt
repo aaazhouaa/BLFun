@@ -126,6 +126,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("videoInteraction", false, true, { it.videoInteraction }, { s, v -> s.videoInteraction = v }),
             SettingCase("bluetoothLatencyMs", 100, 0, { it.bluetoothLatencyMs }, { s, v -> s.bluetoothLatencyMs = v }),
             SettingCase("sentHistoryEntry", true, false, { it.sentHistoryEntry }, { s, v -> s.sentHistoryEntry = v }),
+            SettingCase("commentWordSearch", true, false, { it.commentWordSearch }, { s, v -> s.commentWordSearch = v }),
             SettingCase("commentAiBlockEnabled", false, true, { it.commentAiBlockEnabled }, { s, v -> s.commentAiBlockEnabled = v }),
             SettingCase("commentAiBlockStrength", 2, 3, { it.commentAiBlockStrength }, { s, v -> s.commentAiBlockStrength = v }),
             SettingCase("commentAiBlockReplyMode", 0, 1, { it.commentAiBlockReplyMode }, { s, v -> s.commentAiBlockReplyMode = v }),

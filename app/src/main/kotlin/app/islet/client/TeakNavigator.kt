@@ -29,6 +29,19 @@ fun navigateToCache(context: Context) {
     context.startActivity(Intent(context, CacheActivity::class.java))
 }
 
+/**
+ * 从评论等页面带着关键词打开独立搜索页。
+ *
+ * 不清理当前 Activity 栈，返回时自然回到跳转前的页面（含楼中楼）。
+ */
+fun openSearch(context: Context, keyword: String) {
+    val word = keyword.trim()
+    if (word.isEmpty()) return
+    context.startActivity(
+        Intent(context, SearchActivity::class.java).putExtra(SearchActivity.EXTRA_KEYWORD, word),
+    )
+}
+
 fun navigateToSubscribedSeasons(context: Context) {
     context.startActivity(Intent(context, SubscribedSeasonsActivity::class.java))
 }

@@ -3,6 +3,7 @@ package app.islet.client.core.application
 import app.islet.client.core.application.videoTextUrls
 import app.islet.client.core.application.videoTextTokens
 import app.islet.client.core.application.trimVideoTextToken
+import app.islet.client.core.model.comment.CommentWordSearch
 
 internal val EmoteToken = Regex("\\[([^\\]]+)]")
 
@@ -11,6 +12,8 @@ data class RichTextHit(
     val mentionName: String? = null, val mentionMid: Long = 0L, val linkUrl: String? = null, val video: Boolean = false,
     /** 评论里的时间点（如 13:10）：点了跳到视频对应进度。 */
     val timestampSeconds: Int? = null,
+    /** 服务端标记的关键词/话题：点击后用这个词进搜索。 */
+    val wordKeyword: String? = null,
     /** 表情尺寸（1 普通、2 大表情）；渲染按它决定占位大小。 */
     val emoteSize: Int = 1,
 )
@@ -18,8 +21,9 @@ data class RichTextAnalysis(
     val hits: List<RichTextHit>, val hasEmote: Boolean, val hasMention: Boolean, val hasUrl: Boolean,
     val mentionList: List<Map.Entry<String, Long>>,
     val hasTimestamp: Boolean = false,
+    val hasWordSearch: Boolean = false,
 ) {
-    fun plainText(trailing: Boolean) = !hasEmote && !hasMention && !hasUrl && !hasTimestamp && !trailing
+    fun plainText(trailing: Boolean) = !hasEmote && !hasMention && !hasUrl && !hasTimestamp && !hasWordSearch && !trailing
 }
 
 /**
@@ -62,6 +66,10 @@ fun analyzeRichText(
     videoTokens: List<String> = videoTextTokens(text),
     /** 表情尺寸表（与 emotes 同键，2 为大表情）；不传时全部按普通表情渲染。 */
     emoteSizes: Map<String, Int> = emptyMap(),
+    /** 服务端下发的可搜索关键词；为空时不标色。 */
+    wordSearches: List<CommentWordSearch> = emptyList(),
+    /** #话题# 是否也做成点击搜索；关闭时按纯文本渲染。 */
+    topicSearch: Boolean = true,
 ): RichTextAnalysis {
     val compiled = mentionPattern(mentions, mentionClick)
     val mentionRegex = compiled.pattern
@@ -71,11 +79,14 @@ fun analyzeRichText(
     val mayHaveEmote = emotes.isNotEmpty() && '[' in text && ']' in text
     if (mayHaveEmote) addRichEmotes(hits, text, emotes, emoteSizes)
     if (mentionRegex != null) addRichMentions(hits, text, mentionRegex, mentions)
+    if (wordSearches.isNotEmpty()) addRichWordSearches(hits, text, wordSearches)
+    if (topicSearch && '#' in text) addRichTopics(hits, text)
     if (timestampClick) addRichTimestamps(hits, text)
     if (hits.size > 1) hits.sortBy { it.start }
     return RichTextAnalysis(hits, mayHaveEmote && EmoteToken.containsMatchIn(text),
         mentionClick && mentionRegex?.containsMatchIn(text) == true, hasUrl, mentionList,
-        timestampClick && hits.any { it.timestampSeconds != null })
+        timestampClick && hits.any { it.timestampSeconds != null },
+        hits.any { it.wordKeyword != null })
 }
 
 fun collectRichLinks(text: String): List<RichTextHit> {
@@ -163,5 +174,40 @@ private fun addRichMentions(hits: MutableList<RichTextHit>, text: String, regex:
         val start = match.range.first; val end = match.range.last + 1
         if (hits.any { it.start < end && start < it.end }) continue
         hits += RichTextHit(start, end, mentionName = name, mentionMid = mid)
+    }
+}
+
+private fun addWordHit(hits: MutableList<RichTextHit>, start: Int, end: Int, keyword: String) {
+    if (hits.any { it.start < end && start < it.end }) return
+    hits += RichTextHit(start, end, wordKeyword = keyword)
+}
+
+/** 服务端给的关键词可能是正文里反复出现的短词；match_once 时只标第一次。 */
+private fun addRichWordSearches(hits: MutableList<RichTextHit>, text: String, words: List<CommentWordSearch>) {
+    for (word in words) {
+        if (word.text.isEmpty()) continue
+        if (word.once) {
+            val start = text.indexOf(word.text)
+            if (start >= 0) addWordHit(hits, start, start + word.text.length, word.keyword)
+            continue
+        }
+        var from = 0
+        while (from < text.length) {
+            val start = text.indexOf(word.text, from)
+            if (start < 0) break
+            addWordHit(hits, start, start + word.text.length, word.keyword)
+            from = start + word.text.length
+        }
+    }
+}
+
+/** 正文里的话题 `#xxx#`：点一下按话题名搜索（服务端没给 jump_url 也能点）。 */
+private val CommentTopic = Regex("#([^#\\s]{1,30})#")
+
+private fun addRichTopics(hits: MutableList<RichTextHit>, text: String) {
+    for (match in CommentTopic.findAll(text)) {
+        val keyword = match.groupValues[1]
+        val start = match.range.first
+        addWordHit(hits, start, match.range.last + 1, keyword)
     }
 }

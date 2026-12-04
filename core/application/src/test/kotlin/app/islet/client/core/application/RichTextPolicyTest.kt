@@ -3,6 +3,7 @@ package app.islet.client.core.application
 import app.islet.client.core.application.videoTextClickBvid
 import app.islet.client.core.application.displayVideoTextToken
 import app.islet.client.core.model.video.ResolvedVideoLink
+import app.islet.client.core.model.comment.CommentWordSearch
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -121,6 +122,53 @@ class RichTextPolicyTest {
         assertNull(videoTextClickBvid("https://b23.tv/a", emptyMap()))
         val resolved = mapOf("av123" to ResolvedVideoLink(bv, "标题"))
         assertEquals("标题", displayVideoTextToken("av123", resolved)); assertEquals(bv, videoTextClickBvid("av123", resolved))
+    }
+
+    @Test fun commentWordSearchesAndTopicsBecomeSearchHits() {
+        val plan = analyzeRichText(
+            "妖王和 #原神# 再次出现，妖王",
+            emptyMap(), emptyMap(), false,
+            wordSearches = listOf(CommentWordSearch("妖王", "妖王", once = true)),
+        )
+        val words = plan.hits.filter { it.wordKeyword != null }
+        assertEquals(listOf("妖王", "原神"), words.map { it.wordKeyword })
+        assertEquals("妖王", plan.hits.first().wordKeyword)
+        assertTrue(plan.hasWordSearch)
+        assertFalse(plan.plainText(false))
+    }
+
+    @Test fun wordSearchMatchesEveryOccurrenceUnlessOnce() {
+        val text = "妖王 和 妖王"
+        val all = analyzeRichText(text, emptyMap(), emptyMap(), false,
+            wordSearches = listOf(CommentWordSearch("妖王", "妖王")))
+        assertEquals(2, all.hits.count { it.wordKeyword != null })
+        val once = analyzeRichText(text, emptyMap(), emptyMap(), false,
+            wordSearches = listOf(CommentWordSearch("妖王", "妖王", once = true)))
+        assertEquals(1, once.hits.count { it.wordKeyword != null })
+    }
+
+    @Test fun topicSearchCanBeDisabledAndDoesNotOverlapJumpUrlWords() {
+        val text = "#原神# 和 #星穹铁道#"
+        val off = analyzeRichText(text, emptyMap(), emptyMap(), false, topicSearch = false)
+        assertEquals(0, off.hits.size)
+        assertTrue(off.plainText(false))
+        // 服务端已把整段 #话题# 标成可搜索时，话题正则不再重复命中。
+        val server = analyzeRichText(text, emptyMap(), emptyMap(), false,
+            wordSearches = listOf(CommentWordSearch("#原神#", "原神")))
+        assertEquals(listOf("原神", "星穹铁道"), server.hits.map { it.wordKeyword })
+    }
+
+    @Test fun wordSearchDoesNotStealEmoteMentionOrUrlRanges() {
+        val plan = analyzeRichText(
+            "@小明 [doge] https://a.test/x 妖王",
+            mapOf("doge" to "image"), mapOf("小明" to 9), true,
+            wordSearches = listOf(CommentWordSearch("小明", "小明"), CommentWordSearch("doge", "doge")),
+        )
+        // 关键词与已占位的 @/表情区间重叠时不再重复命中。
+        assertEquals(0, plan.hits.count { it.wordKeyword != null })
+        assertEquals(1, plan.hits.count { it.emoteUrl != null })
+        assertEquals(1, plan.hits.count { it.mentionMid > 0 })
+        assertEquals(1, plan.hits.count { it.linkUrl != null })
     }
 
     @Test fun commentTimestampsAcceptEnglishAndChineseColons() {

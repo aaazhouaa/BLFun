@@ -57,7 +57,7 @@ class Media3LivePlayback(
     private var controlsEnabled = false
     private var commandListener: ((Boolean) -> Unit)? = null
 
-    private val mediaSession = MediaSession(appContext, "BLFunLive").apply {
+    private val mediaSession = MediaSession(appContext, "IsletLive").apply {
         setCallback(object : MediaSession.Callback() {
             override fun onPlay() {
                 player.play()

@@ -6,7 +6,7 @@ import app.islet.client.ui.OnboardingScreen
 import app.islet.client.ui.TeakBareTheme
 
 /** 启动入口：首次进入展示一次「重要提醒」，确认后进主界面。 */
-class TermsActivity : BLFunActivity() {
+class TermsActivity : IsletActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val settings = AppGraph.settings

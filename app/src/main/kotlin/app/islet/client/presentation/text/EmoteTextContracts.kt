@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import app.islet.client.core.application.*
+import app.islet.client.core.model.comment.CommentWordSearch
 import app.islet.client.core.model.video.ResolvedVideoLink
 
 @androidx.compose.runtime.Immutable
@@ -16,7 +17,9 @@ internal data class EmoteTextContent(val text: String, val prefix: String? = nul
     val extraEmoteSizes: Map<String, Int> = emptyMap(),
     val mentions: Map<String, Long> = emptyMap(),
     /** 被 @ 的大会员名字：折叠回复里的引用目标要跟着用主题色，而不是灰色。 */
-    val vipMentions: Set<String> = emptySet())
+    val vipMentions: Set<String> = emptySet(),
+    /** 服务端下发的可搜索关键词（content.jump_url）；空表时不标色。 */
+    val wordSearches: List<CommentWordSearch> = emptyList())
 @androidx.compose.runtime.Immutable
 internal data class EmoteTextStyle(val color: Color, val fontSize: TextUnit, val lineHeight: TextUnit,
     val prefixColor: Color = color, val prefixWeight: FontWeight = FontWeight.Normal,
@@ -41,7 +44,11 @@ internal class RichTextActions(
     val onVideo: (String) -> Unit, val onUri: (String) -> Unit, val onMentionClick: ((Long) -> Unit)?,
     /** 点评论里的时间点：秒数；null 表示当前页面没有播放器，不标色也不可点。 */
     val onSeek: ((Int) -> Unit)? = null,
+    /** 点关键词/话题：用这个词打开搜索；null 表示当前不启用。 */
+    val onWordSearchClick: ((String) -> Unit)? = null,
 )
 internal class RichTextRenderContext(val content: EmoteTextContent, val style: EmoteTextStyle,
     val decorations: EmoteTextDecorations, val actions: RichTextActions, val linkColor: Color,
-    val biliTitles: Map<String, ResolvedVideoLink>, val analysis: RichTextAnalysis)
+    val biliTitles: Map<String, ResolvedVideoLink>, val analysis: RichTextAnalysis,
+    /** 关键词着色：主题色，深色模式压到 80%。 */
+    val wordSearchColor: Color = linkColor)
