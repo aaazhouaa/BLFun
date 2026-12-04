@@ -4,11 +4,13 @@
   <img src="docs/icon.png" width="260" alt="Islet">
 </p>
 
-Islet 是基于 [BLFun](https://github.com/aaazhouaa/BLFun) 二次开发的第三方哔哩哔哩 Android 客户端，个人自用版本，使用 Kotlin + Jetpack Compose 编写，界面采用 HyperOS 4 风格。
+Islet 是 [bdFun](https://github.com/QxTeak/bdFun) 的第三方哔哩哔哩 Android 客户端，由本项目前身 [BLFun](https://github.com/aaazhouaa/BLFun) 延续而来，个人自用版本，使用 Kotlin + Jetpack Compose 编写，界面采用 HyperOS 4 风格。
 
 > **项目地址**：[aaazhouaa/Islet](https://github.com/aaazhouaa/Islet)
 >
-> **前身项目**：[BLFun](https://github.com/aaazhouaa/BLFun) · 作者 [@aaazhouaa](https://github.com/aaazhouaa)
+> **上游项目**：[bdFun](https://github.com/QxTeak/bdFun) · 作者 [@QxTeak](https://github.com/QxTeak)
+>
+> **前身**：[BLFun](https://github.com/aaazhouaa/BLFun) · 作者 [@aaazhouaa](https://github.com/aaazhouaa)
 >
 > 本项目是个人二次开发版本，与上游作者、与哔哩哔哩（上海宽娱数码科技有限公司）及其关联方均无隶属、授权或合作关系。仅用于学习、研究与技术交流，不提供、不包含、不传播任何破解内容、付费内容绕过机制或会员权益破解功能。
 
@@ -73,7 +75,7 @@ TeakUI 是为方便开发抽出的 Compose UI 组件库，统一收敛页面骨�
 
 ## 致谢
 
-Islet 的绝大部分实现来自上游 [BLFun](https://github.com/aaazhouaa/BLFun) 及其作者与贡献者，并使用了 / 参考了以下项目，感谢作者和社区的工作：
+Islet 的绝大部分实现来自上游 [bdFun](https://github.com/QxTeak/bdFun) 与本项目前身 [BLFun](https://github.com/aaazhouaa/BLFun) 的作者与贡献者，并使用了 / 参考了以下项目，感谢作者和社区的工作：
 
 - [Hyper-PiliPlus](https://github.com/AritxOnly/Hyper-PiliPlus)（[@AritxOnly](https://github.com/AritxOnly)，fork [@Mutx163](https://github.com/Mutx163)）：玻璃材质、折射、阴影、底栏弹簧、ProgressiveTopBar 等
 - [HyperIsland](https://github.com/1812z/HyperIsland)（[@1812z](https://github.com/1812z)）：渐进模糊参数观感参考，关于页背景移植
